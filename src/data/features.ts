@@ -39,9 +39,9 @@ export const features: Feature[] = [
     highlightKind: 'specs',
     highlights: [
       { label: '原画直接播放', text: '不转码，画质不打折' },
-      { label: '本地 NFO 优先', text: '已有资料绝不覆盖' },
-      { label: '多版本自动合并', text: '1080p 与 4K 合成一条' },
-      { label: '字幕自动转码', text: 'GBK 乱码无需手动转' },
+      { label: '本地 NFO 优先', text: '默认不动已有资料' },
+      { label: '多版本合并', text: '同目录按命名规则合为一部' },
+      { label: '字幕编码转换', text: 'GBK 字幕送出前转为 UTF-8' },
     ],
     blocks: [
       {
@@ -93,9 +93,9 @@ export const features: Feature[] = [
     preview: { mode: 'desk', name: 'now' },
     highlightKind: 'specs',
     highlights: [
-      { label: '全格式与整轨', text: 'FLAC、APE、DSD，CUE 自动分轨' },
+      { label: '常见格式与整轨', text: 'FLAC、APE、DSD，CUE 自动分轨' },
       { label: '逐字歌词与翻译', text: 'TTML 与增强 LRC，点句即播' },
-      { label: '拼音首字母搜索', text: '简体繁体归为同一位歌手' },
+      { label: '歌单与网络电台', text: '手工建单、按规则选歌，也能听电台' },
       { label: '独立音乐 App', text: '支持 Subsonic 与 Navidrome 客户端' },
     ],
     blocks: [
@@ -181,11 +181,15 @@ export const features: Feature[] = [
           body: `definePlugin({
   danmaku: {
     match(q) {
-      const api = 'https://api.example.com/match?title=' + url.queryEscape(q.title)
-      const r = http.fetch(api)
-      return r.status === 200
-        ? { ok: true, data: { items: JSON.parse(r.body) } }
-        : { ok: false, error: { code: 'unavailable', message: '服务暂不可用' } }
+      // 按 q.title / q.year / q.season / q.episode 匹配分集
+      return { ok: true, data: { items: findEpisode(q) } }
+    },
+    search(q)   { /* 其余方法从简：返回 { ok: true, data: { items: 作品[] } } */ },
+    episodes(q) { /* 返回 { ok: true, data: { items: 分集[] } } */ },
+    fetch(q) {
+      const xml = http.fetch(url.resolve(config.catalog, q.episodeId)).body
+      const comments = parseComments(html.parse(xml))
+      return { ok: true, data: { comments }, cache: { store: 'disk', maxAgeSec: 86400 } }
     },
   },
   test() { return { ok: true, data: { message: '连接正常' } } },
@@ -230,7 +234,7 @@ export const features: Feature[] = [
       {
         kind: 'side', h: '听歌 App 另有一条路',
         p: '支持 Subsonic 和 Navidrome 的音乐 App 都能连。每台设备一个专用密码，手机丢了，只作废那一个。',
-        points: ['Feishin、音流、Symfonium、Tempus、Musly 实际用过', '选好 App 自动列出每一项填什么', '默认关，管理员打开才能连'],
+        points: ['Feishin、音流、Symfonium、Tempus、Musly 实际用过', '选好 App 就能看到每一项填什么', '默认关，管理员打开才能连'],
         shots: [{ name: 'apps', focus: 'full', alt: '连接音乐 App 的页面，选好 App 就告诉你每一项填什么' }],
         link: ['听歌 App', 'guide/music-apps/'],
       },
@@ -253,9 +257,9 @@ export const features: Feature[] = [
     preview: { mode: 'desk', name: 'overview' },
     highlightKind: 'pillars',
     highlights: [
-      { label: '细粒度权限', text: '每人独立进度、可看媒体库、同时播放路数与流量限额，可从 Emby 无损导入用户。' },
-      { label: '端到端加密备份', text: '标准 age 格式本地加密后上传 WebDAV 或 NAS，只有你手里的恢复密钥能解开。' },
-      { label: '可控 AI 助手', text: '通过 MCP 逐项授权只读或提案能力，全程审计，没有删除文件的权限。' },
+      { label: '细粒度权限', text: '每人独立进度、可看媒体库、同时播放路数与流量限额，可从 Emby 导入账号和密码。' },
+      { label: '加密网盘备份', text: '用标准 age 格式加密后上传 WebDAV 或 NAS，只有恢复密钥能解开。' },
+      { label: '可控 AI 助手', text: '通过 MCP 逐项授权只读或提案能力，每次调用都有记录，没有删除文件的权限。' },
     ],
     blocks: [
       {

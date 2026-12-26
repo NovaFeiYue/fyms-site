@@ -23,6 +23,8 @@
   --sl-color-text: #d7d8d4;
   --sl-content-width: 47rem;
   --sl-text-body: 1.05rem;
+  --sl-text-h2: 1.52rem;
+  --sl-text-h3: 1.18rem;
   --sl-line-height: 1.85;
   --sl-nav-height: 4rem;
 }
@@ -74,11 +76,26 @@ h1#_top, .content-panel h1 {
 .sl-markdown-content h2 { font-size: 1.52rem; }
 .sl-markdown-content h3 { margin-top: 1.9em; font-size: 1.18rem; }
 
-/* 标题锚点图标：平时克制低存在感，悬停或键盘聚焦时高亮，不再满屏红链条 */
+/* 标题锚点图标：与标题同字号基准，缩至 0.6em 并与中文基线对齐，平时克制、悬停或聚焦时高亮 */
+.sl-heading-wrapper {
+  --sl-anchor-icon-size: .6em;
+  --sl-anchor-icon-gap: .28em;
+}
 .sl-heading-wrapper .sl-anchor-link {
+  vertical-align: -.06em;
   color: var(--sl-color-gray-4);
-  opacity: .26;
+  opacity: .3;
   transition: opacity var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.sl-heading-wrapper .sl-anchor-icon {
+  display: inline-flex;
+  align-items: center;
+}
+.sl-heading-wrapper .sl-anchor-icon > svg {
+  width: var(--sl-anchor-icon-size);
+  height: var(--sl-anchor-icon-size);
+  transform: none;
+  vertical-align: middle;
 }
 .sl-heading-wrapper:hover .sl-anchor-link,
 .sl-heading-wrapper .sl-anchor-link:focus-visible {
@@ -107,7 +124,7 @@ h1#_top, .content-panel h1 {
 .sl-markdown-content .figure { width: 100%; margin-block: 1.6rem; }
 :root[data-theme='light'] .d, :root:not([data-theme='light']) .l { display: none !important; }
 
-/* 代码块：统一边框，给右侧留足空间防止移动端复制按钮盖住命令文字 */
+/* 代码块：统一边框，给右侧留足空间防止移动端复制按钮盖住短命令；不加额外渐变底避免与提示框冲突 */
 .expressive-code .frame {
   border: 1px solid var(--sl-color-hairline);
   border-radius: var(--radius-md);
@@ -115,11 +132,6 @@ h1#_top, .content-panel h1 {
 }
 .expressive-code pre { border: 0 !important; }
 .expressive-code pre > code { padding-inline-end: 3.4rem !important; }
-.expressive-code .copy {
-  padding-inline-start: 1rem;
-  background: linear-gradient(90deg, transparent, var(--ec-codeBg, var(--sl-color-gray-6)) 36%);
-  border-radius: 0 var(--radius-md) 0 var(--radius-sm);
-}
 .expressive-code .copy button { border-radius: var(--radius-sm) !important; }
 
 /* 表格：桌面对齐清晰，窄屏允许平滑横滑且绝不把说明列挤成竖排单字 */
@@ -187,7 +199,9 @@ starlight-toc a[aria-current='true'] {
 .starlight-aside--caution .starlight-aside__icon { color: #d99a1f; }
 .starlight-aside--danger { border-inline-start-color: var(--dot); }
 .starlight-aside--danger .starlight-aside__icon { color: var(--dot); }
-.starlight-aside code { background: var(--sl-color-bg); }
+/* 提示框内只给行内代码换底色，绝不覆盖 ExpressiveCode 代码块自身的背景 */
+.starlight-aside :not(pre) > code { background: var(--sl-color-bg); }
+.starlight-aside pre > code { background: transparent !important; border: 0 !important; }
 
 /* 卡片与上一页 / 下一页 */
 .sl-link-card {
