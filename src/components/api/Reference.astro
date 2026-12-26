@@ -23,7 +23,7 @@ const version = spec.info.version === 'next' ? fill(text.next, { latest: config.
   <div class="api-top not-content" data-api-top>
     <p class="api-lead">
       {fill(text.version, { version })} · {text.intro}<a href={link('api/')}>{text.start}</a>{text.introEnd}
-      <a href={to(file)} download={`fyms-openapi.${locale}.json`}>{text.download}</a>
+      <a href={to(file)} download={`fyms-openapi.${locale}.json`}>{text.download}</a>{' '}
       <a href={to('api/licenses.txt')} class="minor">{text.licenses}</a>
     </p>
     <form class="api-connect" data-api-connect hidden>
