@@ -1,0 +1,79 @@
+---
+title: 123 Cloud Drive
+description: Connect 123 Cloud Drive through its open platform. Covers the two link modes, URL signing, the connection test and error codes.
+---
+import { Steps } from '@astrojs/starlight/components'
+
+The gateway gets direct links from the 123 Cloud Drive open platform. Players download straight from 123, and the video doesn’t pass through the gateway.
+
+## Before you start
+
+1. Get a **Client ID** and **Client Secret** from the 123 open platform. Your developer access must not have expired.
+2. On the 123 website, turn on a direct link space for the folder with your videos. You can also do this after connecting, in the gateway’s [file browser](../browser/#direct-link-space-in-123).
+3. On the 123 website, check whether signing is on under ⟦直链 → URL 鉴权⟧. If it is, write down the signing key and your account’s UID.
+
+Playback uses up your 123 direct link traffic.
+
+## Fill in the settings
+
+<Steps>
+
+1. Go to ⟦接入与路由 → 存储后端⟧, select ⟦新建⟧, choose ⟦123 网盘 Open⟧, enter a name and select ⟦创建并填写配置⟧.
+
+2. Fill in **Client ID** and **Client Secret**.
+
+3. Under **Root Folder ID**, enter the ID of the folder with your videos. `0` is the root of the drive. File paths start from this folder.
+
+4. Set up ⟦URL 鉴权⟧. It’s on by default for new backends:
+
+   - If signing is on at 123, fill in **UID** and **Private Key** (the signing key).
+   - If it isn’t, turn off ⟦启用 URL 鉴权⟧.
+
+   When the two sides don’t match, direct links return error code `1026`.
+
+5. Select ⟦连接与直链测试⟧, enter the path of a video under **Object Key**, such as `movies/Salt Lake Tuning Day.mkv`, and select ⟦开始测试⟧.
+
+6. When every item shows ⟦通过⟧, select ⟦保存⟧.
+
+</Steps>
+
+Then [set up a pool, path mapping and route](../first-route/#set-it-up).
+
+The test checks the items below. If one fails, it tells you why and what to change: the access token, whether the UID belongs to the account, remaining direct link traffic, whether ⟦隐藏 UID⟧ matches 123, the certificate of a custom domain, the root folder, and whether a direct link can be created and opened.
+
+## Link modes
+
+| Mode | How it gets a link | When to use it |
+| --- | --- | --- |
+| From the API (default) | Calls the 123 API for each playback. The gateway can tell when a file is missing or the API fails, and switches to the backup backend | You’re just starting out, or don’t have much playback |
+| 〘拼接直链 (UID + objectKey)〙 | Builds the address itself without calling the direct link API, so playback starts faster | You have a lot of playback, and the API often limits you |
+
+Building links locally has two more settings:
+
+| Setting | Description |
+| --- | --- |
+| 〘自定义域名（含协议，可选）〙 | A direct link domain that you’ve added at 123, such as `https://down.example.com`. If it’s empty, `https://UID.v.123pan.cn` is used |
+| 〘隐藏 UID〙 | Turn it on if it’s on at 123. You must then enter a custom domain. If the two sides don’t match, you get error code `1021` |
+
+This mode needs the **UID**. The gateway doesn’t check whether the file exists, so it never switches to the backup backend.
+
+## Other settings
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| 〘签名有效期 (分钟)〙 | 30 | How long direct links last. Make it longer than your longest video, or seeking will fail |
+| 〘映射缓存〙 | On | Remembers the file ID for each path, to save API calls |
+| 〘映射缓存时间 (秒)〙 | 10800 | If a file is moved or renamed, it can take this long to update |
+| 〘302 缓存有效期 (秒)〙 | 1800 | The expiry shown for direct links in the file browser. Playback always gets a new link and never reuses an old one |
+
+If the originals have too high a bitrate and stutter on some devices, use [123 transcoding](../transcode/). To deliver them through your own CDN domain, see [Speed up 123 Cloud Drive](../aliyun-cdn/#speed-up-123-cloud-drive).
+
+## Troubleshooting
+
+| Problem | Cause and fix |
+| --- | --- |
+| Can’t get an access_token | The Client ID or Client Secret is wrong, or your developer access has expired |
+| Direct links return `1026` | URL signing doesn’t match on both sides, or the key or UID is wrong |
+| Direct links return `1021` | ⟦隐藏 UID⟧ doesn’t match 123 |
+| `path segment not found` | A folder in the path doesn’t exist. Check the Root Folder ID and the path mapping |
+| The web player can’t play it, but other players can | The direct link uses `http` and the HTTPS page blocks it. Set up a certificate for your custom domain |

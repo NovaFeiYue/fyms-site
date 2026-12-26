@@ -3,7 +3,7 @@ services:
   # FYMS 媒体服务器
   # ============================================
   fyms:
-    image: renzhengfei/fyms:latest
+    image: %fyms-image%:latest
     container_name: fyms
     restart: unless-stopped
     stop_grace_period: 20s              # 停止时先保存播放进度和时长，程序最多用 8 秒
@@ -23,6 +23,7 @@ services:
       # ---------- 其他配置 ----------
       - PORT=8961             # 服务监听端口
       - SERVER_NAME=FYMS      # 显示在播放器中的服务器名称
+      - FYMS_UPDATE_IMAGE_REPO=${FYMS_UPDATE_IMAGE_REPO:-%fyms-image%}  # 只用于检查更新
       # ---------- 日志配置 ----------
       - FYMS_CONSOLE_LOG_LEVEL=warn  # 控制台输出业务 warn/error 和 HTTP 5xx；访问日志单独落盘
       - FYMS_FILE_LOG_LEVEL=info     # 分类文件日志级别；宿主机目录 ./data/logs

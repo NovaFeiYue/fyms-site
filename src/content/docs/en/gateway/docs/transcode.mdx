@@ -1,0 +1,78 @@
+---
+title: 123 transcoding
+description: "Convert popular videos to lower resolutions with 123 cloud transcoding: modes, triggers, the capacity guard and manual tests."
+---
+import Shot from '../../../../../components/Shot.astro'
+
+If your originals have too high a bitrate and stutter on some devices or networks, you can use 123 Cloud Drive’s cloud transcoding to create versions in 1080p, 720p and so on. The gateway decides which videos to convert, and whether to play the original or a transcoded version.
+
+Transcoding runs on 123’s servers and doesn’t use the gateway’s CPU. The results are stored in 123’s transcoding space, which is separate from your drive’s storage. 123 may charge for this, depending on your agreement with them.
+
+## Roll it out
+
+1. Go to ⟦接入与路由 → 存储后端⟧, choose your 123 backend, set the mode under ⟦视频转码（按需导入独立空间）⟧ to ⟦仅观察⟧ and save.
+2. After a few days, go to ⟦媒体库工具 → 123 转码 → 资源⟧ and look under ⟦热门候选⟧ to see which videos qualify.
+3. Run a [manual test](#manual-test) with one or two videos, and check the quality and cost.
+4. Change the mode to ⟦自动转码⟧, turn on ⟦启用本地容量保护⟧, and use ⟦仅新会话⟧ as the delivery mode.
+
+## Modes
+
+| Mode | What it does |
+| --- | --- |
+| 〘关闭〙 | No transcoding, and only originals are played. You can still run manual tests |
+| 〘仅观察〙 | Only counts plays |
+| 〘仅复用〙 | Uses existing transcoded versions, but doesn’t start new jobs |
+| 〘自动转码〙 | Transcodes videos when they qualify, and plays the transcoded version |
+
+## What triggers transcoding
+
+| Setting | Description |
+| --- | --- |
+| Popular (default) | Transcodes a video when it has enough valid plays within the ⟦统计窗口（天）⟧ |
+| 〘首播触发〙 | Transcodes a video the first time it’s played. That first playback still uses the original. Videos that are rarely watched are transcoded too, so it costs more |
+| 〘统计口径〙 | ⟦确认播放⟧ counts by actual watch time. ⟦去重播放请求⟧ estimates from the number of requests |
+
+You can also filter by folder, file size and duration. Folders are relative to the root folder of the 123 backend, such as `movies`. If a folder is both included and excluded, it’s excluded.
+
+## Resolutions
+
+With ⟦固定档位⟧ you can choose several resolutions, and decide under ⟦目标模式⟧ whether to create all of them, only the highest, or the first one available in order. ⟦跟随原片⟧ creates the highest resolution that isn’t above the original’s.
+
+Which resolutions are available for a video is up to 123. Changing the settings doesn’t affect finished jobs. To apply them, choose ⟦应用当前规格⟧ under ⟦资源⟧.
+
+## Capacity guard
+
+When it’s on, the gateway estimates the space used as the size of the original times a factor. No new jobs are started once this goes over the limit minus the reserve.
+
+The gateway never deletes transcoded files by itself. If the capacity guard is off, keeping an eye on the space is up to you.
+
+## What gets played
+
+| 〘分发模式〙 | What it does |
+| --- | --- |
+| 〘仅新会话〙 | Decides when playback starts, and doesn’t change during playback |
+| 〘允许中途切换〙 | Starts with the original, and switches to the transcoded version at the next request once it’s ready |
+| 〘仅原片〙 | Always plays the original, so you can check the results first |
+
+## Manual test
+
+1. Go to ⟦媒体库工具 → 123 转码⟧ and select ⟦手动测试⟧.
+2. Choose a video, select ⟦测试⟧, choose a resolution and select ⟦确认创建测试⟧.
+3. Follow the progress under ⟦任务⟧. When it’s done, select ⟦试播并记录⟧.
+4. If you’re happy with it, choose ⟦采用结果⟧. Only then is it used for playback.
+
+A test runs a real transcoding job at 123 and may cost money. It uses the saved settings, so save any changes first.
+
+<Shot name="gw-transcode" alt="The overview of the 123 transcoding page, with the mode, status and jobs that need attention" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+## View and manage jobs
+
+| Tab | Contents |
+| --- | --- |
+| 〘概览〙 | The current mode, jobs that need attention, and capacity |
+| 〘文件〙 | Browse the drive and the transcoding space, add candidates or delete files |
+| 〘任务〙 | Progress of tests and other operations, and the last 100 API calls |
+| 〘资源〙 | Automatic jobs and popular candidates |
+| 〘诊断〙 | How often originals and transcoded versions were used, and the last 100 events |
+
+If you delete a file from the transcoding space under ⟦文件⟧, its imported original and all its resolutions are deleted, and the same video won’t be converted automatically again. The original in your drive isn’t affected.

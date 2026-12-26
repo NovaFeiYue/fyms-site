@@ -1,0 +1,191 @@
+---
+title: Installation
+description: Install the gateway with Docker Compose or as a binary. Covers requirements, creating an administrator, activation and data folders.
+---
+import { Steps, Aside } from '@astrojs/starlight/components'
+import Shot from '../../../../../components/Shot.astro'
+import GatewayVersion from '../../../../../components/docs/GatewayVersion.astro'
+
+When you finish this page, the gateway will be running on a Linux host with an administrator account. It stores its data in SQLite, so you don’t need a separate database.
+
+<GatewayVersion />
+
+## Before you start
+
+| Item | Requirement |
+| --- | --- |
+| Operating system | Linux on x86-64 or ARM64. The binaries also run on Windows and macOS |
+| Docker | Docker Engine with Compose v2. `docker compose version` should print a version number |
+| Media server | FYMS or Emby, up and running |
+| Activation code | The gateway requires an activation code. Ask for one in the [Telegram group](%gateway-group%) |
+| Network | The gateway can reach the license server, your media server and your storage’s API |
+
+## Install
+
+<Steps>
+
+1. **Create the configuration file**
+
+   ```bash
+   mkdir -p gateway && cd gateway
+   ```
+
+   In this folder, create `docker-compose.yml`:
+
+   ```yaml
+   services:
+     gateway:
+       image: %gateway-image%:latest
+       container_name: gateway
+       restart: unless-stopped
+       network_mode: host
+       volumes:
+         - ./data:/app/data
+         - ./cache:/app/cache
+         - ./logs:/app/logs
+       environment:
+         TZ: Asia/Shanghai
+         GATEWAY_ADMIN_HOST: 127.0.0.1
+   ```
+
+   Each Emby source uses its own port. With `network_mode: host` the container uses the host’s network directly, so you don’t have to edit this file when you add ports. Set `TZ` to your own time zone.
+
+2. **Start the container**
+
+   ```bash
+   docker compose up -d
+   docker compose logs gateway
+   ```
+
+   The gateway is running when the log shows <code lang="zh-CN">监听于 127.0.0.1:18888</code> (listening on 127.0.0.1:18888).
+
+3. **Create an administrator**
+
+   ```bash
+   docker compose exec gateway emby-gateway admin create-super --user admin
+   ```
+
+   The command prints a random password and shows it only once. You can choose another username. Use 3 to 32 lowercase letters, digits, `_`, `.` or `-`. Until an account exists, no one can sign in to the admin interface.
+
+4. **Sign in to the admin interface**
+
+   By default the admin port only listens on the host itself. Open `http://127.0.0.1:18888` in a browser on that host. If the host has no desktop, create an SSH tunnel from your own computer:
+
+   ```bash
+   ssh -L 18888:127.0.0.1:18888 user@server
+   ```
+
+   Keep the window open, go to `http://127.0.0.1:18888` in your own browser, and sign in with the username and password from step 3. Then select your account in the top right corner and change the password under ⟦我的账号⟧.
+
+5. **Activate**
+
+   Go to ⟦系统 → 授权⟧, enter your code under ⟦激活授权⟧ and select ⟦激活⟧. The gateway is activated when the status changes to ⟦有效⟧. If the status doesn’t change, or you see `license server is not configured`, see [Activate](../license/#activate).
+
+</Steps>
+
+Next, [connect FYMS or Emby](../connect/).
+
+## Files and folders
+
+| Location | Contents |
+| --- | --- |
+| `data/gateway.db` | The SQLite database, with all settings, accounts, request logs and statistics |
+| `data/license/` | License files and the instance ID. If you lose them, you have to activate again |
+| `data/admin-data.key` | Encrypts two-factor secrets. Created when someone first sets up two-factor authentication |
+| `cache/` | Cached Emby web files and images. You can delete them at any time |
+| `logs/` | System and access logs |
+
+<Aside type="caution">
+The database holds cloud drive tokens, storage keys and API keys, and its contents aren’t encrypted. Treat the `data` folder and your backups like passwords, and don’t send them to anyone.
+</Aside>
+
+## Open the admin interface from your local network
+
+Change `GATEWAY_ADMIN_HOST` to the host’s local IP address, then run `docker compose up -d`. Devices on your network can now use `http://LOCAL-IP:18888`.
+
+Don’t set it to `0.0.0.0` and open the port to the internet. To manage the gateway from outside, see [Remote access and reverse proxies](../reverse-proxy/#admin-interface).
+
+## Use PostgreSQL
+
+SQLite works well for personal use. If you have many users or want to keep request logs for a long time, use PostgreSQL, which frees disk space as soon as old logs are deleted. Add a database service to `docker-compose.yml`:
+
+```yaml
+services:
+  postgres:
+    image: postgres:16
+    container_name: gateway-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: gateway
+    ports:
+      - "127.0.0.1:25432:5432"
+    volumes:
+      - ./pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gateway -d gateway"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    # Keep the other settings from above
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      GATEWAY_ADMIN_HOST: 127.0.0.1
+      GATEWAY_DB_DSN: postgresql://gateway:${POSTGRES_PASSWORD}@127.0.0.1:25432/gateway?sslmode=disable
+```
+
+Generate a password before you start it:
+
+```bash
+printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
+```
+
+The gateway uses PostgreSQL whenever `GATEWAY_DB_DSN` is set. Data already in SQLite isn’t moved over, and there’s no tool to migrate between the two, so choose one before you start setting things up.
+
+## Without host networking
+
+`network_mode: host` only works on Linux. On other systems, or if you don’t want to use it, map each port:
+
+```yaml
+    ports:
+      - "127.0.0.1:18888:18888"
+      - "18889:18889"
+    environment:
+      GATEWAY_ADMIN_HOST: 0.0.0.0
+```
+
+Each time you add an Emby source, add a line under `ports` and run `docker compose up -d`. In this setup, `127.0.0.1` inside the container means the container itself, so use the host’s local IP address for your media server.
+
+## Use a binary
+
+Get the file for your system from the [download page](%gateway-releases%):
+
+| System | File |
+| --- | --- |
+| Linux | `emby-gateway-linux-amd64`, `emby-gateway-linux-arm64` |
+| Windows | `emby-gateway-windows-amd64.exe`, `emby-gateway-windows-arm64.exe` |
+| macOS | `emby-gateway-darwin-amd64`, `emby-gateway-darwin-arm64` |
+
+```bash
+chmod +x emby-gateway-linux-amd64
+./emby-gateway-linux-amd64 -admin-host 127.0.0.1
+```
+
+The `data`, `cache` and `logs` folders are created in the folder you run the command from, so always start it from the same place. To create the administrator, run `./emby-gateway-linux-amd64 admin create-super --user admin` there too.
+
+## Troubleshooting installation
+
+| Problem | Cause and fix |
+| --- | --- |
+| The log shows `address already in use` | Port 18888 is taken. Set the `GATEWAY_ADMIN_PORT` environment variable to another port |
+| Signing in shows ⟦尚未创建后台账号⟧ | You haven’t done step 3 yet |
+| You forgot the administrator password | Run `docker compose exec gateway emby-gateway admin reset-password --user admin`. It prints a new one |
+| Too many failed sign-ins | Run `docker compose exec gateway emby-gateway admin unlock` to lift the block |
+
+For anything else, see [Troubleshooting](../troubleshooting/).

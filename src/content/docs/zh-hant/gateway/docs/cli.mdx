@@ -1,0 +1,60 @@
+---
+title: 啟動參數與環境變數
+description: 資料庫、管理連接埠、加密金鑰、授權和 HSTS 的啟動參數與環境變數，以及預設值。
+---
+
+大部分設定在管理介面中修改，儲存在資料庫中。這裡的參數只在啟動時讀取，修改後要重新啟動閘道。
+
+同一項設定的優先順序是：命令列參數、環境變數、管理介面。Docker 部署一般使用環境變數。
+
+## 資料庫
+
+| 參數 | 環境變數 | 預設值 | 說明 |
+| --- | --- | --- | --- |
+| `-db` | 無 | `data/gateway.db` | SQLite 檔案的位置 |
+| `-db-dsn` | `GATEWAY_DB_DSN` | 空 | PostgreSQL 的連線位址，填寫後不使用 SQLite。沒有填寫時，也會讀取 `DATABASE_URL` |
+| `-db-driver` | `GATEWAY_DB_DRIVER` | 自動 | `sqlite` 或 `postgres`，一般不用填寫 |
+| `-db-allow-destructive` | `GATEWAY_DB_ALLOW_DESTRUCTIVE_MIGRATIONS` | 關閉 | 允許升級時刪除並重建資料表。會遺失資料，只在升級說明要求時開啟 |
+
+PostgreSQL 的連線位址：
+
+```text
+postgresql://使用者名稱:密碼@localhost:5432/gateway?sslmode=disable
+```
+
+密碼中有 `@`、`/`、`#` 等字元時，要進行 URL 編碼。
+
+## 管理介面
+
+| 參數 | 環境變數 | 預設值 | 說明 |
+| --- | --- | --- | --- |
+| `-admin-host` | `GATEWAY_ADMIN_HOST` | `0.0.0.0` | 監聽位址 |
+| `-admin-port` | `GATEWAY_ADMIN_PORT` | `18888` | 監聽連接埠 |
+| 無 | `GATEWAY_ADMIN_HSTS` | 不傳送 | `true` 傳送 HSTS，`clear` 讓瀏覽器清除。開啟前先看 [HSTS](../reverse-proxy/#hsts) |
+
+## 加密
+
+| 環境變數 | 預設值 | 說明 |
+| --- | --- | --- |
+| `GATEWAY_ADMIN_DATA_KEY` | 自動產生，儲存在 `data/admin-data.key` | 加密雙重驗證金鑰。32 位元組的 Base64，用 `openssl rand -base64 32` 產生。更換後已綁定的雙重驗證失效 |
+| `GATEWAY_CFG_ENC_KEY` | 空 | 加密舊版本的管理密碼。只在從 2.0.1 或更早的版本升級，並且設定過它時需要保留 |
+
+這兩項都不會加密儲存空間憑證和 API 金鑰。
+
+## 授權
+
+| 參數 | 環境變數 | 預設值 | 說明 |
+| --- | --- | --- | --- |
+| `-license-server-url` | `GATEWAY_LICENSE_SERVER_URL` | 空 | 授權服務的位址 |
+| `-license-token` | `GATEWAY_LICENSE_SERVER_TOKEN` | 空 | 授權服務要求時填寫 |
+| `-license-public-key` | `GATEWAY_LICENSE_PUBLIC_KEY` | 內建 | 一般不用填寫 |
+| `-license-dir` | `GATEWAY_LICENSE_DIR` | `data/license` | 授權檔案的目錄 |
+| `-license-renew-seconds` | `GATEWAY_LICENSE_RENEW_SECONDS` | 21600 | 授權中沒有指定續租間隔時使用 |
+| `-license-rollback-tolerance-seconds` | `GATEWAY_LICENSE_ROLLBACK_TOLERANCE_SECONDS` | 600 | 允許主機時間偏早多少秒 |
+| `-license-activate-timeout-seconds` | `GATEWAY_LICENSE_ACTIVATE_TIMEOUT_SECONDS` | 30 | 啟用請求的逾時時間 |
+
+## 管理指令
+
+`emby-gateway admin` 用來建立帳號、重設密碼和解除鎖定，參見[用命令列處理](../accounts/#用命令列處理)。
+
+Local Agent 的參數見[啟動參數](../local-agent/#啟動參數)。

@@ -1,0 +1,71 @@
+---
+import type { GatewayUiCopy } from './ui-copy'
+
+interface Props {
+  ui: GatewayUiCopy['limits']
+}
+
+const { ui } = Astro.props
+---
+<div class="gw-limits-stage" data-limits-stage data-mode="enforce">
+  {/* 液态玻璃模式切换胶囊 + 唯一一处模式说明（不逐行重复） */}
+  <div class="gw-limits-bar">
+    <div class="gw-seg lg-glass" role="group" aria-label={ui.modeEnforce} data-limits-seg>
+      <span class="gw-seg-thumb" aria-hidden="true"></span>
+      <button type="button" class="gw-seg-btn" data-limits-mode="observe" aria-pressed="false">{ui.modeObserve}</button>
+      <button type="button" class="gw-seg-btn is-active" data-limits-mode="enforce" aria-pressed="true">{ui.modeEnforce}</button>
+    </div>
+    <p class="gw-limits-hint" data-limits-hint data-observe-hint={ui.observeHint} data-enforce-hint={ui.enforceHint}>
+      {ui.enforceHint}
+    </p>
+  </div>
+
+  {/* 4 条不同负载的实时光流：执行时超速流由粗急压为细稳且不断，未超速流保持原样；观察时恢复粗急并标出超出值 */}
+  <ul class="gw-streams" aria-live="polite">
+    {ui.streams.map((s, idx) => {
+      const over = s.rawMbps > s.capMbps
+      const excess = Math.max(0, s.rawMbps - s.capMbps)
+      const shownRate = over ? s.capMbps : s.rawMbps
+      return (
+        <li
+          class:list={[
+            'gw-stream-row',
+            s.tier === 'whitelist' ? 'is-white' : 'is-norm',
+            over ? 'is-over' : 'is-within',
+          ]}
+          data-stream-row={idx}
+          data-raw={s.rawMbps}
+          data-cap={s.capMbps}
+          data-over={over ? '1' : '0'}
+          style={`--stream-delay: ${(idx * 0.36).toFixed(2)}s;`}
+        >
+          <div class="gw-stream-meta">
+            <div class="gw-stream-id">
+              <span class="gw-stream-name">{s.name}</span>
+              <span class="gw-stream-film">{s.client}</span>
+            </div>
+            <span class="gw-stream-tier">{s.tier === 'whitelist' ? ui.tierWhitelist : ui.tierNormal}</span>
+          </div>
+
+          <div class="gw-stream-track" aria-hidden="true">
+            <span class="gw-stream-halo"></span>
+            <span class="gw-stream-beam">
+              <span class="gw-stream-pulse"></span>
+            </span>
+          </div>
+
+          <div class="gw-stream-readout">
+            <strong class="gw-stream-rate" data-stream-rate>{shownRate.toFixed(1)} {ui.capUnit}</strong>
+            <span
+              class="gw-stream-excess"
+              data-stream-excess
+              data-over-text={over ? `${ui.overPrefix} ${excess.toFixed(1)} ${ui.capUnit}` : ui.withinLabel}
+            >
+              {over ? `${ui.overPrefix} ${excess.toFixed(1)} ${ui.capUnit}` : ui.withinLabel}
+            </span>
+          </div>
+        </li>
+      )
+    })}
+  </ul>
+</div>

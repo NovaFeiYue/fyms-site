@@ -1,3 +1,4 @@
+import config from '../../../site.config.mjs'
 import type { Copy } from '../zh-CN'
 
 export const site: Copy['site'] = {
@@ -15,6 +16,7 @@ export const site: Copy['site'] = {
     ['Plugin development', 'plugins/overview/'],
     ['API', 'api/'],
     ['Changelog', 'changelog/'],
+    [config.gateway.name.en, 'gateway/'],
   ],
   foot: [
     ['Features', 'features/'],
@@ -23,7 +25,10 @@ export const site: Copy['site'] = {
     ['Plugin development', 'plugins/overview/'],
     ['Changelog', 'changelog/'],
     ['FAQ', 'faq/'],
+    [config.gateway.name.en, 'gateway/'],
   ],
+  /** 搜索里按产品筛选的名字 */
+  product: 'Product',
   faq: ['FAQ', 'faq/'],
   feedback: 'Report an issue',
   about: 'FYMS (FeiYue Media Server)',

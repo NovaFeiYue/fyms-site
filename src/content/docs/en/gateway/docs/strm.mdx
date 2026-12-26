@@ -1,0 +1,105 @@
+---
+title: STRM tasks
+description: "Create STRM files so that your libraries don’t need the cloud drive mounted: adding a task, writing the route, sync and troubleshooting."
+---
+import { Steps } from '@astrojs/starlight/components'
+import Shot from '../../../../../components/Shot.astro'
+
+An STRM task scans a folder in your storage on a schedule and creates a `.strm` file for each video. Your media server builds its library from these small files, so you don’t need to mount the cloud drive. During playback, the gateway returns a direct link for the path in the file.
+
+It works with S3, local storage, Local Agent, 123 Cloud Drive Open and 115 Cloud Drive Open.
+
+## Set it up
+
+This example uses the `movies` folder in S3.
+
+<Steps>
+
+1. **Mount the output folder**
+
+   The gateway and your media server need access to the same folder. Add this to the gateway’s `docker-compose.yml`:
+
+   ```yaml
+       volumes:
+         - /srv/strm:/strm
+   ```
+
+   Run `docker compose up -d`. In your media server, mount `/srv/strm` as read-only.
+
+2. **Add a task**
+
+   Go to ⟦媒体库工具 → STRM 任务⟧ and select ⟦新增任务⟧:
+
+   | Setting | Value |
+   | --- | --- |
+   | Name | For example, `Movies` |
+   | 〘后端〙 | The storage backend with your videos |
+   | 〘媒体目录〙 | `movies/`. Leave it empty for the whole storage |
+   | 〘链接目录〙 | A folder inside the container, such as `/strm/movies` |
+   | Base URL | Leave empty |
+   | 〘同步间隔(秒)〙 | The default is 300. For cloud drives, use 3600 or more |
+
+   Select ⟦保存⟧, then ⟦立即同步⟧ on the task’s card.
+
+3. **Add a route**
+
+   When Base URL is empty, `.strm` files contain a path that starts with `/`, such as `/movies/Salt Lake Tuning Day (2025)/Salt Lake Tuning Day.mkv`. Add a [route](../routes/) to your Emby source with the Prefix `/movies`, and choose the right pool.
+
+   You need a mapping set too. The path is the same as in your storage, so create a rule set with the mapping `/movies` → `movies`.
+
+4. **Add a library**
+
+   When the sync is done, add a library in your media server. Choose the folder where `/srv/strm/movies` is mounted in its container, then scan it.
+
+5. Play a video, and check that the ⟦请求日志⟧ has a ⟦302 直链⟧ entry.
+
+</Steps>
+
+<Shot name="gw-strm" alt="The STRM tasks page. Each card shows the task’s status, folders and last sync result" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+All players must connect to the gateway’s port. If they connect straight to your media server, it can’t read the path in the `.strm` file, and playback fails.
+
+## Sync options
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| 〘去掉源扩展名〙 | On | On creates `video.strm`, off creates `video.mkv.strm`. Turn it off if a folder has files with the same name in different formats |
+| 〘删除失效文件〙 | On | When a file is deleted from storage, also delete its `.strm` file and metadata. Turn it off if you only want files to be added |
+| 〘保留媒体目录〙 | Off | Creates the media folder again inside the output folder |
+| 〘STRM 后缀〙 | Common video formats | Which file extensions get a `.strm` file |
+| 〘下载元数据〙 | Off | Also downloads NFO files, images and subtitles. For 123 and 115, each one is downloaded through a direct link, which is slow |
+| 〘覆盖已有文件〙 | Off | Downloads metadata files again even if they exist |
+| 〘并发线程数〙 | 8 | Up to 64 |
+
+⟦删除失效文件⟧ only runs after a complete scan. If a scan fails partway through, nothing is deleted.
+
+## Create several tasks at once
+
+To create a task for every subfolder, select ⟦选择⟧ next to ⟦媒体目录⟧, open the parent folder and select ⟦按子目录批量创建任务⟧. Choose the backend and output folder and save. The settings apply to all the tasks.
+
+## Incremental sync
+
+- All tasks share a queue, and only one runs at a time.
+- Each run reads up to 30 pages. Large folders take several runs, and each run continues where the last one stopped.
+- `.strm` files that haven’t changed are skipped, so it’s normal for ⟦写入⟧ to be 0.
+- If you change a task’s backend, the scan starts from the beginning.
+
+To scan the whole folder again, choose ⟦重置进度并全量重扫⟧ from the menu on the task’s card. This makes a lot of API calls.
+
+⟦运行记录⟧ lists the result of each run. Select ⟦详情⟧ to see what happened to each file. These records are kept for 30 days.
+
+## Using a Base URL
+
+With a Base URL, `.strm` files contain a complete address, such as `http://gw:18889/stream/movies/Salt Lake Tuning Day.mkv`. The gateway then matches the path `/stream/movies/…`, so add `/stream` to the prefixes in the route and path mapping.
+
+This address needs sign-in information, and opening it directly in a browser returns 401. Leave Base URL empty unless you have a reason to use it.
+
+## Troubleshooting
+
+| Problem | Cause and fix |
+| --- | --- |
+| No files are created | The task isn’t saved or is off, the backend is off, or your license doesn’t include STRM |
+| `permission denied` | The gateway can’t write to the output folder |
+| The library is empty | The folder in your media server isn’t the output folder, or you haven’t scanned since the sync |
+| Playback fails, with no direct link entry | Use ⟦匹配测试⟧ to check whether the path in the `.strm` file matches a route |
+| The API returns 429 | The cloud drive is limiting you. Use a longer sync interval and fewer threads |

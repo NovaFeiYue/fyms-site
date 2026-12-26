@@ -23,18 +23,20 @@ npm run dev
 
 | 位置 | 内容 |
 | --- | --- |
-| `site.config.mjs` | 版本号、能不能被搜索引擎收录，全站只改这一处 |
+| `site.config.mjs` | 产品名、镜像地址、版本号、能不能被搜索引擎收录，全站只改这一处 |
 | `src/i18n/` | 功能页、页头页脚的文字，每种语言一个目录 |
 | `src/data/` | 演示画面用的虚构影片、专辑和歌词 |
-| `src/content/docs/` | 文档。简体中文直接放在这里，繁体中文在 `zh-hant/`，英文在 `en/` |
+| `src/content/docs/` | 文档。简体中文直接放在这里，繁体中文在 `zh-hant/`，英文在 `en/`。网关的在各语言的 `gateway/docs/` 里 |
 | `src/assets/shots/` | 截图，按「名字-深浅-设备」命名，繁中和英文在最后加 `-zh-hant`、`-en` |
-| `public/docker-compose.yml`、`public/init-db.sh` | 安装时下载的两个文件，和 FYMS 发布时用的一致 |
+| `src/downloads/`、`public/init-db.sh` | 安装时下载的文件。`docker-compose.yml` 和 `init-db.sh` 与 FYMS 发布时用的一致，`fyms-nas.yml` 给 NAS 用，镜像地址写成 `%fyms-image%` |
 | `public/api/` | 接口参考用的 OpenAPI 文件，三种语言，由 FYMS 主仓库生成，不要在这里直接改 |
 | `scripts/` | 检查、同步插件文档、裁标题字体 |
 
+一个站放了 FYMS 和网关两个产品，网址、侧栏和名字怎么分见 [docs/site-structure.md](docs/site-structure.md)。
+
 插件开发里的四篇以 [fyms-plugins](https://github.com/NovaFeiYue/fyms-plugins) 的 `docs/` 为准，用 `node scripts/sync-plugin-docs.mjs` 同步，不要在这里直接改。繁体中文和英文的译文在本仓库里维护，同步后要跟着更新。标题里用了新的字，先运行 `node scripts/title-chars.mjs --write`，再用 `scripts/fonts.py` 重裁字体。
 
-**发布新的正式版时**：在 `site.config.mjs` 里改 `latest`，把 `released` 改成 `true`，在 `src/content/docs/changelog.md` 最上面加一段。
+**发布新的正式版时**：在 `site.config.mjs` 里改 `latest`，把 `released` 改成 `true`，在 `src/content/docs/changelog.md` 最上面加一段。网关的正式版改 `gateway` 里的 `latest`，更新日志在 `src/content/docs/gateway/docs/changelog.mdx`。
 
 ### 域名和搜索收录
 

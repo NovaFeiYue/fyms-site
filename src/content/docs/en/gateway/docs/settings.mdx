@@ -1,0 +1,76 @@
+---
+title: Settings
+description: How saving works and what happens when several people make changes, access to the admin interface, data retention, the cache, and IP location lookups.
+---
+
+## Save your changes
+
+Changes on any page only apply after you select ⟦保存⟧ at the bottom. Before you save:
+
+- Select ⟦N 处修改未保存⟧ to see the values before and after.
+- Select ⟦撤销修改⟧ to go back to how it was.
+- You’re warned about unsaved changes when you leave the page.
+
+You can also press `Ctrl + S` to save, or `⌘ + S` on macOS.
+
+If someone else saves the same settings while you’re editing, you see ⟦配置已被其他会话修改⟧. If you’re not sure, choose ⟦加载最新配置⟧, look at their changes and make yours again. ⟦用我的修改覆盖⟧ discards their changes.
+
+## Admin interface
+
+Go to ⟦系统 → 系统设置 → 常规⟧.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Admin Host | `0.0.0.0` | Listen address. Applies after a restart |
+| Admin Port | `18888` | Listen port. Applies after a restart |
+| 〘控制台路径前缀〙 | Empty | If you enter `mygate`, the interface is only at `http://ADDRESS:18888/mygate/`. Applies right away. Use only letters, digits, `_` and `-` |
+| 〘管理后台 IP 白名单〙 | Empty, no restriction | One IP or CIDR per line. Applies right away |
+
+If the listen address and port are set by environment variables or command-line options, those are used and the settings on the page have no effect.
+
+Write down the new address before you save a path prefix. If you forget it, look in the log:
+
+```bash
+docker compose restart gateway
+docker compose logs gateway | grep AdminV2
+```
+
+## Data retention
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| 〘请求日志保留天数〙 | 30 | Request log and direct link data |
+| 〘统计保留天数〙 | 180 | Daily statistics, playback history and media statistics |
+| 〘DB 批量写入条数〙 | 200 | You don’t normally need to change this. At most 1000 |
+| 〘DB 刷新间隔(ms)〙 | 1000 | You don’t normally need to change this. At least 200 |
+| 〘用户识别调试日志〙 | Off | Turn it on for a while to find out why requests aren’t matched to a user |
+| 〘用户识别 IP 回退〙 | Off | If a user can’t be identified, use the one last seen on the same IP. This gets it wrong when several people share an IP |
+
+The request log grows the fastest. If you’re short of disk space, reduce its retention first. See [Database maintenance](../database/).
+
+## Cache
+
+The gateway caches static files and images from the Emby web app in the `cache` folder, to save requests to the upstream. Video isn’t cached.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| 〘全局开关〙 | On | |
+| 〘最大磁盘占用〙 | 5 GB | Older files are deleted when it’s exceeded |
+| 〘默认有效期 (TTL)〙 | 2 hours | Used when the upstream doesn’t specify one |
+| 〘尊重上游缓存头〙 | On | Doesn’t cache what the upstream says not to |
+| 〘缓存图片资源〙 | On | Posters and backdrops |
+| 〘路径前缀白名单〙 | `/web/` | Only these paths are cached |
+
+If you still see an old poster after changing it, select ⟦清空缓存⟧.
+
+## IP location
+
+The locations and network providers of visitors come from ip9.com.cn and are cached for 30 days by default. If you have a lot of lookups, you can turn on its paid API and enter a token.
+
+## GDrive Worker
+
+See [Deploy a Worker](../google-drive/#deploy-a-worker).
+
+## Third-party licenses
+
+Select your account in the top right corner and choose ⟦第三方许可⟧ to see the open source components the gateway uses and their licenses. `/usr/share/doc/feiyue-gateway/THIRD-PARTY-NOTICES.txt` in the image also lists the system packages.

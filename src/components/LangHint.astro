@@ -5,7 +5,7 @@ import { alternates, localeOf } from '../lib'
 const here = Astro.url.pathname
 const locale = localeOf(here)
 ---
-{alternates(here).filter(({ id }) => id !== locale).map(({ id, href }) => {
+{alternates(here).filter(({ id, ready }) => ready && id !== locale).map(({ id, href }) => {
   const { hint, close } = LOCALES[id]
   return (
     <aside class="lang-hint" data-pagefind-ignore lang={id} data-lang-hint={id} hidden>

@@ -1,0 +1,91 @@
+---
+title: Playback and traffic
+description: See what’s playing, request logs, how long direct links take, usage per user and where visitors come from, and find the right page for common questions.
+---
+import Shot from '../../../../../components/Shot.astro'
+
+The pages under ⟦监控⟧ show what’s being played. The bandwidth page is described in [Bandwidth limits](../bandwidth/#live-speeds).
+
+## Which page to use
+
+| Question | Page |
+| --- | --- |
+| Who is watching now? | Live playback |
+| Did a playback use a direct link? | Traffic → Request log |
+| Videos start slowly. Which step is slow? | Traffic → 302 links |
+| Which storage fails often? | Traffic → 302 links |
+| What has a user watched? | Users & media → Playback history |
+| Is an account being shared? | Users & media → Usage |
+| Is anyone behaving oddly? | Visitors |
+
+When players download straight from storage, the data doesn’t pass through the gateway. The gateway only knows that it returned a direct link, not how much was downloaded or whether playback worked.
+
+## Live playback
+
+⟦实时播放⟧ shows the videos playing now, with the user, device, IP and time played. It refreshes every 5 seconds. Turn on [session tracking](../streams/#set-a-limit) first.
+
+<Shot name="gw-live" alt="The live playback page. Each card shows the video, user, client, IP and time played" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+The number in the top right corner of each card is the user’s current streams and limit. From the card’s menu you can open their playback history or blocked requests, or [release a stream](../streams/#release-a-stuck-stream).
+
+## Traffic
+
+### Request log
+
+⟦请求日志⟧ lists every request. You can filter by status code, IP, path and keyword. Select an entry for details:
+
+| Item | What it tells you |
+| --- | --- |
+| Status code | `302` means a direct link was returned. `200` or `206` means the video went through the gateway |
+| Redirect Backend | The storage backend that was used |
+| Object Key | The path in storage. Use it to check your path mapping |
+| Location | The direct link, with sign-in information and signatures hidden |
+| Redirect Trace | How long each step took |
+
+### Direct links
+
+⟦302 链路⟧ contains:
+
+- ⟦302 后端分布⟧: how many direct links each storage returned.
+- ⟦链路阶段耗时⟧: shown after you select ⟦开始采样⟧. If looking up the file path is slow, check the network between the gateway and your media server. If getting the direct link is slow, check the cloud drive’s API.
+- ⟦按后端成功率⟧: if a storage has a low success rate, check its credentials and API limits.
+- **Top users and client IPs**: who got the most direct links.
+
+P50 is the time that half of all requests stay under. P95 is the time that 95% stay under.
+
+### Overview
+
+Requests, traffic, latency and status codes for the last 7, 30 or 90 days. If 4xx or 5xx responses suddenly go up, filter the request log by that status code.
+
+## Users and media
+
+| Tab | Contents |
+| --- | --- |
+| 〘媒体请求〙 | The share of direct links, playback through the gateway and progress reports, the number of playbacks started, and the ten users with the most watch time. You can export it as CSV |
+| 〘使用统计〙 | Plays, watch time and traffic for each user, and how many devices, clients and IPs they’ve used. Select a column heading to sort. An account with many more IPs and devices than others may be shared |
+| 〘播放记录〙 | The video, user, device, duration and reason it ended, for each playback |
+
+Playback shorter than 5 seconds isn’t recorded. If ⟦质量⟧ is ⟦部分观测⟧, the gateway only received some of the progress reports, and the time may be too short.
+
+## Visitors
+
+⟦访问来源⟧ shows the number of requests, location, network provider and type for each IP. Most users are on home or mobile networks. If you see many more data center IPs, someone may be using a proxy or scraping.
+
+Select ⟦请求日志⟧ or ⟦拦截记录⟧ to go straight to the entries for that IP.
+
+Locations come from ip9.com.cn. Visitors’ IP addresses are sent to this service, and the results are cached for 30 days. If there’s no result yet, it shows ⟦待解析⟧.
+
+## How long data is kept
+
+| Data | Default |
+| --- | --- |
+| Request log | 30 days |
+| Daily statistics, playback history and media statistics | 180 days |
+
+Change this under ⟦系统 → 系统设置⟧. See [Settings](../settings/#data-retention).
+
+## Why numbers can differ
+
+- The two pages are set to a different Emby source, time range or type of request.
+- Media statistics and bandwidth use UTC dates. Other pages use the gateway’s time zone.
+- User and video names are filled in after the request, so very recent requests may not have them yet.

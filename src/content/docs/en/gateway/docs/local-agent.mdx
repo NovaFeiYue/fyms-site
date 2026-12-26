@@ -1,0 +1,95 @@
+---
+title: Local Agent
+description: "Run Local Agent on the host that has your videos, so that players download from it directly: download, start, HTTPS, gateway settings and troubleshooting."
+---
+import { Steps } from '@astrojs/starlight/components'
+
+If your videos are on another host, run Local Agent there. The gateway creates signed addresses, and players get the video straight from that host without going through the gateway.
+
+For example, your gateway might be on a host with little bandwidth, and your videos on a storage server with plenty.
+
+## Run it on the storage host
+
+<Steps>
+
+1. Get `emby-local-agent-linux-amd64` from the [download page](%gateway-releases%). There are also versions for ARM64, Windows and macOS.
+
+2. Generate a sync token:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+3. Start it:
+
+   ```bash
+   chmod +x emby-local-agent-linux-amd64
+   LOCAL_AGENT_PORT=19090 LOCAL_AGENT_SYNC_TOKEN=YOUR_TOKEN ./emby-local-agent-linux-amd64
+   ```
+
+4. Check it from another terminal:
+
+   ```bash
+   curl http://127.0.0.1:19090/healthz
+   ```
+
+   It’s running if you get `{"status":"ok"}`.
+
+5. Make it start at boot. Create `/etc/systemd/system/local-agent.service` with your own path and token:
+
+   ```ini
+   [Unit]
+   Description=Local Agent
+   After=network-online.target
+
+   [Service]
+   ExecStart=/opt/local-agent/emby-local-agent-linux-amd64
+   Environment=LOCAL_AGENT_PORT=19090
+   Environment=LOCAL_AGENT_SYNC_TOKEN=YOUR_TOKEN
+   User=media
+   Restart=always
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+   `media` is a user that can read your videos. Then run `sudo systemctl enable --now local-agent`.
+
+</Steps>
+
+Use a reverse proxy to provide HTTPS for port 19090, and open only `/stream/` to the internet. `/internal/` is for the gateway, so allow it only from the gateway’s IP address.
+
+## Add it in the gateway
+
+Go to ⟦接入与路由 → 存储后端⟧, select ⟦新建⟧ and choose ⟦Local Agent 代理⟧:
+
+| Setting | Value |
+| --- | --- |
+| 〘Base Dir (B 机目录)〙 | The media folder on the storage host, such as `/srv/media` |
+| 〘Public Base URL (给客户端)〙 | The address where players reach the storage host, such as `https://storage.example.com` |
+| 〘Agent API URL (网关访问代理)〙 | The address where the gateway reaches the storage host. It can be private, such as `http://10.0.0.12:19090` |
+| 〘链接有效期 (秒)〙 | The default is 3600. Make it longer than your longest video |
+| 〘签名密钥〙 | Another random string, different from the sync token |
+| Sync Token | The sync token you started Local Agent with |
+
+After you save, the gateway sends the folder and signing key to Local Agent, and again every 45 seconds. If you can see your folders under ⟦媒体库工具 → 对象浏览⟧, the sync works.
+
+Then [set up a pool, path mapping and route](../first-route/#set-it-up).
+
+## Options
+
+| Option | Environment variable | Default | Description |
+| --- | --- | --- | --- |
+| `--host` | `LOCAL_AGENT_HOST` | `0.0.0.0` | Listen address |
+| `--port` | `LOCAL_AGENT_PORT` | None, required | Listen port |
+| `--sync-token` | `LOCAL_AGENT_SYNC_TOKEN` | None, required | Sync token |
+| `--cors-allow-origins` | `LOCAL_AGENT_CORS_ALLOW_ORIGINS` | `*` | Which web players can access it from another domain, separated by commas. We recommend the address of your playback port, such as `https://play.example.com` |
+
+## Troubleshooting
+
+| Problem | Cause and fix |
+| --- | --- |
+| The file browser is empty | The gateway can’t reach the Agent API URL, or the sync tokens don’t match. In the ⟦系统日志⟧, choose the module ⟦Local Agent 同步⟧ |
+| Playback returns 410 `expired or invalid token` | The playback address has expired, or the signing key was just changed. Wait a minute and start playback again |
+| Playback returns 404 `file not found` | The file doesn’t exist. Check Base Dir and the path mapping |
+| The web player can’t play it | Public Base URL doesn’t use HTTPS, or `--cors-allow-origins` doesn’t include the web page’s address |

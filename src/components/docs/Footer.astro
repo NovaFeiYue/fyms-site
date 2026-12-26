@@ -2,16 +2,21 @@
 import NoticeLinks from '../NoticeLinks.astro'
 import LangHint from '../LangHint.astro'
 import Default from '@astrojs/starlight/components/Footer.astro'
-import { getCopy, type Locale } from '../../i18n'
-import { config } from '../../lib'
-const { site } = getCopy(Astro.locals.starlightRoute.lang as Locale)
+import { getCopy, getGateway, type Locale } from '../../i18n'
+import { config, productOf } from '../../lib'
+const locale = Astro.locals.starlightRoute.lang as Locale
+const { site } = getCopy(locale)
+const main = productOf(Astro.url.pathname).id === 'fyms'
+const gateway = getGateway(locale)
 ---
 <Default />
 <LangHint />
 <div class="doc-foot">
-  <p>{site.docWrong} <a href={config.issues}>{site.docReport}</a></p>
+  {main
+    ? <p>{site.docWrong} <a href={config.issues}>{site.docReport}</a></p>
+    : <p>{site.docWrong} <a href={config.gateway.group}>{gateway.feedback}</a> · <a href={config.gateway.issues}>GitHub Issues</a></p>}
   <p class="notices"><NoticeLinks /></p>
-  <p>{site.about} · {site.free}</p>
+  <p>{main ? `${site.about} · ${site.free}` : `${gateway.name} · ${gateway.terms}`} · {site.notEmby}</p>
 </div>
 <style>
   .doc-foot {

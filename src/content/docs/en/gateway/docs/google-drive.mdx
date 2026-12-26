@@ -1,0 +1,104 @@
+---
+title: Google Drive
+description: Create OAuth credentials, connect Google Drive or a shared drive, deploy a Cloudflare Worker to take over playback traffic, and fix common problems.
+---
+import { Steps } from '@astrojs/starlight/components'
+
+Google Drive doesn’t offer direct links for large files, so the video is relayed by the gateway or by a Worker:
+
+| Method | Path of the video | When to use it |
+| --- | --- | --- |
+| Default | Player → gateway → Google Drive | The gateway’s host has enough bandwidth and a stable connection to Google |
+| Worker | Player → Cloudflare Worker → Google Drive | You have a lot of playback, or the gateway’s connection to Google is slow |
+
+Get playback working with the default method first, then deploy a Worker if you need one.
+
+## Connect Google Drive
+
+<Steps>
+
+1. In the Google Cloud console, create a project, enable the Google Drive API and create an OAuth client. Write down its client ID and client secret.
+
+2. With this client, authorize the Google account that has your videos. Use the scope `https://www.googleapis.com/auth/drive.readonly` and get a refresh token. You can use Google’s OAuth 2.0 Playground for this. Enter your own client ID and secret in its settings.
+
+3. Go to ⟦接入与路由 → 存储后端⟧, select ⟦新建⟧, choose **Google Drive**, and fill in **Client ID**, **Client Secret** and **Refresh Token**.
+
+4. If your videos are in a shared drive, turn on ⟦共享盘⟧ and enter its ID under ⟦共享盘 Drive ID⟧, such as `0AExampleDriveId`. Select ⟦保存⟧.
+
+5. [Set up a pool, path mapping and route](../first-route/#set-it-up), then play a video.
+
+</Steps>
+
+Google Drive backends have no connection test and don’t work with the file browser. The only way to check the credentials is to play something.
+
+### Other settings
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Base URL | Empty | The address players use to reach the gateway, such as `https://play.example.com`. When it’s empty, the address of the player’s request is used, so you don’t need it if your reverse proxy passes on `Host` |
+| 〘链接有效期 (秒)〙 | 3600 | How long the playback address lasts, up to 24 hours. Make it longer than your longest video |
+| 〘路径缓存〙 | On, 10800 seconds | Remembers which file each path points to, to save API calls |
+
+## Deploy a Worker
+
+<Steps>
+
+1. Get `gdrive-worker.js` from the [download page](%gateway-releases%). Create a Worker in Cloudflare Workers, paste the file’s contents and deploy it.
+
+2. Generate two different random strings by running this twice:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+3. In the gateway, go to ⟦系统 → 系统设置 → GDrive Worker⟧ and fill in:
+
+   | Setting | Value |
+   | --- | --- |
+   | Worker Base URL | The Worker’s address, ending in `/stream`, such as `https://worker.example.com/stream` |
+   | 〘签名密钥 (Sign Key)〙 | The first random string |
+   | 〘同步令牌 (Sync Token)〙 | The second random string |
+
+4. Add these variables in the Worker’s settings:
+
+   | Variable | Value |
+   | --- | --- |
+   | `GATEWAY_BASE_URL` | The address where the Worker can reach the gateway’s **admin port**, such as `https://sync.example.com` |
+   | `SIGN_KEY` | The same as the signing key |
+   | `WORKER_SYNC_TOKEN` | The same as the sync token |
+   | `CONFIG_TTL_SECONDS` | Optional. How long the Worker caches its settings. The default is 300 seconds |
+
+   You can also bind a KV namespace named `GDRIVE_KV`, so that several Worker instances share a cache.
+
+5. Turn on ⟦启用 Worker 代理⟧ in the Google Drive backend and save.
+
+6. Play a video and check the ⟦请求日志⟧. The redirect address should start with the Worker’s address.
+
+</Steps>
+
+The Worker reads its settings from `/internal/worker/gdrive-config` on the gateway. The response contains your Google Drive credentials. Open only this path on your reverse proxy:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name sync.example.com;
+    # Certificate settings not shown
+
+    location = /internal/worker/gdrive-config {
+        proxy_pass http://127.0.0.1:18888;
+    }
+    location / { return 404; }
+}
+```
+
+If you’ve set a console path prefix, change `proxy_pass` to `http://127.0.0.1:18888/PREFIX/internal/worker/gdrive-config`. The IP allowlist doesn’t apply to this path.
+
+## Troubleshooting
+
+| Problem | Cause and fix |
+| --- | --- |
+| Playback fails, and the system log shows `gdrive worker not configured` | The Worker is turned on, but Worker Base URL or the signing key is empty |
+| The Worker returns `invalid token` | The signing keys don’t match, or the playback address has expired |
+| The Worker returns `backend not found` | ⟦启用 Worker 代理⟧ is off for this backend, or the Worker is still using cached settings. Wait 5 minutes |
+| The Worker’s log shows `gateway sync failed: 401` | The sync tokens don’t match. If it’s 404, the gateway has no sync token, or the address is wrong |
+| The playback address is a private one | Fill in the backend’s Base URL |

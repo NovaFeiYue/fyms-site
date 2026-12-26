@@ -1,0 +1,85 @@
+---
+title: Bandwidth limits
+description: "Limit the speed of video that goes through the gateway: observe and enforce modes, tiers, global caps, individual users and live speeds."
+---
+import { Steps } from '@astrojs/starlight/components'
+
+Bandwidth limits apply per user. All of a user’s devices and connections share one limit. Going over it only slows things down and doesn’t stop playback.
+
+## What is limited
+
+| Playback | Limited |
+| --- | --- |
+| Video, audio and HLS sent by the upstream through the gateway | Yes |
+| External resolver with gateway relay | Yes |
+| Direct links (S3, CDN, 123, direct 115, Local Agent) | No, the data doesn’t pass through the gateway |
+| Local storage, Google Drive, 115 with gateway relay | No |
+| Posters, subtitles, downloads and API requests | No |
+
+To limit the speed of direct links, use your storage’s own features, such as [per-request limits](../aliyun-cdn/#limit-the-speed-of-each-request) on Alibaba Cloud CDN.
+
+## Turn it on
+
+<Steps>
+
+1. Go to ⟦安全 → 防护策略 → 播放限制 → 带宽限速⟧, set ⟦限速模式⟧ to ⟦观察⟧ and save.
+
+2. After a few days, go to ⟦监控 → 带宽限速⟧ and look at ⟦24h 本应被限占比⟧ and ⟦今日超档最多的用户⟧.
+
+3. Adjust the rates based on what you see, then change ⟦限速模式⟧ to ⟦执行⟧.
+
+</Steps>
+
+| Mode | What it does |
+| --- | --- |
+| 〘关闭〙 | Doesn’t count or limit anything |
+| 〘观察〙 | Counts how far each user goes over, without slowing them down |
+| 〘执行〙 | Slows down users who go over. It needs ⟦安全防护总开关⟧ to be on, and works like observe mode if it’s off |
+
+## Rates
+
+| Setting | Normal | Allowlist |
+| --- | --- | --- |
+| 〘速率 (MB/s)〙 | 5 | 10 |
+| 〘突发 (MB)〙 | 64 | 128 |
+| 〘条目数〙 | 3 | 5 |
+
+⟦突发⟧ is how much can be downloaded at full speed when playback starts or you seek. After that, the rate applies. The normal tier’s 5 MB/s is about 40 Mbps, enough for most 4K video. Full disc copies with higher bitrates will stutter, so put users who need them on the allowlist.
+
+⟦全局总量上限⟧ caps the combined speed of all users. Under ⟦按入口⟧ you can give each Emby source its own cap and default tier, or turn off counting and limiting for it. Caps also apply to users who aren’t limited.
+
+## Which tier a user gets
+
+The first of these that applies is used:
+
+1. Users in ⟦豁免名单⟧ aren’t limited.
+2. Users with their own settings in ⟦按用户覆盖⟧.
+3. Administrators of your media server aren’t limited.
+4. The [bandwidth tier](../fyms/#bandwidth-tiers) set in FYMS.
+5. The default tier of the Emby source.
+
+If your upstream is Emby, enter user IDs and tiers under ⟦按用户覆盖⟧. A rate, burst or number of titles of 0 means the tier’s value is used.
+
+## Limit by number of titles
+
+⟦条目并发模式⟧ limits how many videos a user can transfer at once. The number is set in ⟦条目数⟧ above. Every video that has transferred data in the last 60 seconds counts. The limit is only checked when a new video starts, and videos that are playing aren’t interrupted.
+
+It has observe and enforce modes too, set separately from the bandwidth mode. It also counts only playback that goes through the gateway.
+
+## Live speeds
+
+⟦监控 → 带宽限速⟧ refreshes every 3 seconds and shows:
+
+- the speed, connections and last 60 minutes of each Emby source;
+- each user’s tier, limit and 1-minute average speed, and how long each connection has been held back;
+- the users who have gone over the most today.
+
+Live data is kept in memory and is cleared on restart. Per-minute statistics are kept for 30 days. Dates marked UTC on the page use UTC.
+
+## Troubleshooting
+
+| Problem | Cause and fix |
+| --- | --- |
+| The page is empty | The mode is ⟦关闭⟧, or all videos use direct links |
+| The mode is ⟦执行⟧, but nothing slows down | The master switch is off, or the user is an administrator or exempt |
+| High-bitrate videos stutter | The video’s bitrate is higher than the rate. 1 MB/s is 8 Mbps, so an 80 Mbps video needs at least 10 MB/s |

@@ -1,0 +1,51 @@
+---
+title: Dashboard
+description: What the numbers on the dashboard mean, items that need attention and what to do about them, service status, and what the configuration check looks for.
+---
+import Shot from '../../../../../components/Shot.astro'
+
+The dashboard is the first page you see after signing in. It’s all you need for a daily check. When something is wrong, select the message to go to the right page.
+
+<Shot name="gw-overview" alt="The dashboard, with today’s requests, traffic, active playback, direct link rate and items that need attention" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+It refreshes every 10 seconds. In the top right corner you can choose to see only one Emby source.
+
+## Numbers
+
+| Number | Meaning |
+| --- | --- |
+| 〘今日请求〙 | Requests that went through the gateway today |
+| 〘今日下行流量〙 | Traffic the gateway sent today, not including what players downloaded straight from storage |
+| 〘活跃播放〙 | Current streams and users. It needs [session tracking](../streams/#set-a-limit) to be on |
+| 〘直链命中率〙 | The share of all requests in the last 30 days that got a direct link |
+
+The direct link rate is a share of all requests, including browsing and posters, so it’s usually low and the number itself doesn’t mean much. Watch how it changes. If it drops suddenly, check your routes, path mappings and storage.
+
+## Needs attention
+
+The bell in the top right corner and the dashboard show the same items, refreshed every minute.
+
+| Item | What to do |
+| --- | --- |
+| License problem, or it expires within 14 days | See [License](../license/) |
+| The upstream of an Emby source can’t be reached | Check that your media server is running, and the upstream address |
+| 〘配置异常〙 | See [Configuration check](#configuration-check) |
+| 〘用户正被自动封禁〙 | Look at [Protection records and bans](../records/) to see whether it was a mistake |
+| 〘来源因登录失败被锁定〙 | Same as above |
+| 〘告警投递失败〙 | Check the [notification channel](../alerts/#check-delivery) |
+| An STRM task failed | Open ⟦运行记录⟧ to see why |
+| Blocked requests in the last 24 hours | For information only. Look at the blocked requests if the number goes up a lot |
+
+## Service status
+
+This shows whether the upstream of each Emby source can be reached, and its latency. The gateway checks every 30 seconds, and verifies the API key every 10 minutes. Select the refresh button on the right to check now.
+
+## Configuration check
+
+The gateway checks the Emby sources that are on, and tells you when:
+
+- two sources use the same listen port;
+- a route uses a mapping set or pool that doesn’t exist, or a pool uses a backend that doesn’t exist;
+- a route that matches every path comes before other routes, so that those never match.
+
+The check only compares settings and doesn’t contact your storage. ⟦系统 → 使用说明⟧ has the full results, and a diagram of how each source’s routes, mapping sets and pools are connected.

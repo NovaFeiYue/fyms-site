@@ -309,8 +309,8 @@ site-search dialog {
   font-weight: 600;
 }
 
-/* 页头放不下全部链接时只留第一个，英文的链接更长，早一点收 */
+/* 页头放不下全部链接时只留第一个和最后一个，最后一个通向另一个产品。英文的链接更长，早一点收 */
 header.header .links { flex-wrap: nowrap; }
 header.header button[data-open-modal] > span { white-space: nowrap; }
-@media (max-width: 64rem) { header.header .links a:not(:first-child) { display: none; } }
-@media (max-width: 78rem) { :root:lang(en) header.header .links a:not(:first-child) { display: none; } }
+@media (max-width: 72rem) { header.header .links a:not(:first-child):not(:last-child) { display: none; } }
+@media (max-width: 88rem) { :root:lang(en) header.header .links a:not(:first-child):not(:last-child) { display: none; } }

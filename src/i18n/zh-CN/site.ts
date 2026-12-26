@@ -1,3 +1,4 @@
+import config from '../../../site.config.mjs'
 /** 页头、页脚、404，以及各页共用的文字 */
 export const site = {
   skip: '跳到正文',
@@ -14,6 +15,7 @@ export const site = {
     ['插件开发', 'plugins/overview/'],
     ['API', 'api/'],
     ['更新日志', 'changelog/'],
+    [config.gateway.name['zh-CN'], 'gateway/'],
   ],
   foot: [
     ['功能', 'features/'],
@@ -22,7 +24,10 @@ export const site = {
     ['插件开发', 'plugins/overview/'],
     ['更新日志', 'changelog/'],
     ['常见问题', 'faq/'],
+    [config.gateway.name['zh-CN'], 'gateway/'],
   ],
+  /** 搜索里按产品筛选的名字 */
+  product: '产品',
   faq: ['常见问题', 'faq/'],
   feedback: '反馈问题',
   about: 'FYMS（FeiYue Media Server）',

@@ -1,0 +1,100 @@
+---
+title: Access rules and automatic protection
+description: Settings and defaults for sign-in lockouts, multiple IP bans, request limits, access rules and API switches, and the order we suggest for turning them on.
+---
+import Shot from '../../../../../components/Shot.astro'
+
+Protection runs on the gateway and stops requests before they reach your media server. For what it has blocked, see [Protection records and bans](../records/).
+
+## Turn it on
+
+1. If you use a reverse proxy, [set up real IP addresses](../reverse-proxy/#real-ip-addresses) first. If they’re wrong, one person’s lockout affects everyone.
+2. Go to ⟦安全 → 防护策略⟧ and turn on ⟦安全防护总开关⟧.
+3. Under ⟦自动防护⟧, turn on ⟦登录失败防护⟧.
+4. Turn on the limits under ⟦请求限流⟧ without bans, and watch for a few days.
+5. Once you’re sure nothing is blocked by mistake, turn on multiple IP bans.
+6. Set up [alerts](../alerts/) to get a message on your phone when someone is banned.
+
+<Shot name="gw-security" alt="The protection policy page, with the master switch at the top and the list of access rules below" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+While the master switch is off, you can still edit and save the settings, but they aren’t applied. These don’t depend on it: checks for disabled accounts and playback permissions, ⟦统计播放会话⟧, and ⟦允许无凭证的媒体流⟧.
+
+Protection needs a [license](../license/#features-that-need-a-license) that includes it.
+
+## Sign-in failures
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| 〘最大失败次数〙 | 5 | |
+| 〘统计窗口 (秒)〙 | 300 | |
+| 〘封禁时长 (秒)〙 | 3600 | At most 300 seconds for music apps |
+| 〘作用范围〙 | By source and IP | ⟦全局 IP⟧ adds up failures across all Emby sources |
+| 〘生效 Source〙 | All | |
+
+The IP is locked, not the account. Lockouts are kept in memory and are cleared when the gateway restarts.
+
+Sign-in protection for the admin interface is separate and always on. See [Accounts and permissions](../accounts/#sign-in-protection).
+
+## Multiple IP bans
+
+An account used from too many IP addresses in a short time is banned for a while. This helps you find shared accounts.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| 〘多 IP 统计范围〙 | Media requests | Count only playback, or browsing too |
+| 〘统计窗口（秒）〙 | 600 | |
+| 〘允许的最大 IP 数〙 | 3 | The ban starts with the 4th IP |
+| 〘封禁时长（秒）〙 | 1800 | Requests during the ban don’t extend it |
+
+A phone’s IP address changes when it switches between Wi-Fi and mobile data. If a family shares an account, add it to ⟦自动防护例外用户⟧ or allow more addresses.
+
+While banned, all of the user’s requests are refused until the ban ends or you lift it. Direct links that were already issued keep playing.
+
+## Request limits
+
+These count each user’s requests over the last 60 seconds, across all their devices. Six kinds of requests have their own limits:
+
+| Kind | Requests it counts | Default |
+| --- | --- | --- |
+| 〘普通 API 请求防护〙 | Browsing, search, details and posters | 120 |
+| 〘播放准备与地址申请防护〙 | Starting playback. Repeated requests for one video count once | 120, or 600 with repeats |
+| 〘媒体传输防护〙 | Video segments, HLS, subtitles | 600 |
+| 〘播放上报防护〙 | Watch progress | 120 |
+| 〘HEAD 与探测防护〙 | Players checking a file before they play it | 120 |
+| 〘用户总请求兜底〙 | All of the above | 120, off by default |
+
+Requests over the limit get `429`, and work again after a while. You can ban users who keep going over it: the ban starts after 30 requests over the limit, if this happens in 3 periods in a row. ⟦直接封禁的原始请求总数⟧ is 0 by default, which means it’s off.
+
+The default for ⟦用户总请求兜底⟧ is low enough to affect normal playback, so raise it before you turn it on.
+
+## Access rules
+
+Access rules allow, block or rate-limit requests based on conditions. Under ⟦访问规则⟧, select ⟦使用模板⟧ for four common rules: block crawlers and scripts, limit frequent access, block scanning, and block downloads of video from outside.
+
+| Condition | Description |
+| --- | --- |
+| 〘请求范围〙 | All requests, regular API requests or media requests |
+| 〘适用 Source〙 | Only applies to the Emby sources you choose |
+| 〘客户端 IP (CIDR)〙 | For example, `203.0.113.0/24` |
+| 〘请求路径〙 | A prefix or regular expression |
+| User-Agent | Keywords it contains, or a regular expression |
+| 〘请求方法〙 | GET, POST, HEAD |
+
+Within one condition, any value can match. Different conditions must all match. A rule without conditions matches every request.
+
+Rules are checked in list order, and the first match applies. A rate-limit rule that matches but isn’t over its limit lets the request through, and later rules aren’t checked. Put blocking rules before rate-limit rules.
+
+Rules with ⟦限流维度⟧ set to the user ID run after the user has been identified. All other rules run before that.
+
+## API protection
+
+| Switch | What it does |
+| --- | --- |
+| 〘禁用下载接口〙 | Blocks downloads from players and music apps with a 403. Streaming isn’t affected |
+| 〘禁用同步 / 离线接口〙 | Blocks Emby’s offline sync |
+
+Players may still cache the video they’re playing, and other tools can download a direct link while it’s valid.
+
+## Real IP addresses
+
+See [Remote access and reverse proxies](../reverse-proxy/#real-ip-addresses).

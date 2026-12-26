@@ -1,0 +1,48 @@
+---
+title: Simultaneous streams
+description: Count and limit how many streams each user plays at once, set exceptions for individual users, release stuck streams, and handle players with special needs.
+---
+
+The gateway counts the streams of each user on each Emby source. You can just count them, or refuse new ones over a limit.
+
+## Set a limit
+
+Go to ⟦安全 → 防护策略 → 播放限制⟧:
+
+1. Turn on ⟦统计播放会话⟧. [Live playback](../monitoring/#live-playback) and ⟦活跃播放⟧ on the dashboard depend on it.
+2. Turn on ⟦强制并发限制⟧ and set the ⟦每用户默认限额⟧. `0` means unlimited.
+3. For different limits for individual users, enter their user IDs and limits under ⟦按用户独立限额 (UserId)⟧.
+4. Save. Enforcing the limit also requires ⟦安全防护总开关⟧ to be on.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| 〘会话空闲超时 (秒)〙 | 600 | How long without progress reports before a stream is released. At least 60 seconds for audio |
+| 〘拒绝状态码〙 | 429 | |
+| 〘拒绝提示文案〙 | ⟦这个账号正在别的设备上播放，停掉一个再试⟧ | Enter your own text to replace it |
+
+You can find user IDs under ⟦监控 → 用户与媒体 → 播放记录⟧.
+
+If the upstream is FYMS, its own stream limit applies too. See [Using it with FYMS](../fyms/#simultaneous-streams).
+
+## How streams are counted
+
+- For video, each playback session takes up one stream. It’s released as soon as playback stops, or after the idle timeout if the player exits unexpectedly.
+- For music, each device takes up one stream. Skipping tracks and preloading the next one don’t count again.
+- Videos from players that don’t send a session ID aren’t counted.
+
+## Release a stuck stream
+
+If a player crashes or loses its connection, the stream is only released after the idle timeout. To release it right away, go to ⟦监控 → 实时播放⟧ and choose ⟦释放该用户会话计数⟧ from the item’s menu. This only clears the count. It doesn’t stop a video that’s playing.
+
+## Limit by traffic
+
+⟦带宽限速⟧ has another option, ⟦条目并发模式⟧, which counts the videos that have actually transferred data recently. It only counts playback that goes through the gateway, not direct links. See [Bandwidth limits](../bandwidth/#limit-by-number-of-titles).
+
+For direct links, use the stream limit on this page.
+
+## Players with special needs
+
+| Setting | When to use it |
+| --- | --- |
+| 〘抑制 Infuse 整文件重拉〙 | Infuse sometimes downloads the whole file again and again when playing through the gateway. With this on, once a file has been downloaded in full, later requests only get a small part, 4 MiB by default. It doesn’t affect direct links, and needs the master switch to be on |
+| 〘允许无凭证的媒体流〙 | A few players don’t send sign-in information when they request a video. With this on, videos can be played without signing in. Read [Anonymous playback](../fyms/#anonymous-playback) first |

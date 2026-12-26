@@ -1,6 +1,9 @@
 import { en } from './en'
+import { gateway as gatewayEn } from './en/gateway'
 import { zhCN, type Copy } from './zh-CN'
+import { gateway, type GatewayCopy } from './zh-CN/gateway'
 import { zhTW } from './zh-TW'
+import { gateway as gatewayTW } from './zh-TW/gateway'
 
 /** 语言编号同时用作 html 的 lang */
 export type Locale = 'zh-CN' | 'zh-TW' | 'en'
@@ -18,6 +21,12 @@ export const langPaths = localeIds.filter(id => LOCALES[id].path).map(id => ({ p
 
 const copies: Record<Locale, Copy> = { 'zh-CN': zhCN, 'zh-TW': zhTW, en }
 export const getCopy = (locale: Locale) => copies[locale]
+
+/** 网关的文字。写好一种语言就加在这里，并在 site.config.mjs 的 products 里加上这种语言 */
+const gateways: Partial<Record<Locale, GatewayCopy>> = { 'zh-CN': gateway, 'zh-TW': gatewayTW, en: gatewayEn }
+export const getGateway = (locale: Locale) => gateways[locale] ?? gateway
+/** 网关有译文的语言，给 src/pages/[lang]/gateway/ 用 */
+export const gatewayPaths = langPaths.filter(({ props }) => gateways[props.locale])
 
 /** 标题分两行写。接成一句时，英文中间要补空格 */
 export const joinLines = (lines: string[], locale: Locale) => lines.join(locale === 'en' ? ' ' : '')

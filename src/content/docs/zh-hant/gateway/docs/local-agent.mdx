@@ -1,0 +1,95 @@
+---
+title: Local Agent
+description: 在存放影片的另一台主機上執行 Local Agent，讓播放器直接從那台主機取影片：下載、啟動、HTTPS、閘道中的設定和疑難排解。
+---
+import { Steps } from '@astrojs/starlight/components'
+
+影片在另一台主機上時，在那台主機上執行 Local Agent。閘道產生帶簽章的位址，播放器直接從那台主機取影片，不經過閘道。
+
+例如，閘道在一台頻寬較小的主機上，影片在一台頻寬較大的儲存主機上。
+
+## 在儲存主機上執行
+
+<Steps>
+
+1. 從[下載頁](%gateway-releases%)下載 `emby-local-agent-linux-amd64`。還有 ARM64、Windows 和 macOS 的版本。
+
+2. 產生同步權杖：
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+3. 啟動：
+
+   ```bash
+   chmod +x emby-local-agent-linux-amd64
+   LOCAL_AGENT_PORT=19090 LOCAL_AGENT_SYNC_TOKEN=剛才產生的權杖 ./emby-local-agent-linux-amd64
+   ```
+
+4. 在另一個終端中檢查：
+
+   ```bash
+   curl http://127.0.0.1:19090/healthz
+   ```
+
+   傳回 `{"status":"ok"}` 即啟動成功。
+
+5. 設定開機自動啟動。新增 `/etc/systemd/system/local-agent.service`，把路徑和權杖換成你自己的：
+
+   ```ini
+   [Unit]
+   Description=Local Agent
+   After=network-online.target
+
+   [Service]
+   ExecStart=/opt/local-agent/emby-local-agent-linux-amd64
+   Environment=LOCAL_AGENT_PORT=19090
+   Environment=LOCAL_AGENT_SYNC_TOKEN=剛才產生的權杖
+   User=media
+   Restart=always
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+   `media` 是能讀取影片的使用者。然後執行 `sudo systemctl enable --now local-agent`。
+
+</Steps>
+
+用反向代理給 19090 連接埠設定 HTTPS，只對網際網路開放 `/stream/`。`/internal/` 供閘道使用，限制為閘道的 IP。
+
+## 在閘道中新增
+
+開啟⟦接入与路由 → 存储后端⟧，點選⟦新建⟧，選擇⟦Local Agent 代理⟧：
+
+| 設定 | 填寫內容 |
+| --- | --- |
+| 〘Base Dir (B 机目录)〙 | 儲存主機上的媒體目錄，例如 `/srv/media` |
+| 〘Public Base URL (给客户端)〙 | 播放器存取儲存主機的位址，例如 `https://storage.example.com` |
+| 〘Agent API URL (网关访问代理)〙 | 閘道存取儲存主機的位址，可以是內部網路位址，例如 `http://10.0.0.12:19090` |
+| 〘链接有效期 (秒)〙 | 預設 3600。應該超過最長的影片 |
+| 〘签名密钥〙 | 另外產生一串隨機字元，不要與同步權杖相同 |
+| Sync Token | 啟動 Local Agent 時使用的同步權杖 |
+
+儲存後，閘道把目錄和簽章金鑰傳送給 Local Agent，之後每 45 秒同步一次。在⟦媒体库工具 → 对象浏览⟧中能看到目錄，說明同步成功。
+
+然後[設定資源池、路徑對應和路由規則](../first-route/#設定步驟)。
+
+## 啟動參數
+
+| 參數 | 環境變數 | 預設值 | 說明 |
+| --- | --- | --- | --- |
+| `--host` | `LOCAL_AGENT_HOST` | `0.0.0.0` | 監聽位址 |
+| `--port` | `LOCAL_AGENT_PORT` | 無，必須填寫 | 監聽連接埠 |
+| `--sync-token` | `LOCAL_AGENT_SYNC_TOKEN` | 無，必須填寫 | 同步權杖 |
+| `--cors-allow-origins` | `LOCAL_AGENT_CORS_ALLOW_ORIGINS` | `*` | 允許哪些網頁播放器跨網域存取，多個位址用逗號分隔。建議填寫播放連接埠的位址，例如 `https://play.example.com` |
+
+## 疑難排解
+
+| 現象 | 原因和處理 |
+| --- | --- |
+| 物件瀏覽沒有內容 | 閘道存取不到 Agent API URL，或兩邊的同步權杖不一致。在⟦系统日志⟧中選擇模組⟦Local Agent 同步⟧查看 |
+| 播放傳回 410 `expired or invalid token` | 播放位址已過期，或剛修改過簽章金鑰，等待 1 分鐘後重新播放 |
+| 播放傳回 404 `file not found` | 檔案不存在，檢查 Base Dir 和路徑對應 |
+| 網頁播放器無法播放 | Public Base URL 不是 HTTPS，或 `--cors-allow-origins` 中沒有網頁的位址 |

@@ -19,7 +19,7 @@ export const notices: Record<Locale, { terms: Notice; privacy: Notice; feedback:
     },
     privacy: {
       title: '隐私说明',
-      description: '账号、媒体库和播放进度保存在哪里？检查更新、获取海报、安装插件或启用备份时，FYMS 会向哪些服务发送什么数据？',
+      description: '账号、媒体库和播放进度保存在哪里？检查更新、获取海报、安装插件或激活网关时，会向哪些服务发送什么数据？',
       sections: [
         ['自己的主机上有哪些数据', [
           '按安装文档部署时，PostgreSQL 保存账号、权限、媒体库索引、收藏和播放记录。媒体文件留在挂载的目录里。FYMS 在主机上缓存图片，Redis 也运行在这台主机上。',
@@ -38,6 +38,11 @@ export const notices: Record<Locale, { terms: Notice; privacy: Notice; feedback:
           '用 AI 翻译时，模型服务会收到影片简介。用一句话创建智能片单时，模型服务会收到你输入的那句话和标准类型名。',
           '开启出站通知后，你指定的地址会收到服务器名称和编号，以及所选事件中的影片、用户或播放信息。',
           '开启远程备份后，FYMS 会把加密的备份文件上传到你选择的存储位置。',
+        ]],
+        ['网关连接的服务', [
+          '网关把配置、管理账号、请求日志和播放记录保存在你自己的主机上。使用网关需要激活码：激活时，网关向授权服务发送激活码、实例编号和版本号；之后定期续租，发送授权编号、实例编号、绑定令牌、一次性随机数和版本号。授权服务还能看到主机的出口 IP。媒体、用户和播放记录不会发给它。',
+          '取直链时，网关向你添加的网盘、对象存储或解析服务发送文件路径或文件编号。播放器随后直接连接存储，存储服务能看到播放设备的 IP。',
+          '为了显示访问来源的归属地，网关把访客的公网 IP 发给 ip9.com.cn 查询，结果默认缓存 30 天。点击「检查更新」时，网关到 GitHub 查询发布记录。开启通知后，你选择的通知渠道会收到告警内容，其中可能包含用户名和 IP。',
         ]],
       ],
     },
@@ -58,7 +63,7 @@ export const notices: Record<Locale, { terms: Notice; privacy: Notice; feedback:
     },
     privacy: {
       title: '隱私權說明',
-      description: '帳號、媒體庫和播放進度存在哪裡？檢查更新、取得海報、安裝外掛或啟用備份時，FYMS 會傳送哪些資料給哪些服務？',
+      description: '帳號、媒體庫和播放進度存在哪裡？檢查更新、取得海報、安裝外掛或啟用閘道時，會傳送哪些資料給哪些服務？',
       sections: [
         ['自己的主機儲存哪些資料', [
           '依安裝文件部署時，PostgreSQL 會儲存帳號、權限、媒體庫索引、收藏和播放紀錄。媒體檔案留在掛載的目錄裡。FYMS 會在主機上快取圖片，Redis 也在同一台主機上執行。',
@@ -77,6 +82,11 @@ export const notices: Record<Locale, { terms: Notice; privacy: Notice; feedback:
           '使用 AI 翻譯時，模型服務會收到影片簡介。用一句話建立智慧片單時，模型服務會收到你輸入的那句話和標準類型名稱。',
           '啟用對外通知後，你指定的網址會收到伺服器名稱和編號，以及所選事件中的影片、使用者或播放資訊。',
           '啟用遠端備份後，FYMS 會將加密的備份檔上傳到你選擇的儲存位置。',
+        ]],
+        ['閘道連線的服務', [
+          '閘道會把設定、管理帳號、請求日誌和播放紀錄儲存在你自己的主機上。使用閘道需要啟用碼：啟用時，閘道會向授權服務傳送啟用碼、執行個體編號和版本號；之後定期續租，傳送授權編號、執行個體編號、綁定權杖、一次性隨機數和版本號。授權服務也能看到主機的對外 IP 位址。媒體、使用者和播放紀錄不會傳送給它。',
+          '取得直接連結時，閘道會向你新增的雲端硬碟、物件儲存或解析服務傳送檔案路徑或檔案編號。播放器接著直接連線到儲存空間，儲存服務能看到播放裝置的 IP 位址。',
+          '為了顯示訪客來源的所在地，閘道會把訪客的公開 IP 位址傳送給 ip9.com.cn 查詢，結果預設快取 30 天。點選「檢查更新」時，閘道會到 GitHub 查詢發行紀錄。啟用通知後，你選擇的通知管道會收到警示內容，其中可能包含使用者名稱和 IP 位址。',
         ]],
       ],
     },
@@ -116,6 +126,11 @@ export const notices: Record<Locale, { terms: Notice; privacy: Notice; feedback:
           'When you translate a movie overview with AI, FYMS sends the overview to the model service you configured. When you describe a smart list in a sentence, the model receives your sentence and a list of standard genre names.',
           'Outgoing notifications include the server name and ID, along with media, user or playback details for selected events. FYMS sends them to the address you specify.',
           'If you enable remote backups, FYMS uploads encrypted backup files to the storage location you choose.',
+        ]],
+        ['Services the gateway contacts', [
+          'The gateway keeps its settings, admin accounts, request logs and playback history on your own server. It requires an activation code. When you activate, it sends the code, an instance ID and its version to the license server. It then renews regularly, sending the license ID, instance ID, a binding token, a one-time random value and its version. The license server also sees your server’s outgoing IP address. It doesn’t receive your media, users or playback history.',
+          'To get a direct link, the gateway sends a file path or file ID to the cloud drive, object storage or resolver you added. The player then connects to the storage directly, so the storage service sees the IP address of the playback device.',
+          'To show where visitors come from, the gateway looks up their public IP addresses at ip9.com.cn and caches the results for 30 days by default. When you select the button to check for updates, it looks up releases on GitHub. If you turn on notifications, the channels you choose receive the alerts, which can include usernames and IP addresses.',
         ]],
       ],
     },

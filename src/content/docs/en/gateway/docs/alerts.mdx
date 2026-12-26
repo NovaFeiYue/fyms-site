@@ -1,0 +1,76 @@
+---
+title: Alerts and notifications
+description: Add WeCom, DingTalk, Telegram, Bark or ServerChan notifications, set up alert rules and thresholds, check delivery, and find out why an alert didn’t arrive.
+---
+import { Steps } from '@astrojs/starlight/components'
+import Shot from '../../../../../components/Shot.astro'
+
+The gateway can notify you when a user is banned, when access looks unusual or when more requests fail. Add a notification channel first, then alert rules.
+
+## Add a notification channel
+
+<Steps>
+
+1. Go to ⟦系统 → 通知渠道⟧, select ⟦新增渠道⟧, enter a name and choose a type.
+
+2. Fill in the settings:
+
+   | Type | Settings |
+   | --- | --- |
+   | 〘企业微信 Webhook〙 | The part after `key=` in the group bot’s address |
+   | 〘钉钉机器人〙 | Access Token is the part after `access_token=` in the address. In the bot’s security settings, you must choose ⟦加签⟧ and enter the Secret here |
+   | Telegram Bot | The Bot Token from @BotFather, and the Chat ID that should get the messages. Send the bot a message first |
+   | Bark | Enter the device key from the app under **Bark Token**. For your own server, leave that empty and enter the full address, including the key, under **Push URL** |
+   | 〘Server 酱〙 | The SendKey |
+
+3. Turn on the channel and ⟦通知总开关⟧ at the top of the page, then select ⟦保存⟧.
+
+4. Select ⟦测试⟧ and check that you get a message. The test uses the saved settings, so save any changes first.
+
+</Steps>
+
+If the gateway can’t reach Telegram directly, enter a proxy or your own API address under ⟦高级设置⟧.
+
+<Shot name="gw-notify" alt="The notification channels page, with the master switch at the top and WeCom, Bark and Telegram channels below, each with test and edit buttons" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+## Add alert rules
+
+1. Go to ⟦安全 → 告警规则⟧ and turn on ⟦安全告警总开关⟧.
+2. Select ⟦新建规则⟧, choose the alert type, fill in the conditions and choose the notification channels.
+3. Select ⟦应用到草稿⟧, then ⟦保存⟧ at the bottom of the page.
+
+We suggest starting with these:
+
+| Purpose | Alert type | Settings |
+| --- | --- | --- |
+| A user was banned automatically | Automatic ban | Defaults |
+| An account may be shared | Identity drift, by user | 3600-second window, 5 IPs |
+| Someone is scanning or guessing passwords | Blocked request rate, by IP | 600-second window, 100 events |
+| Storage or your media server is failing | Failure rate, by user | At least 50 requests, failure rate 0.3 |
+
+### Alert types
+
+| Type | When it’s sent |
+| --- | --- |
+| 〘自动封禁通知〙 | A user is banned automatically. Sent once per ban |
+| 〘成功访问频率〙 | A user or IP reaches a number of successful requests, 200 by default |
+| 〘成功访问身份漂移〙 | A user has too many IPs or User-Agents, or an IP has too many users. The default is 5 for each |
+| 〘异常失败率〙 | The share of 4xx and 5xx responses reaches a threshold, 0.3 by default |
+| 〘拦截事件频率〙 | The number of blocked and rate-limited requests reaches a threshold, 100 by default |
+
+The ⟦统计窗口⟧ is 3600 seconds by default and at least 60. The ⟦冷却时间⟧ is 1800 seconds by default, and you get only one alert about the same user or IP in that time. The gateway checks every 60 seconds, which you can change in ⟦执行周期（秒）⟧.
+
+## Check delivery
+
+⟦安全 → 防护记录 → 告警记录⟧ lists each alert with its content, channels and the reason if it failed. The dashboard tells you if any alert has failed in the last 24 hours.
+
+If sending fails, the gateway tries again at the next check. Failures of the same alert are only recorded once every 10 minutes.
+
+## If an alert doesn’t arrive
+
+Check these in order:
+
+1. There’s no entry in ⟦告警记录⟧, so the rule wasn’t triggered. Check the alerts master switch, whether the rule is on, whether the threshold is too high, and whether your license includes security alerts.
+2. There’s an entry, but it shows ⟦投递失败⟧. Open it to see why.
+3. The rule has no notification channel, or the channel is off.
+4. ⟦通知总开关⟧ is off. In that case the gateway doesn’t check alert rules or create any records.

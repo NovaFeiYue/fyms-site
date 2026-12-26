@@ -1,0 +1,54 @@
+---
+title: Protection records and bans
+description: Look up blocked requests, sign-in lockouts and banned users, lift lockouts and bans, and see how long records are kept.
+---
+import Shot from '../../../../../components/Shot.astro'
+
+When a user says they can’t sign in or play, start with ⟦安全 → 防护记录⟧. Everything that’s blocked, locked or banned is recorded there.
+
+<Shot name="gw-records" alt="The protection records page, showing the number of blocked requests, lockouts and bans, and a chart of blocked requests" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+## Lift lockouts and bans
+
+| Problem | What to do |
+| --- | --- |
+| A user is told there were too many failed sign-ins | Find their IP under ⟦登录锁定⟧ and select ⟦解除锁定⟧. This also resets the number of failures |
+| A user suddenly can’t play or browse | Find them under ⟦当前封禁⟧ and select ⟦解除封禁⟧. Their IP and request counts start again |
+| Many people are affected at once | Select several entries and then ⟦解除选中⟧, or select ⟦全部解除⟧. Then check that [real IP addresses](../reverse-proxy/#real-ip-addresses) are set up right |
+
+To keep it from happening again, add the user to ⟦自动防护例外用户⟧ or adjust the [protection settings](../security/).
+
+Under ⟦登录锁定⟧, ⟦即将锁定⟧ lists IPs that have failed a few times but aren’t locked yet. Entries with ⟦管理后台⟧ as the source are lockouts from the admin interface, and only super admins can lift them.
+
+<Shot name="gw-lockouts" alt="Sign-in lockouts, with locked IPs and the time left at the top, and IPs about to be locked below" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+## Blocked requests
+
+⟦拦截事件⟧ lists every request that was refused. You can filter by rule, IP, path and keyword, and select an entry to see all of it.
+
+Common rule names:
+
+| Name | Meaning |
+| --- | --- |
+| 〘登录失败防护〙 | A sign-in attempt while the IP was locked |
+| 〘用户 IP 数限制〙 | A multiple IP ban |
+| 〘用户请求频率限制〙 | Over a request limit |
+| 〘并发播放限制〙 | Over the stream limit |
+| 〘上游播放授权〙 | The account is disabled or signed out, or has no access to this video |
+| 〘管理后台登录防护〙 | A failed sign-in to the admin interface |
+
+Other names are access rules that you’ve added yourself.
+
+## Past bans
+
+⟦封禁历史⟧ includes bans that have ended or been lifted, with the IPs and number of requests that led to them. It shows the last 30 days by default.
+
+If a ban’s status is ⟦已暂停⟧, that kind of protection is off or no longer covers this Emby source. When you turn it back on, bans that haven’t ended apply again.
+
+## How long records are kept
+
+| Record | Kept for |
+| --- | --- |
+| Blocked requests, alert records | 90 days |
+| Sign-in lockouts | In memory, cleared on restart |
+| Current bans | In the database. They still apply after a restart, until they end |

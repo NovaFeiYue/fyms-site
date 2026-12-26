@@ -1,0 +1,104 @@
+---
+title: Google Drive
+description: 创建 OAuth 凭证并接入 Google Drive 或共享云端硬盘，部署 Cloudflare Worker 分担播放流量，以及问题排查。
+---
+import { Steps } from '@astrojs/starlight/components'
+
+Google Drive 不能直接返回大文件的直链，因此视频由网关或 Worker 转发：
+
+| 方式 | 视频的路径 | 适合的情况 |
+| --- | --- | --- |
+| 默认 | 播放器 → 网关 → Google Drive | 网关所在的主机带宽足够，访问 Google 稳定 |
+| Worker | 播放器 → Cloudflare Worker → Google Drive | 播放量大，或网关访问 Google 较慢 |
+
+先用默认方式确认能够播放，需要时再部署 Worker。
+
+## 接入 Google Drive
+
+<Steps>
+
+1. 在 Google Cloud 控制台中新建项目，启用 Google Drive API，创建 OAuth 客户端，记下客户端 ID 和客户端密钥。
+
+2. 用这个客户端授权存放影片的 Google 账号，权限选择 `https://www.googleapis.com/auth/drive.readonly`，取得刷新令牌。可以使用 Google 的 OAuth 2.0 Playground，在它的设置中填写你自己的客户端 ID 和密钥。
+
+3. 打开「接入与路由 → 存储后端」，点击「新建」，选择「Google Drive」，填写「Client ID」「Client Secret」和「Refresh Token」。
+
+4. 影片在共享云端硬盘中时，开启「共享盘」，并在「共享盘 Drive ID」中填写共享云端硬盘的 ID，例如 `0AExampleDriveId`。点击「保存」。
+
+5. [配置资源池、路径映射和路由规则](../first-route/#配置步骤)，然后播放一部影片。
+
+</Steps>
+
+Google Drive 后端没有连接测试，也不支持对象浏览，凭据是否正确要通过播放确认。
+
+### 其他设置
+
+| 设置 | 默认值 | 说明 |
+| --- | --- | --- |
+| Base URL | 空 | 播放器访问网关的地址，例如 `https://play.example.com`。留空时使用播放器请求时的地址，反向代理正确传递 `Host` 时不用填写 |
+| 链接有效期 (秒) | 3600 | 播放地址的有效期，最长 24 小时。应当超过最长的影片 |
+| 路径缓存 | 开启，10800 秒 | 记住文件路径对应的文件，减少接口调用 |
+
+## 部署 Worker
+
+<Steps>
+
+1. 从[下载页](%gateway-releases%)下载 `gdrive-worker.js`，在 Cloudflare Workers 中新建一个 Worker，粘贴它的内容并部署。
+
+2. 生成两个不同的随机字符串，运行两次：
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+3. 在网关的「系统 → 系统设置 → GDrive Worker」中填写：
+
+   | 设置 | 填写内容 |
+   | --- | --- |
+   | Worker Base URL | Worker 的地址，以 `/stream` 结尾，例如 `https://worker.example.com/stream` |
+   | 签名密钥 (Sign Key) | 第一个随机字符串 |
+   | 同步令牌 (Sync Token) | 第二个随机字符串 |
+
+4. 在 Worker 的设置中添加变量：
+
+   | 变量 | 内容 |
+   | --- | --- |
+   | `GATEWAY_BASE_URL` | Worker 访问网关**管理端口**的地址，例如 `https://sync.example.com` |
+   | `SIGN_KEY` | 与签名密钥相同 |
+   | `WORKER_SYNC_TOKEN` | 与同步令牌相同 |
+   | `CONFIG_TTL_SECONDS` | 可选。Worker 缓存配置的时间，默认 300 秒 |
+
+   还可以绑定一个名为 `GDRIVE_KV` 的 KV 命名空间，让多个 Worker 实例共用缓存。
+
+5. 在 Google Drive 后端中开启「启用 Worker 代理」，保存。
+
+6. 播放一部影片，在「请求日志」中查看，跳转地址应当以 Worker 的地址开头。
+
+</Steps>
+
+Worker 从网关的 `/internal/worker/gdrive-config` 读取配置，返回的内容包含 Google Drive 的凭据。在反向代理上只开放这一个路径：
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name sync.example.com;
+    # 证书配置省略
+
+    location = /internal/worker/gdrive-config {
+        proxy_pass http://127.0.0.1:18888;
+    }
+    location / { return 404; }
+}
+```
+
+设置了控制台路径前缀时，`proxy_pass` 改为 `http://127.0.0.1:18888/前缀/internal/worker/gdrive-config`。IP 白名单不影响这个路径。
+
+## 问题排查
+
+| 现象 | 原因和处理 |
+| --- | --- |
+| 播放失败，系统日志中有 `gdrive worker not configured` | 开启了 Worker 代理，但没有填写 Worker Base URL 或签名密钥 |
+| Worker 返回 `invalid token` | 两边的签名密钥不一致，或播放地址已过期 |
+| Worker 返回 `backend not found` | 这个后端没有开启「启用 Worker 代理」，或 Worker 仍在使用缓存的旧配置，等待 5 分钟 |
+| Worker 日志中有 `gateway sync failed: 401` | 两边的同步令牌不一致。返回 404 时，网关没有填写同步令牌，或地址不正确 |
+| 播放地址是内网地址 | 填写后端的 Base URL |

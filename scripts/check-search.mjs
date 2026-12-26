@@ -80,7 +80,7 @@ for (const item of readdirSync('dist', { recursive: true })) {
     if (dates.length !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(dates[0])) fail('缺少更新日期')
   }
   const docs = meta('og:type')[0] === 'article'
-  const kind = docs ? 'docs' : slug.startsWith('features/') ? 'features' : 'home'
+  const kind = slug.startsWith('gateway/') ? 'gateway' : docs ? 'docs' : slug.startsWith('features/') ? 'features' : 'home'
   const card = `cards/${kind}-${lang}.jpg`
   for (const key of ['og:image', 'twitter:image']) single(meta(key), root + card, key)
   cards.add(card)
@@ -99,7 +99,7 @@ for (const card of cards) {
   const { width, height, format } = await sharp(path).metadata()
   if (width !== 1200 || height !== 630 || format !== 'jpeg' || statSync(path).size > 200 * 1024) bad.push(`${card} 的尺寸、格式或体积不符合要求`)
 }
-if (cards.size !== 9) bad.push('首页、功能页和文档应各有三种语言的分享图')
+if (cards.size !== 12) bad.push('首页、功能页、文档和网关应各有三种语言的分享图')
 const maps = readdirSync('dist').filter(n => /^sitemap.*\.xml$/.test(n))
 const robots = read('robots.txt')
 if (!config.released) {

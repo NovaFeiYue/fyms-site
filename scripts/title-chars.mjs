@@ -3,6 +3,8 @@
 //   node scripts/title-chars.mjs --write  把用到的字写进 src/assets/fonts/*.txt，再用 scripts/fonts.py 重裁
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import config from '../site.config.mjs'
+import { parse } from '../src/products.mjs'
 
 const file = name => `src/assets/fonts/${name}.txt`
 const used = { 'display-700': new Set(), 'display-tc-700': new Set(), 'latin-700': new Set('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,:;-+/%×—…()[]?!&’“” ') }
@@ -13,6 +15,7 @@ const walk = dir =>
 const plain = text => text.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/&#?\w+;/g, ' ')
 
 for (const path of walk('dist')) {
+  if (!parse(`${config.base}/${path.slice(5).replaceAll('\\', '/')}`).ready) continue // 还没翻译的页面
   const html = readFileSync(path, 'utf8')
   // 条款和隐私说明整篇使用系统字体
   if (html.includes('<article class="notice"')) continue

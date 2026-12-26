@@ -1,0 +1,83 @@
+---
+title: Alibaba Cloud CDN
+description: Set up a CDN domain and URL signing at Alibaba Cloud, issue CDN links, speed up 123 Cloud Drive and limit the speed of each request.
+---
+import { Steps } from '@astrojs/starlight/components'
+
+The gateway adds the file path to your CDN domain, signs the address and returns it to the player. Where the CDN gets the file from is set in the Alibaba Cloud console.
+
+## Speed up object storage
+
+<Steps>
+
+1. **Add a domain in the Alibaba Cloud CDN console**
+
+   Choose the bucket with your videos as the origin. If the bucket is private, turn on private bucket access for the origin.
+
+2. **Turn on URL signing**
+
+   Choose signing type A and set a primary key and a validity period. Write down both.
+
+3. **Add a backend in the gateway**
+
+   Go to ⟦接入与路由 → 存储后端⟧, select ⟦新建⟧ and choose ⟦阿里云 CDN⟧:
+
+   | Setting | Value |
+   | --- | --- |
+   | Base URL | Your CDN domain, such as `https://cdn.example.com` |
+   | 〘鉴权模式〙 | ⟦阿里云 Type A⟧ |
+   | 〘启用鉴权〙 | On |
+   | 〘鉴权密钥 (Secret)〙 | The primary key from the console |
+   | 〘链接有效期 (秒)〙 | The same as the validity period in the console. The default is 1800 |
+   | 〘参数名〙 | `auth_key`, the same as in the console |
+   | 〘路径转义〙 | Leave it on. When it’s off, spaces and non-Latin characters go into the address as they are, and some players can’t open it |
+
+4. **Check it**
+
+   Save, then select ⟦生成签名测试⟧. Enter the path of a file under **Object Key**, such as `movies/Salt Lake Tuning Day.mkv`, and select ⟦生成⟧. Open the result in a browser. If it downloads, the domain, origin and signing are all right.
+
+</Steps>
+
+How long an address really lasts is decided by the validity period in the console. Make it longer than your longest video, or seeking will fail.
+
+### Scanning folders
+
+An Alibaba Cloud CDN backend can’t list folders, so the file browser and STRM tasks can’t use it. If you need them, add an [S3 object storage](../s3/) backend for the same bucket.
+
+Both backends have to find the same file at the same path. The CDN backend has no Key Prefix, so leave it empty in the S3 backend too, and put any prefix in the [path mapping](../path-mapping/).
+
+## Speed up 123 Cloud Drive
+
+When the CDN’s origin is a direct link space in 123 Cloud Drive, links are signed by 123’s rules.
+
+1. On the 123 website, turn on direct links and URL signing. Write down your account’s UID and the signing key.
+2. In the Alibaba Cloud CDN console, set the origin to your 123 direct link domain, and keep the `auth_key` parameter in requests to the origin. Don’t turn on URL signing on the CDN.
+3. In the gateway’s CDN backend, fill in:
+
+   | Setting | Value |
+   | --- | --- |
+   | Base URL | Your CDN domain. It must be just `https://DOMAIN`, with no path |
+   | 〘鉴权模式〙 | ⟦123 回源鉴权⟧ |
+   | 〘123 账号 UID〙 | The numeric UID |
+   | 〘鉴权密钥 (Secret)〙 | The URL signing key from the 123 website |
+   | 〘链接有效期 (秒)〙 | How long links last. It’s decided here |
+
+Paths in storage start from the root of the drive. Leave out the UID.
+
+## Limit the speed of each request
+
+Alibaba Cloud CDN can limit the download speed of each request based on a parameter in the address.
+
+1. In the Alibaba Cloud console, turn on per-request speed limits, and set the parameter name and unit.
+2. In the gateway, turn on ⟦启用限速参数⟧, use the same ⟦参数名⟧ as in the console, and enter a number under ⟦限速值⟧.
+
+The unit, KB or MB, is set in the console. The gateway only writes the number into the address. The gateway’s own [bandwidth limits](../bandwidth/) don’t apply to CDN direct links, so use this to limit their speed.
+
+## Troubleshooting
+
+| Problem | Cause and fix |
+| --- | --- |
+| The player gets a 403 | The signing key or parameter name doesn’t match the console, or the link has expired |
+| File names with non-Latin characters return 404 | Turn on ⟦路径转义⟧ |
+| The signing test downloads, but playback returns 404 | The path mapping gives the wrong result. Compare it with the path you used in the test |
+| The gateway doesn’t switch to the backup when the CDN fails | Links are signed on the gateway, which can’t tell whether the CDN is up. Change the primary backend in the [pool](../pools/) by hand |

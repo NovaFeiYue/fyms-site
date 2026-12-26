@@ -37,6 +37,16 @@ The new version updates the database the first time it starts. With a large libr
 
 When the command returns, sign in, check the version number and your libraries, and play a video.
 
+### Change the image address
+
+The FYMS image is now `%fyms-image%`. The old address, `%fyms-old-image%`, still gets updates, so you can keep it and upgrade as usual. To switch, change only the `image` line of the `fyms` service in `docker-compose.yml`:
+
+```yaml
+    image: %fyms-image%:latest
+```
+
+Then run the two upgrade commands above. Your data and settings aren’t affected.
+
 ## Roll back
 
 To roll back, restore both the old image and the database from before the upgrade. You lose watch history, users and settings added since then. Media files aren’t affected.
@@ -50,7 +60,7 @@ To roll back, restore both the old image and the database from before the upgrad
 2. In `docker-compose.yml`, set `image` to the version you had before, for example:
 
    ```yaml
-       image: renzhengfei/fyms:v1.10.0
+       image: %fyms-image%:v1.10.0
    ```
 
 3. Restore the database and start FYMS:

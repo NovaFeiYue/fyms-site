@@ -1,0 +1,71 @@
+---
+import type { GatewayUiCopy } from './ui-copy'
+
+interface Props {
+  ui: GatewayUiCopy['observe']
+}
+
+const { ui } = Astro.props
+---
+<div class="gw-observe-stage" data-observe-stage>
+  <div class="gw-obs-head">
+    <span class="gw-obs-live">
+      <span class="gw-obs-pulse" aria-hidden="true"></span>
+      <span>{ui.liveBadge}</span>
+    </span>
+    <span class="gw-obs-rate">
+      <span>{ui.successRateLabel}</span>
+      <strong data-obs-success>99.6%</strong>
+    </span>
+    <button
+      type="button"
+      class="gw-obs-refresh lg-ctrl"
+      data-obs-refresh
+      data-label-idle={ui.refreshBtn}
+      data-label-done={ui.justRefreshed}
+    >
+      {ui.refreshBtn}
+    </button>
+  </div>
+
+  {/* 正在播放的虚构影片流（靠光点、字号与间距分组，无竖线卡片） */}
+  <ul class="gw-obs-sessions">
+    {ui.sessions.map((s, i) => (
+      <li class:list={['gw-obs-row', s.via === 'backup' && 'is-backup']} data-obs-row={i}>
+        <div class="gw-obs-film">
+          <strong><i class="gw-obs-dot" aria-hidden="true"></i>{s.title}</strong>
+          <span class="gw-obs-meta">
+            <span>{s.yearOrEp}</span>
+            <span>{s.quality}</span>
+            <span>{s.client}</span>
+          </span>
+        </div>
+        <div class="gw-obs-route">
+          <span>{s.backend}</span>
+          <em class="gw-obs-kind">{s.routeKind}</em>
+        </div>
+        <div class="gw-obs-ms">
+          <code data-obs-ms={s.latencyMs}>302 {s.latencyMs} ms</code>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  {/* 302 链路各步耗时拆解光条 */}
+  <div class="gw-obs-latency">
+    <div class="gw-obs-lat-head">
+      <span>{ui.latencyTitle}</span>
+      <code data-obs-total>18 ms</code>
+    </div>
+    <div class="gw-obs-lat-bar" aria-hidden="true">
+      <span class="lat-seg is-q" style="flex: 6;"></span>
+      <span class="lat-seg is-r" style="flex: 2;"></span>
+      <span class="lat-seg is-s" style="flex: 10;"></span>
+    </div>
+    <div class="gw-obs-lat-legend">
+      <span><i class="is-q"></i>{ui.latencyParts[0]} <b data-lat-q>6 ms</b></span>
+      <span><i class="is-r"></i>{ui.latencyParts[1]} <b data-lat-r>2 ms</b></span>
+      <span><i class="is-s"></i>{ui.latencyParts[2]} <b data-lat-s>10 ms</b></span>
+    </div>
+  </div>
+</div>

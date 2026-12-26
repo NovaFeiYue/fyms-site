@@ -1,0 +1,13 @@
+---
+// 网关安装页的版本说明。发布新的正式版后改 site.config.mjs 里的 gateway.latest
+import { Aside } from '@astrojs/starlight/components'
+import { config, localeOf } from '../../lib'
+const { latest: { version, date }, image } = config.gateway
+const locale = localeOf(Astro.url.pathname)
+const title = { 'zh-CN': '版本说明', 'zh-TW': '版本說明', en: 'Version' }[locale]
+---
+<Aside title={title}>
+  {locale === 'en' && <p>These docs are for {version}, the latest stable release ({date}), which <code>{image}:latest</code> points to. If you’re on 2.0.1 or earlier, read <a href="../upgrade/#upgrading-from-201-or-earlier">the upgrade notes</a> first.</p>}
+  {locale === 'zh-TW' && <p>本站文件對應目前的正式版 {version}（{date}），<code>{image}:latest</code> 指向它。正在使用 2.0.1 或更早的版本時，先看<a href="../upgrade/#從-201-或更早的版本升級">升級說明</a>。</p>}
+  {locale === 'zh-CN' && <p>本站文档对应目前的正式版 {version}（{date}），<code>{image}:latest</code> 指向它。正在使用 2.0.1 或更早的版本时，先看<a href="../upgrade/#从-201-或更早的版本升级">升级说明</a>。</p>}
+</Aside>

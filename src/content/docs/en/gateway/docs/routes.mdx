@@ -1,0 +1,82 @@
+---
+title: Emby sources and routes
+description: Listener settings for Emby sources, how routes match and in what order, required mapping, catch-all routes, the match test and an example setup.
+---
+import Shot from '../../../../../components/Shot.astro'
+
+Each Emby source has its own routes, which decide which videos use which pool. Videos that don’t match any route are sent by the upstream server.
+
+To add an Emby source, see [Connecting FYMS or Emby](../connect/#add-an-emby-source).
+
+## What a route contains
+
+Go to ⟦接入与路由 → Emby 源⟧, choose a source and select ⟦新增规则⟧ under ⟦路由规则⟧. If there are routes already, the button is below the list and is called ⟦添加新规则⟧.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Switch | On | Routes that are off are skipped |
+| 〘优先级〙 | 10 | Lower numbers are checked first |
+| Prefix | Empty | Path prefixes. You can add several |
+| Regex | Empty | Regular expressions. You can add several |
+| 〘映射集〙 | None | Which [path mapping](../path-mapping/) to use |
+| 〘资源池〙 | None | Which [pool](../pools/) to use |
+| 〘强制映射〙 | On | See [Required mapping](#required-mapping) |
+
+You have to choose both a mapping set and a pool. If either is missing, the route doesn’t create direct links.
+
+## How paths match
+
+Routes match the video’s file path on your media server, not the URL the player requests. If a video has several versions, the one chosen in the player is used.
+
+The gateway normalizes paths first: `\` becomes `/`, and repeated `/` are removed. If the path is an `http` address, only the part after the domain is used.
+
+- **Prefix**: matches whole folder names and is case-sensitive. `/mnt/media` matches `/mnt/media/a.mkv` but not `/mnt/media2/a.mkv`.
+- **Regular expression**: matches if any part of the path does. Start it with `^` to match from the beginning. It uses Go syntax, which has no lookahead or backreferences. Invalid expressions are ignored and written to the system log.
+- With several prefixes and expressions in one route, any one of them is enough.
+- With no prefix and no expression, the route matches every path.
+
+Routes are checked by priority, lowest number first. Those with the same number are checked in list order, which you can change with the arrows on the right. The first match applies, and the rest aren’t checked.
+
+Once a route matches, no other route is tried, even if the storage can’t provide a direct link. To switch between two storage locations, use the pool’s [backup backend](../pools/).
+
+## Required mapping
+
+This decides what happens when no mapping in the route’s mapping set matches the path:
+
+| Setting | Result |
+| --- | --- |
+| ⟦强制映射⟧ (on) | No direct link. The upstream sends the video |
+| ⟦可选映射⟧ (off) | The path isn’t changed, and the original path is looked up in storage |
+
+Only turn it off if the paths are identical on both sides. If the mapping set has no mappings at all, the original path is used either way.
+
+## Match test
+
+Paste a file path into ⟦匹配测试⟧ to see which route matches and why, and its mapping set and pool. The test uses what’s on the page, so you don’t have to save first.
+
+<Shot name="gw-route-test" alt="The match test showing the matching route, mapping and pool, with the route itself below" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+It only tells you which route matches. To see what the path becomes, use ⟦映射测试⟧ on the path mapping page.
+
+## Example
+
+Movies are in S3, TV shows are in 115, and everything else is sent by the upstream:
+
+| 〘优先级〙 | Prefix | Mapping set | Pool |
+| --- | --- | --- | --- |
+| 10 | `/mnt/media/movies` | Movies | S3 |
+| 20 | `/mnt/media/tv` | TV shows | 115 |
+
+To use direct links for everything else too, add a catch-all route. Set the priority to 1000, leave the prefix and expression empty, and choose a default mapping set and pool.
+
+The catch-all must have a higher number than the other routes. If it comes first, the routes after it never match, and ⟦需要关注⟧ on the dashboard warns you.
+
+## Listener settings
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| 〘监听 Host〙 | `0.0.0.0` | Change it to `127.0.0.1` if only a reverse proxy on the same host should connect |
+| 〘监听端口〙 | Assigned from 18889 up | Each source uses a different port |
+| 〘直链路径前缀 (Stream Path)〙 | `/stream` | The prefix for playback addresses served by the gateway itself. You don’t normally need to change it |
+
+Changing routes doesn’t affect videos that are playing. If you change the listen port, stream path or upstream address, new connections use the new settings, and existing ones stay open until playback ends.

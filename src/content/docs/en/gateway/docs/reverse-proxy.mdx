@@ -1,0 +1,95 @@
+---
+title: Remote access and reverse proxies
+description: Set up HTTPS for playback with Caddy or Nginx, configure real IP addresses, and protect the admin interface when it’s on the internet.
+---
+
+To play over the internet, get a domain and use a reverse proxy to provide HTTPS for the playback port. Handle the playback port and the admin port separately, and don’t put them on the same domain.
+
+## Playback port
+
+### Caddy
+
+```text
+play.example.com {
+    reverse_proxy 127.0.0.1:18889
+}
+```
+
+### Nginx
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name play.example.com;
+    ssl_certificate     /etc/ssl/gateway/fullchain.pem;
+    ssl_certificate_key /etc/ssl/gateway/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:18889;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_read_timeout 300s;
+    }
+}
+```
+
+| Directive | Why it’s needed |
+| --- | --- |
+| `Host`, `X-Forwarded-Proto` | The gateway builds the playback address for local folders, Google Drive and relayed storage. Without these headers, that address points to your private network or uses `http` |
+| `X-Forwarded-For` | Passes on the visitor’s IP address |
+| `Upgrade`, `Connection` | Lets WebSocket through. Players use it for playback state and remote control |
+| `proxy_buffering off` | Keeps the proxy from buffering video |
+
+Change the server address in your players to `https://play.example.com`. When the web player is opened over HTTPS, direct links from your storage must use HTTPS too, or the browser blocks them.
+
+## Real IP addresses
+
+Behind a reverse proxy, every connection the gateway sees comes from the proxy. If you don’t set this up, all visitors look like one IP address, and one person’s failed sign-ins lock everyone out.
+
+1. Go to ⟦安全 → 防护策略 → 真实 IP⟧.
+2. Set **Header** to `X-Forwarded-For`.
+3. Under ⟦可信代理白名单 (CIDR)⟧, enter the IP address of your reverse proxy. If it runs on the same host, enter `127.0.0.1/32` and `::1/128`.
+4. Turn off ⟦信任所有代理 (Trust Any)⟧ and save.
+5. Open a player on your phone over mobile data, then check under ⟦监控 → 访问来源⟧ that you see the phone’s public IP address.
+
+The gateway reads `X-Forwarded-For` from right to left and skips trusted proxies. The first other address is the visitor. Entries further left are written by the visitor and aren’t used. Cloudflare’s addresses are built in, so you don’t need to enter them. For Cloudflare, the gateway reads `CF-Connecting-IP`.
+
+:::caution
+With ⟦信任所有代理⟧ on, anyone can fake their IP address and get around bans and limits.
+:::
+
+## Admin interface
+
+We recommend reaching the admin interface only from your private network, a VPN or an SSH tunnel. If you have to open it to the internet, use a separate domain and set up the following:
+
+| Measure | Where |
+| --- | --- |
+| Two-factor authentication | ⟦我的账号⟧. See [Accounts and permissions](../accounts/#two-factor-authentication) |
+| IP allowlist | ⟦管理后台 IP 白名单⟧ under ⟦系统 → 系统设置⟧. You can’t save a list that doesn’t include your current IP, so you won’t lock yourself out |
+| Path prefix | ⟦控制台路径前缀⟧ on the same page, such as `mygate`. The interface is then only at `https://DOMAIN/mygate/`, and other paths return 404 |
+| Sign-in protection | Always on. Five failures from one IP within 10 minutes lock it for 15 minutes, then 1 hour, 6 hours and 24 hours |
+
+Nginx example:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:18888;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+If you use Cloudflare Tunnel, you can put Cloudflare Access in front of the admin domain. Don’t do that for the playback domain, because players can’t complete its sign-in page.
+
+### HSTS
+
+The admin interface doesn’t send HSTS by default. If its domain only uses HTTPS, you can set the environment variable `GATEWAY_ADMIN_HSTS=true` and restart.
+
+HSTS applies to the whole domain, whatever the port. Don’t turn it on if the admin interface shares a domain with a playback port that uses HTTP. Browsers that have opened the admin interface would no longer be able to reach the playback port. If that has already happened, set it to `clear`, restart, and open the admin interface once over HTTPS in the same browser.

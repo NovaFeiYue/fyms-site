@@ -1,0 +1,73 @@
+---
+title: Connecting FYMS or Emby
+description: Create an API key, add an Emby source, connect a player to the gateway’s port, and check that signing in and playback work.
+---
+import { Steps } from '@astrojs/starlight/components'
+import Shot from '../../../../../components/Shot.astro'
+
+Each Emby source, shown as ⟦Emby 源⟧, is one media server with one playback port. FYMS is added here too. After this page, players can sign in and play through the gateway, but the video still comes from your media server. You’ll add storage in the next step.
+
+## Create an API key
+
+The gateway uses an API key to look up file paths and check accounts.
+
+| Media server | Where to create it |
+| --- | --- |
+| FYMS | Go to **Access & security → Keys & AI → API keys**, select **New API key** and choose the read-only type |
+| Emby | The **API Keys** page of the server dashboard |
+
+A read-only FYMS key covers everything the gateway needs. You don’t need an administrator key.
+
+## Add an Emby source
+
+<Steps>
+
+1. Go to ⟦接入与路由 → Emby 源⟧ and select ⟦新建 Emby 源⟧.
+
+2. Enter a name, such as `Living room`. It’s only for display, and you can change it later.
+
+3. Under ⟦监听配置⟧, check the ⟦监听端口⟧. Ports are assigned from 18889 up. Players will connect to this port.
+
+4. Under ⟦Emby 上游⟧, fill in:
+
+   | Setting | Value |
+   | --- | --- |
+   | Host | The address of your media server, with protocol and port. On the same host, that’s `http://127.0.0.1:8961` for FYMS and `http://127.0.0.1:8096` for Emby |
+   | API Key | The key you just created |
+   | Base Path | Only if your media server uses a URL prefix. Otherwise leave it empty |
+
+5. Select ⟦保存⟧ at the bottom of the page. The gateway starts listening on the port right away.
+
+6. Select the refresh button next to the name. **UP** means the gateway can reach your media server and the API key works.
+
+</Steps>
+
+<Shot name="gw-sources" alt="The Emby sources page, with a list of three sources at the top, and the listener and upstream address of one of them below" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+If the port is already in use, saving fails with ⟦监听端口 … 不可用⟧, and your existing settings stay as they were.
+
+## Connect a player
+
+1. Open port 18889 in the host’s firewall, and in the security group if it’s a cloud server.
+2. Add a server in the player with the address `http://HOST:18889`, and sign in with your usual username and password.
+3. Play a video.
+
+If it plays, the gateway and your media server are connected. Accounts and watch progress stay on your media server, so you don’t need to create users in the gateway.
+
+From now on, connect all players to the gateway’s port. Players that connect straight to your media server still work, but they don’t get direct links, and the gateway’s limits and bans don’t apply to them.
+
+## Add more sources
+
+Add another Emby source if you have several media servers, or want two ports for the same server. Each source has its own port and routes. Storage, pools and path mappings are shared.
+
+## Troubleshooting connections
+
+| Problem | Cause and fix |
+| --- | --- |
+| The source shows ⟦不可达⟧ | The gateway can’t reach the address in Host. On the gateway’s host, run `curl http://127.0.0.1:8961/System/Info/Public` with your own address. Without host networking, you can’t use `127.0.0.1` |
+| Refreshing reports an upstream problem with status 401 or 403 | The API key is wrong |
+| The player can’t connect | The port isn’t open, or the player still has the old address |
+| Browsing works, but playback shows `license feature missing` | The gateway isn’t activated. See [License](../license/) |
+| Saving shows `license feature missing: emby-sources` | The same. You can’t add or change Emby sources until you activate |
+
+Next, [set up your first direct link](../first-route/). If your upstream is FYMS, you can also read [Using it with FYMS](../fyms/) first.

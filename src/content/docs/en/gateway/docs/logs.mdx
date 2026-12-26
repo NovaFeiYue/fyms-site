@@ -1,0 +1,50 @@
+---
+title: System log
+description: Filter the gateway’s own log by module, level and backend, understand common messages, find the log files, and copy log entries when you report a problem.
+---
+import Shot from '../../../../../components/Shot.astro'
+
+The system log is about the gateway itself, such as storage errors, path mappings that don’t match and task syncs. Individual requests are in the [request log](../monitoring/#request-log).
+
+## Search the log
+
+Go to ⟦系统 → 系统日志⟧, choose an Emby source, backend, module and level, and select ⟦查询最近日志⟧. Select ⟦更早一批⟧ to go further back.
+
+<Shot name="gw-logs" alt="The system log page, with filters at the top and log entries below" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+| Problem | Module to choose |
+| --- | --- |
+| No direct links | 〘路由与重定向〙 |
+| Storage errors | 〘后端调用〙 |
+| STRM files aren’t created | 〘STRM 同步〙 |
+| Notifications don’t arrive | 〘通知〙 |
+| License problems | 〘许可证〙 |
+
+If you see ⟦本次扫描范围有限⟧, there are older entries that weren’t searched. No results doesn’t mean there’s nothing there.
+
+## Common messages
+
+| Message | Meaning and fix |
+| --- | --- |
+| <code lang="zh-CN">路径映射未命中（回退代理）</code> (no mapping matched, sent upstream) | A route matched, but none of its mappings did. Check the prefix with ⟦映射测试⟧ |
+| <code lang="zh-CN">未找到 path_rule_set</code> (path_rule_set not found), <code lang="zh-CN">未找到 resource_pool</code> (resource_pool not found) | The mapping set or pool used by the route was deleted. Choose another |
+| <code lang="zh-CN">生成直链失败（跳过）</code> (could not get a link, skipped) | This backend couldn’t provide a direct link. The reason follows |
+| <code lang="zh-CN">未初始化（跳过）</code> (not initialized, skipped) | The backend is off, isn’t fully set up, or is a type your license doesn’t include |
+| `Backend disabled by feature gate` | Your license doesn’t include this type of storage |
+| <code lang="zh-CN">regex 无效</code> (invalid regex) | A regular expression in a route is wrong |
+
+Videos that don’t match any route aren’t written to the system log. Look for them in the request log.
+
+## Copy log entries
+
+Select an entry, then ⟦复制脱敏记录⟧. Access tokens, cookies, keys and signatures are replaced. Video titles, usernames and IP addresses aren’t, so check the text before you send it to anyone.
+
+## Log files
+
+| File | Contents |
+| --- | --- |
+| `logs/error.log` | The system log. Each file is up to 20 MB, and the last 4 old files are kept |
+| `logs/admin-access.log` | Access to the admin interface |
+| `logs/proxy-SOURCE_ID-access.log` | Access to each Emby source |
+
+Access logs aren’t cleaned up automatically. If you followed [Installation](../install/), they’re in the `logs` folder. You can rotate them with logrotate, using `copytruncate`.

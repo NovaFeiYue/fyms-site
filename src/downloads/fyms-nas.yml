@@ -13,7 +13,7 @@ x-nas:
 
 services:
   fyms:
-    image: novafeiyue/fyms:v1.10.0
+    image: %fyms-image%:v1.10.0
     restart: unless-stopped
     stop_grace_period: 20s
     ports: [*port]
@@ -38,7 +38,7 @@ services:
       PORT: "8961"
       FYMS_MEDIA_ROOTS: /mnt
       FYMS_SETUP_TOKEN: *setup
-      FYMS_UPDATE_IMAGE_REPO: novafeiyue/fyms
+      FYMS_UPDATE_IMAGE_REPO: %fyms-image%
     volumes:
       - type: bind
         source: *data

@@ -5,6 +5,7 @@ import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'parse5'
 import config from '../site.config.mjs'
+import { parse as place } from '../src/products.mjs'
 
 const locales = {
   'zh-CN': { dir: '', lang: 'zh-Hans' },
@@ -62,6 +63,7 @@ function modified(date, path, locale, dir) {
     const page = !path ? 'HomeV3' : path === 'features/' ? 'Features' : 'Feature'
     return [date(`src/i18n/${locale}/${section}.ts`), date(`src/components/pages/${page}.astro`)].sort().at(-1)
   }
+  if (path === 'gateway/') return [date(`src/i18n/${locale}/gateway.ts`), date('src/components/pages/Gateway.astro')].sort().at(-1)
   const source = 'src/content/docs/' + dir + path.slice(0, -1)
   const file = [source + '.md', source + '.mdx', source + '/index.mdx', source + '/index.md'].find(existsSync)
   if (file) return date(file)
@@ -76,9 +78,10 @@ function describe(doc, location, date) {
   const locale = attr(find(doc, n => n.tagName === 'html'), 'lang')
   const { dir, lang } = locales[locale]
   const path = location.slice(dir.length)
+  const product = place(`${config.base}/${location}`).product, name = product.name[locale]
   const url = root + location
   const meta = key => attr(find(doc, n => n.tagName === 'meta' && (attr(n, 'property') ?? attr(n, 'name')) === key), 'content')
-  const title = text(find(doc, n => n.tagName === 'title')).replace(/ \| FYMS$/, '')
+  const title = text(find(doc, n => n.tagName === 'title')).replace(` | ${name}`, '')
   const lastmod = ['terms/', 'privacy/'].includes(path)
     ? attr(find(doc, n => n.tagName === 'time'), 'datetime')
     : modified(date, path, locale, dir)
@@ -93,6 +96,7 @@ function describe(doc, location, date) {
       const name = text(find(doc, n => n.tagName === 'a' && attr(n, 'href') === config.base + '/' + dir + 'features/'))
       crumbs.push([name, root + dir + 'features/'])
     }
+    if (product.root && path !== product.root) crumbs.push([name, root + dir + product.root])
     crumbs.push([title, url])
     graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) })
     if (path === 'faq/') graph.push({ '@type': 'FAQPage', ...common, mainEntity: questions(doc) })

@@ -1,0 +1,45 @@
+---
+title: File browser
+description: Look at the files in your storage from the admin interface, copy direct links and paths, check path mappings, and manage direct link spaces in 123 Cloud Drive.
+---
+import Shot from '../../../../../components/Shot.astro'
+
+The file browser shows the folders and files in your storage. Use it to find the real paths before you set up a path mapping, or to tell whether a playback problem is in the storage or the gateway.
+
+Go to ⟦媒体库工具 → 对象浏览⟧ and choose a backend in the top left corner. For the supported types, see [File browser and STRM support](../storage/#file-browser-and-strm-support). By default only super admins can use this page. You can let other accounts view it, but only super admins can create direct links.
+
+<Shot name="gw-browser" alt="The file browser, with the backend and folder at the top and video, subtitle and poster files below, each with a button to copy its direct link" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+## Find a file
+
+- Select a folder to open it, and use the path at the top to go back up.
+- For deep folders, select **…** on the right, type a path and select ⟦跳转⟧.
+- Long lists show the first 5000 items. Select ⟦继续加载⟧ to read the rest.
+
+The backend and folder are part of the page’s address, so you can bookmark it or send it to another administrator.
+
+## Copy direct links and paths
+
+| Action | What it’s for |
+| --- | --- |
+| The link button next to a file | Creates and copies a direct link. Open it in a browser to check that the storage can be reached |
+| Selecting a file | Opens its details, with the full path, size and modified time. Images have a preview, and you can select ⟦播放⟧ for videos |
+| The copy button next to a folder | Copies the path, to paste into a path mapping or STRM task |
+
+Direct links expire. Create a new one when that happens.
+
+## Direct link space in 123
+
+For 123 Cloud Drive, folders show the status of their direct link space. 123 has no API to look this up, so it’s inferred from the files in the folder:
+
+| Status | Meaning |
+| --- | --- |
+| 〘直链空间〙 | Direct links are turned on for this folder |
+| 〘直链空间内〙 | They’re turned on for a parent folder, and work here too |
+| 〘含直链子目录〙 | They’re turned on for a folder further down, but not for this one |
+| 〘未开启直链〙 | Direct links don’t work here |
+| 〘直链未知〙 | Can’t tell, for example because the folder is empty |
+
+Up to 50 subfolders are checked at a time. Open the others to check them.
+
+If you select ⟦开启当前目录直链⟧, every file in the folder can be opened through a direct link and uses direct link traffic. It takes effect within a few seconds. To turn it off, go to the folder where it was turned on.

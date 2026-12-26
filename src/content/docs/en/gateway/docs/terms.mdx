@@ -1,0 +1,23 @@
+---
+title: Glossary
+description: "Terms used in the admin interface and these docs: upstream, Emby source, route, mapping set, pool, storage backend, direct link, relay and STRM."
+---
+
+| Term | Meaning |
+| --- | --- |
+| Upstream | The FYMS or Emby server behind the gateway |
+| Emby source | An entry point for playback in the gateway, with a listen port, an upstream server and a set of routes. The interface also calls it **Source** or ⟦入口⟧ |
+| File path | Where a video is on the upstream server. The interface calls it ⟦真实路径⟧ |
+| Route | Which paths use which pool. See [Emby sources and routes](../routes/) |
+| Mapping set, rule set | A group of [path mappings](../path-mapping/) that turn the file path into the path in storage |
+| Object Key | The path in storage |
+| Pool | A primary backend and an optional backup. See [Pools and backup storage](../pools/) |
+| Storage backend | Where videos are stored, and the credentials for it. See [Choosing storage](../storage/) |
+| Direct link | An address the video can be downloaded from directly. The gateway sends players there with the status code `302`, so the interface also calls it “302” |
+| Relay | The gateway reads the data from storage and sends it to the player |
+| Fallback, proxying | No direct link is used. The request goes to the upstream, which sends the video |
+| Presigned address | A download address with a signature and expiry time that works without signing in |
+| Range request | The player asks for only part of a file, as it does when you seek |
+| STRM | A text file that contains a playback address. See [STRM tasks](../strm/) |
+| Tier, over limit | A user’s level for bandwidth limits, and how far they go over the rate |
+| Instance ID | A number created for each installation. The license is tied to it |

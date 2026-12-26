@@ -1,0 +1,77 @@
+---
+title: How it works
+description: What the gateway does during playback, when your media server sends the video itself, and how direct links differ from relaying.
+---
+
+%gateway% runs in front of FYMS or Emby. Players connect to the gateway’s port. Sign-in, browsing and posters are passed on to your media server as usual. When a video plays, the gateway returns a direct link to the file in object storage, a cloud drive or another host, and the player downloads it from there.
+
+In these docs, **upstream** means the FYMS or Emby server behind the gateway.
+
+## When to use it
+
+- Your videos are in object storage or a cloud drive, and your server doesn’t have enough upload bandwidth for several people at once.
+- Your videos are spread across several places, such as movies in S3 and TV shows in 115, and you want one address for all of them.
+- You keep two copies of your videos and want to use the second when the first isn’t available.
+- Your server is open to the internet, and you want to limit bandwidth, simultaneous streams and abuse.
+
+If all your videos are on local disks and you only watch at home, you don’t need the gateway.
+
+## What happens during playback
+
+1. The player asks the gateway for a video.
+2. The gateway checks the account with the upstream, then uses an API key to look up the video’s file path.
+3. It goes through your [routes](routes/) in order of priority. The first match applies.
+4. A [path mapping](path-mapping/) turns the file path into the path in your storage.
+5. The gateway gets a direct link from the primary backend of the [pool](pools/). If that fails, it uses the backup backend.
+6. It answers with `302`, and the player goes to the direct link.
+
+For example, a video’s path on the upstream is `/mnt/media/movies/Salt Lake Tuning Day (2025)/Salt Lake Tuning Day.mkv`. The route matches the prefix `/mnt/media/movies`, and the path mapping replaces it with `movies`. The gateway then looks for `movies/Salt Lake Tuning Day (2025)/Salt Lake Tuning Day.mkv` in your storage.
+
+## How each request is handled
+
+| Request | What the gateway does |
+| --- | --- |
+| Video (`/Videos/…/stream`, `/Videos/…/original`) and downloads | Returns a direct link |
+| Music (`/Audio/…/stream`) | Returns a direct link when the player asks for the original file. If it asks for a lower bitrate, another format or a start position, the upstream transcodes it |
+| HLS, subtitles, posters, sign-in, browsing and watch progress | Passes it to the upstream |
+| Streams requested by music apps (`/rest/stream`) | Returns a direct link when the upstream is FYMS. See [Using it with FYMS](fyms/) |
+
+## When the upstream sends the video
+
+In these cases the gateway doesn’t return a direct link and passes the request to the upstream. Playback isn’t interrupted, but the video goes through your media server:
+
+- The file path can’t be looked up.
+- No enabled route matches.
+- The route has ⟦强制映射⟧ on, and none of its mappings match.
+- The mapping set or pool that the route uses has been deleted.
+- Neither the primary nor the backup backend returned a direct link.
+
+In these cases the request isn’t passed on, and the player gets an error:
+
+| Case | Response |
+| --- | --- |
+| The gateway isn’t activated, or its license is no longer valid | `403`, `license feature missing: core_redirect` |
+| There’s no API key, or the upstream can’t be reached, so the gateway can’t check the account | `503` |
+| The account is disabled or signed out | `401` or `403` |
+| Too many simultaneous streams | `429` |
+| The pool uses an external resolver, and resolving failed | `502` |
+
+## Direct links and relaying
+
+| Method | Path of the video | Storage that uses it |
+| --- | --- | --- |
+| Direct link | Player → storage | S3, Alibaba Cloud CDN, 123 Cloud Drive, Local Agent, and 115 by default |
+| Through the gateway | Player → gateway → storage | Local folders, Google Drive without a Worker, and 115 or an external resolver with ⟦网关中转 (Relay)⟧ selected |
+
+With direct links, the playback device must be able to reach the address of your storage. The video doesn’t pass through the gateway, so the gateway doesn’t know how much was downloaded, and [bandwidth limits](bandwidth/) don’t apply to it.
+
+## Ports
+
+| Port | Used by | Default |
+| --- | --- | --- |
+| Admin port | The administrator’s browser | `18888` |
+| Playback port | Players | One per Emby source, starting at `18889` |
+
+Don’t open the admin port to the internet. Settings are stored in the database and apply as soon as you save them in the admin interface. Only a change to the admin port or listen address needs a restart.
+
+Next, [install the gateway](install/).

@@ -1,0 +1,95 @@
+---
+title: 远程访问与反向代理
+description: 用 Caddy 或 Nginx 为播放端口配置 HTTPS，设置真实 IP 和可信代理，以及从公网访问管理界面时的保护措施。
+---
+
+从公网播放时，准备一个域名，用反向代理为播放端口提供 HTTPS。播放端口和管理端口分别处理，不要用同一个域名。
+
+## 播放端口
+
+### Caddy
+
+```text
+play.example.com {
+    reverse_proxy 127.0.0.1:18889
+}
+```
+
+### Nginx
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name play.example.com;
+    ssl_certificate     /etc/ssl/gateway/fullchain.pem;
+    ssl_certificate_key /etc/ssl/gateway/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:18889;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_read_timeout 300s;
+    }
+}
+```
+
+| 配置项 | 作用 |
+| --- | --- |
+| `Host`、`X-Forwarded-Proto` | 本地目录、Google Drive 和中转方式的播放地址由网关拼接，缺少时会变成内网地址或 `http` |
+| `X-Forwarded-For` | 传递访问者的 IP |
+| `Upgrade`、`Connection` | 转发 WebSocket，播放器用它接收播放状态和远程控制 |
+| `proxy_buffering off` | 不在反向代理上缓存视频 |
+
+把播放器中的服务器地址改成 `https://play.example.com`。网页播放器通过 HTTPS 打开时，存储的直链也必须是 HTTPS，否则浏览器会拦截。
+
+## 设置真实 IP
+
+使用反向代理后，网关看到的连接都来自代理。不设置时，所有访问者会被当作同一个 IP，一个人登录失败多次，所有人都会被锁定。
+
+1. 打开「安全 → 防护策略 → 真实 IP」。
+2. 「Header」填写 `X-Forwarded-For`。
+3. 在「可信代理白名单 (CIDR)」中填写反向代理的 IP。反向代理在同一台主机上时，填写 `127.0.0.1/32` 和 `::1/128`。
+4. 关闭「信任所有代理 (Trust Any)」，保存。
+5. 用手机的移动网络打开播放器，在「监控 → 访问来源」中确认显示的是手机的公网 IP。
+
+网关从 `X-Forwarded-For` 的右侧往左查找，跳过可信代理，第一个其他地址就是访问者。左侧的内容由访问者自己填写，不会采用。经过 Cloudflare 时，Cloudflare 的地址已经内置，不用填写，网关会读取 `CF-Connecting-IP`。
+
+:::caution
+开启「信任所有代理」后，任何人都能伪造 IP，绕过封禁和限流。
+:::
+
+## 管理界面
+
+推荐只在内网、VPN 或 SSH 隧道中访问管理界面。必须从公网访问时，使用单独的域名，并设置以下几项：
+
+| 措施 | 位置 |
+| --- | --- |
+| 二次验证 | 「我的账号」，参见[账号与权限](../accounts/#二次验证) |
+| IP 白名单 | 「系统 → 系统设置」中的「管理后台 IP 白名单」。当前的 IP 不在名单中时无法保存，避免把自己锁在外面 |
+| 路径前缀 | 同一页面的「控制台路径前缀」，例如 `mygate`。之后只能通过 `https://域名/mygate/` 访问，其他路径返回 404 |
+| 登录保护 | 始终开启。同一个 IP 在 10 分钟内失败 5 次后锁定，时间依次为 15 分钟、1 小时、6 小时和 24 小时 |
+
+Nginx 示例：
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:18888;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+使用 Cloudflare Tunnel 时，可以给管理界面的域名加上 Cloudflare Access。播放端口的域名不能加，播放器无法完成它的登录步骤。
+
+### HSTS
+
+管理界面默认不发送 HSTS。单独的域名只使用 HTTPS 时，可以设置环境变量 `GATEWAY_ADMIN_HSTS=true` 后重启。
+
+HSTS 按域名生效，不区分端口。管理界面和播放端口使用同一个域名，并且播放端口是 HTTP 时，不要开启，否则打开过管理界面的浏览器会连不上播放端口。已经出现这种情况时，把它设置为 `clear` 并重启，再用原来的浏览器通过 HTTPS 打开一次管理界面。

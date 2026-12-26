@@ -1,0 +1,55 @@
+---
+title: Local folders
+description: Serve video on local disks from the gateway itself. Covers mounting folders, the signing key, playback addresses and when to use it.
+---
+import { Steps } from '@astrojs/starlight/components'
+
+⟦本地存储⟧ reads files on the gateway’s host and sends them to the player. The video uses the bandwidth of that host, so it doesn’t save any traffic. It’s useful:
+
+- as a [backup backend](../pools/), so that a local copy is used when the cloud drive can’t provide a direct link;
+- when the gateway and your media server are on different hosts, and the videos are on the gateway’s.
+
+If your videos are on another host, use [Local Agent](../local-agent/).
+
+## Set it up
+
+<Steps>
+
+1. Mount your media folder under `volumes` in `docker-compose.yml`. Read-only access is enough:
+
+   ```yaml
+       volumes:
+         - ./data:/app/data
+         - ./cache:/app/cache
+         - ./logs:/app/logs
+         - /srv/media:/media:ro
+   ```
+
+   Run `docker compose up -d`.
+
+2. Go to ⟦接入与路由 → 存储后端⟧, select ⟦新建⟧ and choose ⟦本地存储⟧:
+
+   | Setting | Value |
+   | --- | --- |
+   | Base Dir | The folder inside the container, here `/media` |
+   | 〘Base URL (可选)〙 | Leave empty |
+   | 〘链接有效期 (秒)〙 | The default is 3600. Make it longer than your longest video |
+   | 〘签名密钥〙 | A long random string. Create one with `openssl rand -hex 32` |
+
+3. Select ⟦保存⟧, then check under ⟦媒体库工具 → 对象浏览⟧ that you can see your folders.
+
+4. [Set up a pool, path mapping and route](../first-route/#set-it-up).
+
+</Steps>
+
+The result of the path mapping is added to Base Dir. If the result is `movies/Salt Lake Tuning Day.mkv`, the gateway reads `/media/movies/Salt Lake Tuning Day.mkv`.
+
+The token in the playback address is encrypted and doesn’t reveal the real folder. When Base URL is empty, the address of the player’s request is used. You only need to fill it in if your reverse proxy doesn’t pass on `Host`.
+
+## Troubleshooting
+
+| Problem | Cause and fix |
+| --- | --- |
+| Playback returns 404 `file not found` | The file doesn’t exist. Check the mounted folder and the path mapping |
+| Playback returns 410 `expired or invalid token` | The playback address has expired, or the signing key was changed. Start playback again |
+| The file browser is empty | Base Dir has the path on the host. Use the path inside the container |

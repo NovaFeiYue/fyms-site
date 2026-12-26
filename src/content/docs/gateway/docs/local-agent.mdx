@@ -1,0 +1,95 @@
+---
+title: Local Agent
+description: 在存放影片的另一台主机上运行 Local Agent，让播放器直接从那台主机取视频：下载、启动、HTTPS、网关中的设置和问题排查。
+---
+import { Steps } from '@astrojs/starlight/components'
+
+影片在另一台主机上时，在那台主机上运行 Local Agent。网关生成带签名的地址，播放器直接从那台主机取视频，不经过网关。
+
+例如，网关在一台带宽较小的主机上，影片在一台带宽较大的存储主机上。
+
+## 在存储主机上运行
+
+<Steps>
+
+1. 从[下载页](%gateway-releases%)下载 `emby-local-agent-linux-amd64`。还有 ARM64、Windows 和 macOS 的版本。
+
+2. 生成同步令牌：
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+3. 启动：
+
+   ```bash
+   chmod +x emby-local-agent-linux-amd64
+   LOCAL_AGENT_PORT=19090 LOCAL_AGENT_SYNC_TOKEN=刚才生成的令牌 ./emby-local-agent-linux-amd64
+   ```
+
+4. 在另一个终端中检查：
+
+   ```bash
+   curl http://127.0.0.1:19090/healthz
+   ```
+
+   返回 `{"status":"ok"}` 即启动成功。
+
+5. 设置开机自动启动。新建 `/etc/systemd/system/local-agent.service`，把路径和令牌换成你自己的：
+
+   ```ini
+   [Unit]
+   Description=Local Agent
+   After=network-online.target
+
+   [Service]
+   ExecStart=/opt/local-agent/emby-local-agent-linux-amd64
+   Environment=LOCAL_AGENT_PORT=19090
+   Environment=LOCAL_AGENT_SYNC_TOKEN=刚才生成的令牌
+   User=media
+   Restart=always
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+   `media` 是能读取影片的用户。然后运行 `sudo systemctl enable --now local-agent`。
+
+</Steps>
+
+用反向代理给 19090 端口配置 HTTPS，只对公网开放 `/stream/`。`/internal/` 供网关使用，限制为网关的 IP。
+
+## 在网关中添加
+
+打开「接入与路由 → 存储后端」，点击「新建」，选择「Local Agent 代理」：
+
+| 设置 | 填写内容 |
+| --- | --- |
+| Base Dir (B 机目录) | 存储主机上的媒体目录，例如 `/srv/media` |
+| Public Base URL (给客户端) | 播放器访问存储主机的地址，例如 `https://storage.example.com` |
+| Agent API URL (网关访问代理) | 网关访问存储主机的地址，可以是内网地址，例如 `http://10.0.0.12:19090` |
+| 链接有效期 (秒) | 默认 3600。应当超过最长的影片 |
+| 签名密钥 | 另外生成一串随机字符，不要与同步令牌相同 |
+| Sync Token | 启动 Local Agent 时使用的同步令牌 |
+
+保存后，网关把目录和签名密钥发送给 Local Agent，之后每 45 秒同步一次。在「媒体库工具 → 对象浏览」中能看到目录，说明同步成功。
+
+然后[配置资源池、路径映射和路由规则](../first-route/#配置步骤)。
+
+## 启动参数
+
+| 参数 | 环境变量 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `--host` | `LOCAL_AGENT_HOST` | `0.0.0.0` | 监听地址 |
+| `--port` | `LOCAL_AGENT_PORT` | 无，必须填写 | 监听端口 |
+| `--sync-token` | `LOCAL_AGENT_SYNC_TOKEN` | 无，必须填写 | 同步令牌 |
+| `--cors-allow-origins` | `LOCAL_AGENT_CORS_ALLOW_ORIGINS` | `*` | 允许哪些网页播放器跨域访问，多个地址用逗号分隔。建议填写播放端口的地址，例如 `https://play.example.com` |
+
+## 问题排查
+
+| 现象 | 原因和处理 |
+| --- | --- |
+| 对象浏览没有内容 | 网关访问不到 Agent API URL，或两边的同步令牌不一致。在「系统日志」中选择模块「Local Agent 同步」查看 |
+| 播放返回 410 `expired or invalid token` | 播放地址已过期，或刚修改过签名密钥，等待 1 分钟后重新播放 |
+| 播放返回 404 `file not found` | 文件不存在，检查 Base Dir 和路径映射 |
+| 网页播放器无法播放 | Public Base URL 不是 HTTPS，或 `--cors-allow-origins` 中没有网页的地址 |

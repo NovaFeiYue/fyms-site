@@ -1,0 +1,74 @@
+---
+title: Using it with FYMS
+description: "What you get when the upstream is FYMS: access checks, bandwidth tiers, stream limits, direct links for music apps, and settings on both sides."
+---
+
+When the upstream is FYMS (FeiYue Media Server), the gateway checks permissions with FYMS before it returns a direct link, and reads each user’s bandwidth tier. This needs no plugin. It works as soon as you add a read-only API key as described in [Connecting FYMS or Emby](../connect/).
+
+## Accounts and access
+
+Before a direct link is returned, FYMS checks that:
+
+- the account isn’t disabled and is allowed to play;
+- the password hasn’t been changed, and the session hasn’t been signed out, since the user signed in;
+- the user, IP, device and access token aren’t banned;
+- the user has access to the library the video is in.
+
+If any of these fail, the gateway doesn’t return a direct link. Account checks are cached for 20 seconds, so new playback is refused within about 20 seconds of disabling an account in FYMS. Direct links that were already issued stay valid until they expire. The gateway can’t take them back.
+
+## Bandwidth tiers
+
+FYMS only stores each user’s tier. The gateway does the limiting.
+
+1. In FYMS, go to **Access & security → Users**, edit a user and choose **Normal**, **Allowlist** or **Unlimited** under **Bandwidth tier**.
+2. In the gateway, go to ⟦安全 → 防护策略 → 播放限制⟧, set the ⟦普通档速率⟧ and ⟦白名单速率⟧, and change ⟦限速模式⟧ to ⟦观察⟧ or ⟦执行⟧.
+
+FYMS administrators are never limited. A new tier applies the next time the account is checked, after about 20 seconds. For rates, bursts and observe mode, see [Bandwidth limits](../bandwidth/).
+
+## Simultaneous streams
+
+FYMS and the gateway each have a stream limit, and both apply:
+
+| Where | When it’s checked |
+| --- | --- |
+| **Simultaneous streams** under **Edit user** in FYMS | Before each direct link, when the gateway checks with FYMS |
+| ⟦每用户默认限额⟧ under ⟦播放限制⟧ in the gateway | When the gateway receives a playback request |
+
+One of them is enough. If you manage your users only in FYMS, set the limit there and leave the gateway’s at 0. When someone goes over the FYMS limit, the player gets `429` with the message ⟦这个账号正在别的设备上播放，停掉一个再试⟧.
+
+## Music apps
+
+FYMS supports the OpenSubsonic and Navidrome APIs, and music apps can connect to the gateway’s playback port. When FYMS can serve the original file, the gateway returns a direct link. When it has to transcode, the request goes to FYMS.
+
+- **Failed sign-ins**: counted separately for each username on an IP, with a block of up to 5 minutes, so other people aren’t affected. Turn on [sign-in failure protection](../security/#sign-in-failures) in the gateway for this to work.
+- **Blocking downloads**: with ⟦禁用下载接口⟧ on in the gateway, `/rest/download` is refused and streaming still works. FYMS also tells apps that downloads aren’t allowed, so they hide the download button.
+- **Simultaneous streams**: a device takes up one stream. Skipping tracks and preloading the next one don’t count again.
+
+Upgrade the gateway before you turn on **Allow music apps** in FYMS. Older versions of the gateway don’t recognize these APIs and won’t check permissions.
+
+## Anonymous playback
+
+A few players don’t send any sign-in information when they request a video. To support them, turn this on in both places:
+
+- In the gateway: ⟦允许无凭证的媒体流⟧ under ⟦安全 → 防护策略 → 播放限制⟧.
+- In FYMS: **Allow anonymous playback** under **Access limits**.
+
+:::danger
+With this on, anyone who knows a video’s ID can play it without signing in. Account permissions, bans, bandwidth limits and stream limits don’t apply to those requests. Leave it off unless you have such a player.
+:::
+
+## Real IP addresses
+
+Requests go through the gateway to FYMS. The gateway puts the visitor’s IP address in `X-Forwarded-For`. When both run on the same host or private network, FYMS trusts this header by default and you don’t need to set anything.
+
+If there’s a reverse proxy in front of the gateway too, fill in the [trusted proxies](../reverse-proxy/#real-ip-addresses) in the gateway. Otherwise FYMS sees the proxy’s address as well.
+
+## Which side does what
+
+FYMS and the gateway can both limit and ban. If only the gateway’s port is open to the outside, we suggest:
+
+| Feature | Where to set it |
+| --- | --- |
+| Users, library access, disabling accounts, manual bans | FYMS |
+| Automatic bans, sign-in lockouts, bandwidth limits | Gateway |
+| Daily data limit | FYMS. It only counts traffic that goes through FYMS, not direct links |

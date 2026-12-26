@@ -1,0 +1,95 @@
+---
+// FYMS 以外的产品用的页面框架。页头、页脚的结构和类名与 Site.astro 相同，导航换成产品自己的
+import '../styles/tokens.css'
+import '../styles/site.css'
+import '../styles/gateway.css'
+import GatewayLogo from '../components/gateway/GatewayLogo.astro'
+import LangHint from '../components/LangHint.astro'
+import LangSwitch from '../components/LangSwitch.astro'
+import NoticeLinks from '../components/NoticeLinks.astro'
+import SearchHead from '../components/SearchHead.astro'
+import { getCopy, getGateway } from '../i18n'
+import { config, linkTo, localeOf, productOf, to as file } from '../lib'
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props
+const here = Astro.url.pathname
+const locale = localeOf(here)
+const product = productOf(here)
+const { site } = getCopy(locale)
+const copy = getGateway(locale)
+const to = linkTo(locale)
+const current = copy.active(here.slice(to().length))
+---
+<!doctype html>
+<html lang={locale} data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<SearchHead title={title} description={description} />
+<link rel="icon" href={file('favicon.svg')} type="image/svg+xml">
+<meta name="theme-color" content="#0b0d11">
+<script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">{site.skip}</a>
+<header class="bar" data-bar>
+  <div class="bar-in lg-glass" data-bar-pill>
+    <a class="mark gw-mark" href={to(product.root)} aria-label={copy.name}><GatewayLogo /><span>{copy.name}</span></a>
+    <div class="bar-links-shell">
+      <nav aria-label={site.mainNav}>
+        {copy.nav.map(([name, path]) => <a href={to(path)} aria-current={path === current ? 'page' : undefined}>{name}</a>)}
+      </nav>
+    </div>
+    <div class="end">
+      <LangSwitch />
+      <details class="menu">
+        <summary aria-label={site.menu}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <div class="lg-glass">
+          {copy.nav.map(([name, path]) => <a href={to(path)} aria-current={path === current ? 'page' : undefined}>{name}</a>)}
+        </div>
+      </details>
+      <a class="key" href={to('gateway/docs/install/')}>{copy.install}</a>
+    </div>
+  </div>
+</header>
+<main id="main"><slot /></main>
+<footer class="foot">
+  <div class="foot-in">
+    <a class="mark gw-mark" href={to(product.root)}><GatewayLogo /><span>{copy.name}</span></a>
+    <nav class="foot-links" aria-label={site.footNav}>
+      {copy.foot.map(([name, path]) => <a href={to(path)}>{name}</a>)}
+      <NoticeLinks />
+      <a href={to()}>FYMS</a>
+      <a href={config.gateway.group}>{copy.group}</a>
+    </nav>
+    <p class="foot-note">{copy.name} · {copy.terms} · {site.notEmby}</p>
+  </div>
+</footer>
+<LangHint />
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.menu')
+  if (menu) {
+    addEventListener('click', event => { if (!menu.contains(event.target as Node)) menu.open = false })
+    addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false
+        menu.querySelector('summary')?.focus()
+      }
+    })
+  }
+  const bar = document.querySelector<HTMLElement>('[data-bar]')
+  const pill = document.querySelector<HTMLElement>('[data-bar-pill]')
+  const sync = () => {
+    bar?.classList.toggle('scrolled', scrollY > 18)
+    pill?.classList.toggle('is-deep', scrollY > 24)
+  }
+  addEventListener('scroll', sync, { passive: true })
+  sync()
+</script>
+</body>
+</html>

@@ -37,6 +37,16 @@ docker compose up -d --wait fyms
 
 指令執行完成後，登入網頁，確認版本號已更新，媒體庫顯示正常，並播放一部影片。
 
+### 更換映像檔位址
+
+FYMS 的映像檔位址現在是 `%fyms-image%`。舊位址 `%fyms-old-image%` 會繼續更新，不更換也能正常升級。想要更換時，只修改 `docker-compose.yml` 中 `fyms` 服務的 `image` 一行：
+
+```yaml
+    image: %fyms-image%:latest
+```
+
+然後執行上面的兩條升級指令。資料和設定不受影響。
+
 ## 退回到舊版本
 
 退回時要同時還原舊版本的映像檔和升級前的資料庫。升級之後新增的觀看紀錄、使用者和設定會遺失，媒體檔案不受影響。
@@ -50,7 +60,7 @@ docker compose up -d --wait fyms
 2. 把 `docker-compose.yml` 中的 `image` 改為升級前的版本，例如：
 
    ```yaml
-       image: renzhengfei/fyms:v1.10.0
+       image: %fyms-image%:v1.10.0
    ```
 
 3. 還原資料庫，然後啟動：

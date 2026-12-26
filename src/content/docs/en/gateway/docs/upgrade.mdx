@@ -1,0 +1,88 @@
+---
+title: Upgrading and backups
+description: Check your version, back up the database and license files, upgrade, roll back to an earlier version, and move the gateway to a new host.
+---
+
+The gateway updates its database schema when you upgrade, and an older version may not be able to read the updated database. Back up before every upgrade.
+
+## Check your version
+
+The top right corner of the admin interface shows your version. Select it, then select ⟦检查更新⟧ to look for a new one. Stable releases are only compared with stable releases, and `nightly` only with the latest `nightly`. The gateway never upgrades itself. For what changed, see the [changelog](../changelog/).
+
+| Image tag | Contents |
+| --- | --- |
+| `latest` | The latest stable release |
+| A version such as `v2.1.0` | That version |
+| `nightly` | The version in development, for early testing. Not recommended for long-term use |
+
+## Back up
+
+With SQLite, stop the gateway first, then copy the whole `data` folder:
+
+```bash
+docker compose stop gateway
+sudo tar -czf gateway-data-$(date +%F).tar.gz data
+docker compose start gateway
+```
+
+With PostgreSQL, export the database, and back up the license files in `data`:
+
+```bash
+docker compose exec -T postgres pg_dump -U gateway -Fc gateway > gateway-$(date +%F).dump
+sudo tar -czf gateway-data-$(date +%F).tar.gz data
+```
+
+Backups contain the credentials for your storage and cloud drives, so keep them somewhere safe. If you’ve set `GATEWAY_CFG_ENC_KEY` or `GATEWAY_ADMIN_DATA_KEY`, save `docker-compose.yml` and `.env` too.
+
+## Upgrade
+
+```bash
+docker compose pull gateway
+docker compose up -d gateway
+docker compose logs --tail 50 gateway
+```
+
+Videos playing from a direct link aren’t affected by the upgrade. Those going through the gateway are interrupted.
+
+After the upgrade, check that:
+
+- the version in the top right corner has changed;
+- ⟦需要关注⟧ on the dashboard shows no new license or configuration problems;
+- a video plays, and ⟦302 链路⟧ shows a new entry.
+
+### Change the image address
+
+The gateway’s image is now `%gateway-image%`. The old address, `%gateway-old-image%`, still gets updates, so you can keep it and upgrade as usual. To switch, change only the `image` line in `docker-compose.yml`, then run the commands above.
+
+### Upgrading from 2.0.1 or earlier
+
+Older versions had only one admin password. The first time the new version starts, it creates accounts for you:
+
+| Old setting | New account |
+| --- | --- |
+| Admin Password | Username `admin`, same password, super admin role |
+| Viewer Password | Username `viewer`, same password, viewer role |
+
+If no admin password was set, no account is created. After the upgrade, [create an administrator](../install/#install) on the command line.
+
+## Roll back
+
+1. Stop the gateway.
+2. In `docker-compose.yml`, change the image back to the version you had, such as `%gateway-image%:v2.0.1`.
+3. Restore the backup from before the upgrade. With PostgreSQL, run:
+
+   ```bash
+   docker compose exec -T postgres pg_restore -U gateway -d gateway --clean --if-exists < gateway-2026-12-26.dump
+   ```
+
+4. Run `docker compose up -d`.
+
+You lose any settings you changed and logs recorded since the upgrade.
+
+## Move to a new host
+
+1. Stop the gateway on the old host and make a backup.
+2. Copy `docker-compose.yml`, `.env` and the `data` folder to the new host. With PostgreSQL, restore the database too.
+3. Start it on the new host.
+
+Your license is tied to the instance ID in `data/license`. If you copy it along, you don’t need to activate again. Don’t use the same `data` folder on two hosts at once.
