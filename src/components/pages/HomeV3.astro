@@ -3,6 +3,7 @@ import '../../styles/tokens.css'
 import '../../styles/home-v3.css'
 import Logo from '../Logo.astro'
 import LangSwitch from '../LangSwitch.astro'
+import { KEY, openHome, siteLang } from '../../scripts/lang'
 import { getCopy, LOCALES } from '../../i18n'
 import { alternates, config, linkTo, localeOf, to as file } from '../../lib'
 import {
@@ -23,6 +24,9 @@ const { site, home } = getCopy(locale)
 const to = linkTo(locale)
 const full = (path: string) => new URL(path, config.origin).href
 const page = full(here)
+// 只有根网址按浏览器语言换，直接打开 /en/ 和 /zh-hant/ 的不动
+const homes = Object.fromEntries(alternates(here).filter(({ id }) => id !== 'zh-CN').map(({ id, href }) => [id, href]))
+const openScript = locale === 'zh-CN' && `(${openHome})(${siteLang},${JSON.stringify(KEY)},${JSON.stringify(homes)})`
 const shareImage = `${config.origin}${file(LOCALES[locale].share)}`
 
 const films = getHomeFilms(locale)
@@ -132,13 +136,14 @@ const clientPayload = {
 >
 <head>
   <meta charset="utf-8">
+  {openScript && <script is:inline set:html={openScript} />}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{home.meta.title}</title>
   <meta name="description" content={home.meta.description}>
   {!config.released && <meta name="robots" content="noindex, nofollow">}
   <link rel="canonical" href={page}>
   {alternates(here).map(({ id, href }) => <link rel="alternate" hreflang={id} href={full(href)}>)}
-  <link rel="alternate" hreflang="x-default" href={full(alternates(here)[0].href)}>
+  <link rel="alternate" hreflang="x-default" href={full(linkTo('en')())}>
   <link rel="icon" href={file('favicon.svg')} type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FYMS">

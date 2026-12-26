@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "check": "node scripts/check.mjs && node scripts/title-chars.mjs"
+    "check": "node scripts/check.mjs && node scripts/check-lang.mjs && node scripts/title-chars.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

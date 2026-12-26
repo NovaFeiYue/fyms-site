@@ -317,13 +317,6 @@ html.lg-svg-refract .lg-refract {
   color: #ffffff;
 }
 
-.v3-body .lang-hint {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(14, 18, 28, 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
-}
-
 /* 英文版较长句幅与大号逐字歌词排版微调 */
 :root:lang(en) .v3-nav-links {
   gap: clamp(12px, 1.4vw, 20px);
