@@ -1,5 +1,5 @@
 ---
-title: Webhook 通知
+title: Webhook 通知说明
 description: 订阅事件，请求的内容和格式，重试规则，以及怎样确认请求来自自己的服务器。
 ---
 

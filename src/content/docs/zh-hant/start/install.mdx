@@ -1,12 +1,15 @@
 ---
-title: 安裝
+title: 用 Docker Compose 安裝
 description: 使用 Docker Compose 部署 FYMS：系統需求、安裝步驟、常用指令和安裝疑難排解。
 ---
 import { Steps, Aside } from '@astrojs/starlight/components'
 import Shot from '../../../../components/Shot.astro'
 import VersionNote from '../../../../components/docs/VersionNote.astro'
+import InstallFiles from '../../../../components/docs/InstallFiles.astro'
 
 FYMS（FeiYue Media Server）以 Docker 映像檔發布，資料存放在 PostgreSQL 中，快取使用 Redis。依本頁的步驟操作後，會在一台 Linux 主機上啟動這三個容器，並建立管理員帳號。
+
+使用 NAS 時，依照[在 NAS 上安裝](../nas/)的步驟操作，三個容器只需一份設定檔。
 
 <VersionNote />
 
@@ -30,11 +33,7 @@ FYMS 不轉碼影片，對處理器要求不高。預設設定為 PostgreSQL 分
 
 1. **下載設定檔案**
 
-   ```bash
-   mkdir -p fyms/deploy && cd fyms
-   curl -fsSLO https://novafeiyue.github.io/fyms-site/docker-compose.yml
-   curl -fsSL -o deploy/init-db.sh https://novafeiyue.github.io/fyms-site/init-db.sh
-   ```
+   <InstallFiles />
 
    後續指令都在 `fyms` 目錄中執行。
 

@@ -4,7 +4,7 @@ import type { Copy } from '../zh-CN'
 export const features: Copy['features'] = {
   index: {
     title: 'Features | FYMS',
-    description: 'What FYMS does: movies and TV, music, plugins, clients and administration.',
+    description: 'Use one account for movies, TV and music. See how FYMS organizes your library, resumes playback across devices and backs up your data.',
     h1: ['Movies, TV and music', 'on one server'],
     lead: 'FYMS (FeiYue Media Server) is a self-hosted media server. Browse and play movies, TV shows and music on one website with one account. Plugins add danmaku, metadata sources, backup storage and more.',
     install: 'Install',
@@ -36,6 +36,7 @@ export const features: Copy['features'] = {
       name: 'Movies & TV',
       title: 'Movies and TV shows',
       h1: ['Organize and play', 'movies and TV shows'],
+      description: 'Group movie versions under one title, reuse local artwork and NFO files, adjust subtitles and jump to chapters without transcoding video.',
       lead: 'Point FYMS at your media folders and it uses the NFO files and images already there. Multiple versions of a movie appear as one title, and playback sends the original file without transcoding video.',
       tags: ['Original quality', 'Multiple versions', 'Subtitle offset', 'Chapters'],
       highlights: [
@@ -67,6 +68,7 @@ export const features: Copy['features'] = {
       name: 'Music',
       title: 'Local music library and lossless playback',
       h1: ['Your music library', 'in lossless quality'],
+      description: 'Browse local albums by artist, split tracks with CUE sheets, follow synced lyrics and build smart playlists from your listening habits.',
       lead: 'Scan local FLAC, APE, DSD and other files, then browse by artist and album. FYMS supports CUE sheets, word-by-word lyrics, smart playlists, internet radio and listening stats.',
       tags: ['Lossless and CUE', 'Smart playlists', 'Internet radio', 'Listening stats'],
       highlights: [
@@ -97,6 +99,7 @@ export const features: Copy['features'] = {
       name: 'Plugins',
       title: 'Plugins and permissions',
       h1: ['Add danmaku and', 'metadata sources'],
+      description: 'Review the sites a plugin can reach before you install it. See how permissions work for metadata, danmaku and backups, including when plugins update.',
       lead: 'Danmaku, metadata sources, backup storage, AI models and music sources come from plugins. Before you install one, FYMS lists the sites it needs. Requests to any other site are blocked.',
       tags: ['Seven extension points', 'Site permissions', 'Plugin repositories', 'JavaScript'],
       highlights: [
@@ -131,6 +134,7 @@ export const features: Copy['features'] = {
       name: 'Clients',
       title: 'Third-party players and music apps',
       h1: ['Connect the players', 'you already use'],
+      description: 'Connect Emby players and Subsonic music apps directly to FYMS. Favorites and playback progress stay in sync with the web player.',
       lead: 'Video players that support Emby and music apps that support Subsonic connect directly, with no plugin to install. Favorites and playback progress stay in step with the web app.',
       tags: ['Emby', 'Subsonic', 'Browser', 'External players'],
       highlights: [
@@ -157,6 +161,7 @@ export const features: Copy['features'] = {
       name: 'Admin',
       title: 'Users and backups',
       h1: ['Manage users', 'and backups'],
+      description: 'Limit library access and simultaneous streams per user, monitor playback and schedule encrypted backups to cloud storage or a NAS.',
       lead: 'Set user permissions and access limits, see who is playing what, and send encrypted backups to cloud storage or a NAS on a schedule.',
       tags: ['Playback sessions', 'User permissions', 'Encrypted backups', 'Deletion safeguards'],
       highlights: [

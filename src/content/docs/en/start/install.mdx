@@ -1,12 +1,15 @@
 ---
-title: Installation
+title: Install with Docker Compose
 description: Deploy FYMS with Docker Compose, including requirements, installation steps, common commands and troubleshooting.
 ---
 import { Steps, Aside } from '@astrojs/starlight/components'
 import Shot from '../../../../components/Shot.astro'
 import VersionNote from '../../../../components/docs/VersionNote.astro'
+import InstallFiles from '../../../../components/docs/InstallFiles.astro'
 
 FYMS (FeiYue Media Server) is distributed as a Docker image. It stores data in PostgreSQL and uses Redis for caching. This page walks you through starting all three containers on a Linux host and creating an administrator account.
+
+For a NAS, follow [Install on a NAS](../nas/). One Compose file starts all three containers.
 
 <VersionNote />
 
@@ -30,11 +33,7 @@ The commands below use `/srv/media` as the media folder. Replace it with your ow
 
 1. **Download the configuration files**
 
-   ```bash
-   mkdir -p fyms/deploy && cd fyms
-   curl -fsSLO https://novafeiyue.github.io/fyms-site/docker-compose.yml
-   curl -fsSL -o deploy/init-db.sh https://novafeiyue.github.io/fyms-site/init-db.sh
-   ```
+   <InstallFiles />
 
    Run all the remaining commands in the `fyms` directory.
 

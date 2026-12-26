@@ -2,11 +2,12 @@ import type { Localized } from '../i18n'
 
 // 接口参考页的文字。接口本身的说明在 public/api/openapi.<语言>.json，由 FYMS 主仓库生成，不在这里改
 const text = {
-  title: { 'zh-CN': 'API 参考', 'zh-TW': 'API 參考', en: 'API reference' },
+  title: { 'zh-CN': 'FYMS API 参考', 'zh-TW': 'FYMS API 參考', en: 'FYMS API reference' },
   description: { 'zh-CN': 'FYMS 对外开放的接口：参数、返回内容、错误码和示例，可以直接向自己的服务器发送请求。', 'zh-TW': 'FYMS 對外開放的 API：參數、回傳內容、錯誤碼和範例，可以直接向自己的伺服器傳送請求。', en: 'FYMS’s public API: parameters, responses, errors and examples, with requests you can send to your own server.' },
   intro: { 'zh-CN': '第一次使用先看', 'zh-TW': '第一次使用請先看', en: 'New here? Start with the ' },
   start: { 'zh-CN': '快速开始', 'zh-TW': '快速開始', en: 'quick start' },
   introEnd: { 'zh-CN': '。', 'zh-TW': '。', en: '.' },
+  licenses: { 'zh-CN': '开源许可', 'zh-TW': '開源授權', en: 'Open-source licenses' },
   download: { 'zh-CN': '下载 OpenAPI 文件', 'zh-TW': '下載 OpenAPI 檔案', en: 'Download the OpenAPI file' },
   version: { 'zh-CN': '对应 {version}', 'zh-TW': '對應 {version}', en: 'For {version}' },
   next: { 'zh-CN': '{latest} 之后的下一个正式版', 'zh-TW': '{latest} 之後的下一個正式版', en: 'the next stable release after {latest}' },

@@ -603,3 +603,18 @@ const payload = {
 <script>
   import '../../scripts/features'
 </script>
+
+<style>
+  :global(.js) [data-chapter-demo]:not([data-ready]) img { display: none; }
+</style>
+<script>
+  const chapters = document.querySelector<HTMLElement>('[data-chapter-demo]')
+  if (chapters) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      chapters.dataset.ready = ''
+      observer.disconnect()
+    }, { rootMargin: '700px' })
+    observer.observe(chapters)
+  }
+</script>

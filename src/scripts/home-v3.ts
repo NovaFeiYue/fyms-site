@@ -6,6 +6,8 @@
  * - 支持滚动条拖拽回正、锚点、浏览器后退/刷新恢复、右侧液态玻璃圆点、Ctrl+F/读屏可达、不阻拦 Ctrl+滚轮缩放
  */
 
+import { warmScenes } from './home-images'
+
 interface WallFilmData {
   id: string
   title: string
@@ -296,12 +298,6 @@ function initBrandBeam() {
   requestAnimationFrame(() => playSequence())
 
   wordmark.addEventListener('click', () => playSequence())
-  wordmark.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      playSequence()
-    }
-  })
 }
 
 /**
@@ -373,23 +369,12 @@ function initHeroStage(payload: HomeV3Payload) {
     slot.dataset.hydrated = '1'
     slot.querySelectorAll<HTMLImageElement>('img[data-src]').forEach(img => {
       if (img.dataset.src) {
+        img.loading = 'eager'
         img.src = img.dataset.src
         img.removeAttribute('data-src')
       }
     })
   }
-
-  // 首屏稳定后静默预热其余影片与所有专辑封面/剧照，避免快切或直跳空白
-  window.setTimeout(() => {
-    hydrateSlot(0)
-    document.querySelectorAll<HTMLImageElement>('.music-cover-img, .music-bg-cover, .album-dot img, .player-still, .theater-layer img').forEach(img => {
-      if (img.complete) return
-      img.decode?.().catch(() => {})
-    })
-    window.setTimeout(() => {
-      for (let i = 1; i < slots.length; i++) hydrateSlot(i)
-    }, 800)
-  }, 420)
 
   const syncWallCenterWithFilm = (newFilmId: string) => {
     const centerTile = document.querySelector<HTMLElement>('[data-wall-center-tile]')
@@ -428,10 +413,17 @@ function initHeroStage(payload: HomeV3Payload) {
     }
   }
 
-  const applyFilm = (idx: number, animateLens = true) => {
+  let pending = 0
+  const applyFilm = async (idx: number, animateLens = true) => {
     const film = payload.heroFilms[idx]
     if (!film) return
+    const request = ++pending
+    lastSwitchAt = performance.now()
     hydrateSlot(idx)
+    // 弱网下先保留当前画面。连续点选时只响应最后一次。
+    const layers = Array.from(slots[idx].querySelectorAll('img'))
+    await Promise.allSettled(layers.map(img => img.decode()))
+    if (request !== pending || !heroActive) return
     activeIdx = idx
     lastSwitchAt = performance.now()
 
@@ -451,6 +443,7 @@ function initHeroStage(payload: HomeV3Payload) {
       nowMeta.innerHTML = `${film.year}<span class="meta-sep">·</span>${film.durationMin} ${payload.minUnit}<span class="meta-sep">·</span>${film.genres.join(' / ')}`
     }
     if (heroMorphImg && film.poster) {
+      heroMorphImg.parentElement!.dataset.filmId = film.id
       heroMorphImg.src = film.poster
       if (film.posterFocus) {
         heroMorphImg.style.objectPosition = `${film.posterFocus[0] * 100}% ${film.posterFocus[1] * 100}%`
@@ -1037,6 +1030,11 @@ function initSceneDirector(payload: HomeV3Payload) {
 
   const transitionTo = (dest: number, duration = 880, isReverse = false) => {
     const clamped = clamp(Math.round(dest), 0, SCENE_COUNT - 1)
+    // 各幕在同一个固定视口里，原生懒加载无法区分。按场景提前一幕加载，跳转时也适用。
+    // 海报墙先展示文件名，开始转场再取海报，避免首次打开就下载整面墙。
+    for (const scene of clamped === 0 ? [0] : [clamped, clamped - 1, clamped + 1]) {
+      document.querySelectorAll<HTMLElement>(`[data-scene-idx="${scene}"]`).forEach(el => { el.dataset.ready = '' })
+    }
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0 }
 
     const prevScene = currentScene
@@ -1336,6 +1334,7 @@ function initSceneDirector(payload: HomeV3Payload) {
         touchActive = false
         return
       }
+      if (touchOrigin === 0) wallStage.dataset.ready = ''
       touchEngaged = true
       if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; animActive = false }
     }
@@ -1573,7 +1572,7 @@ function initSmartPlaylist() {
       return Number(a.dataset.order ?? '0') - Number(b.dataset.order ?? '0')
     })
 
-    field.dataset.density = matched.length <= 4 ? 'few' : matched.length <= 8 ? 'mid' : 'full'
+    field.dataset.density = matched.length <= 4 ? 'few' : matched.length <= 6 ? 'compact' : matched.length <= 12 ? 'mid' : 'full'
 
     matched.forEach(card => {
       card.style.opacity = ''
@@ -2019,6 +2018,7 @@ function initMusicStage(payload: HomeV3Payload) {
       const alb = payload.albums[idx]
       if (!alb || idx === albumIdx) return
       albumIdx = idx
+      root.dataset.album = String(idx)
       albumBtns.forEach((b, i) => {
         b.classList.toggle('is-active', i === idx)
         b.setAttribute('aria-pressed', i === idx ? 'true' : 'false')
@@ -2216,14 +2216,7 @@ function boot() {
   initHandoffClock(payload)
   initEndingAndNav(payload)
 
-  // 首屏绘制完成后空闲预解码后续各幕大图，防止直达锚点或高分屏切屏时出现短暂未解码黑底
-  window.setTimeout(() => {
-    document.querySelectorAll<HTMLImageElement>(
-      '[data-act-player] img, [data-act-music] img, [data-act-handoff] img, [data-act-ending] img',
-    ).forEach(img => {
-      if (img.decode) img.decode().catch(() => {})
-    })
-  }, 320)
+  void warmScenes()
 }
 
 if (document.readyState === 'loading') {

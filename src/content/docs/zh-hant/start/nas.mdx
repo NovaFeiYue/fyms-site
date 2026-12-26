@@ -1,0 +1,88 @@
+---
+title: 在 NAS 上安裝
+description: 用一份 Compose 設定檔在群暉、威聯通、飛牛、綠聯、極空間或 Unraid 上安裝 FYMS，設定共用資料夾權限、掃描影片、備份與升級。
+---
+import { to } from '../../../../lib'
+
+這份設定會在 NAS 上啟動 FYMS、PostgreSQL 和 Redis，適用於能執行 Docker Compose v2 的 x86-64 或 ARM64 機種。已在 ARM64 Linux 上驗證，未逐一測試各款 NAS。FYMS 不會將影片轉碼，無須設定顯示卡直通。
+
+## 準備資料夾
+
+1. 在本機儲存空間建立只有管理員能存取的專案資料夾 `fyms`，在裡面新增空的 `data` 子資料夾。設定檔放在專案資料夾，記錄檔、圖片和金鑰存放在 `data`。資料庫和 Redis 使用 Docker 磁碟區。
+2. 找到存放影片的共用資料夾，例如 `video`，在它的 `movies` 子資料夾放一部測試影片。專案資料夾要放在媒體目錄以外。
+3. 記下 `data` 和 `video` 在 NAS 上的絕對路徑。不要填電腦的磁碟機代號或 SMB 位址。
+
+容器預設以 `1000:1000` 執行。這個帳號需要讀寫 `data`、讀取影片，並能進入媒體目錄和子目錄。若有專用帳號，在 NAS 終端機用 `id 使用者名稱` 查詢 UID 和 GID，將 `user` 改成對應的 `"UID:GID"`。先在共用資料夾的權限設定中授權。單獨設定 `PUID`、`PGID` 不會改變 FYMS 的執行身分。媒體目錄維持唯讀掛載。
+
+## 下載並編輯設定檔
+
+<a href={to('fyms-nas.yml')} download="docker-compose.yml">下載 NAS 版 docker-compose.yml</a>。用文字編輯器修改開頭 `x-nas` 下每行雙引號裡的內容，保留 `&` 後面的名稱和下方的 `*` 參照。
+
+| 設定 | 填寫內容 |
+| --- | --- |
+| `data`、`media` | 分別填入上面兩個絕對路徑。`media` 選 `video` 時，容器內的電影目錄是 `/mnt/movies` |
+| `timezone` | 所在時區，例如 `Asia/Taipei` |
+| `port` | `8961:8961` 左邊是 NAS 連接埠，右邊固定。只繫結一個區域網路位址可填 `192.168.1.20:8961:8961`，換成 NAS 的實際位址 |
+| `postgres_password`、`db_password` | 分別用於資料庫管理員和 FYMS 資料庫帳號 |
+| `redis_password`、`setup_token` | 分別用於快取和首次建立管理員 |
+
+用密碼管理器產生四組不同的隨機字串，每組至少 32 個字元，使用英文字母和數字。完整取代四處 `${…}`，包括符號。未填寫時專案無法啟動。初次安裝只在可信任的區域網路內操作，HTTP 不加密，路由器不要轉送 8961。設定檔含明文密碼，限制存取並另外備份。
+
+## 建立專案
+
+依系統選擇以下一節。飛牛和極空間的 Compose 按鈕名稱參考社群操作紀錄，以本機介面為準。專案名稱用 `fyms`，貼上修改後的完整內容或上傳檔案，部署後啟動專案。日後沿用同一個專案名稱，以免連到新的空白磁碟區。
+
+### 群暉 DSM
+
+在「套件中心」安裝 Container Manager，開啟「專案 → 新增」，選擇專案路徑。在「來源」上傳 `docker-compose.yml` 或使用編輯器建立。路徑範例為 `/volume1/docker/fyms/data` 和 `/volume1/video`。若提示找不到資料夾，在 File Station 檢查共用資料夾所在的儲存空間編號。
+
+### 威聯通 QTS / QuTS hero
+
+開啟 Container Station 3 的「Applications → Create」，填寫名稱，貼上 YAML，點選「Validate」，通過後建立。路徑範例為 `/share/Container/fyms/data` 和 `/share/Multimedia`。在 File Station 的資料夾內容中查看位置，補上 `/share/` 前置詞。沒有網頁捷徑時，直接使用對應的連接埠。
+
+### 飛牛 fnOS
+
+在「Docker → Compose」新增專案，選擇專案資料夾。如果來源提供建立設定檔的選項，貼上內容。也可以先把 `docker-compose.yml` 放進該資料夾，再選用現有設定。個人目錄可能是 `/vol1/1000/video`。儲存空間和使用者編號依實際路徑填寫，其他帳號的資料夾還要檢查共用權限。
+
+### 綠聯 UGOS Pro
+
+在檔案管理員中對資料夾按右鍵，開啟內容並複製路徑，例如 `/volume1/docker/fyms/data`。開啟「Docker → 專案 → 建立」，填入設定或從本機電腦匯入。無法編輯個別容器時，回到「專案」修改 Compose 並重新部署。
+
+### 極空間 ZOS
+
+先確認機種支援 Docker。在 Docker 中開啟 Compose，建立專案。若編輯器提供「查詢路徑」，分別選擇兩個資料夾，點選「複製路徑」，將完整結果填入設定檔。不要沿用其他機器的儲存空間編號。若只看到建立單一容器的頁面，先確認目前機種和版本提供 Compose 功能。
+
+### Unraid
+
+內建的「Add Container」無法匯入 Compose。在 Apps 安裝社群外掛 Compose Manager Plus（作者已驗證 Unraid 7.2.3 及後續版本）。開啟「Docker → Compose → Add Stack」，填入專案名稱，貼上設定並儲存，點選「Compose Up」。使用 `/mnt/user/appdata/fyms/data` 和 `/mnt/user/video` 等共用資料夾路徑。重新開機後若專案沒有執行，先檢查陣列和 Docker 服務是否已啟動。
+
+## 啟動與播放
+
+1. 檢查 `db`、`redis`、`fyms` 三個容器的健康狀態。使用終端機安裝時，在設定檔所在目錄執行 `docker compose up -d --wait`，再執行 `docker compose ps`。已在圖形介面部署時，先用 `docker compose ps` 確認是原專案，清單空白時不要重複建立。
+2. 在同一區域網路的瀏覽器中開啟 `http://192.168.1.20:8961`，換成 NAS 的位址和左側連接埠。輸入 `setup_token` 的值、使用者名稱和至少 12 個字元的管理員密碼，點選「建立管理員」。
+3. 範本固定使用 `novafeiyue/fyms:v1.10.0`，介面為簡體中文。開啟管理後台「媒體庫 → 媒體庫 → 新增媒體庫」，填寫名稱，選擇「電影」，在「路徑」輸入 `/mnt/movies`。點選路徑旁的「新增」，再點選視窗底部的「新增」。
+4. 開啟「媒體庫 → 掃庫」，點選「掃描所有媒體庫」。掃描完成後回到首頁，開啟測試影片，點選「播放」。新版介面有「新增並掃描」時，依[首次設定](../first-run/)操作。
+
+三個容器均使用 `unless-stopped`。Docker 服務隨 NAS 啟動後會恢復執行中的容器，手動停止的容器需要重新啟動。升級 NAS 系統前備份專案，升級後確認共用目錄已掛載、Docker 和外掛正常、三個容器健康，再播放一部影片。
+
+## 備份、升級與回復舊版
+
+1. 記下映像檔版本和專案名稱，保存設定檔。停止 `fyms`，讓 `db` 繼續執行，備份整個 `data` 並保留權限。媒體檔案另外備份。
+2. 在原專案目錄確認 `docker compose ps` 列出原本的資料庫，再執行以下指令。沒有終端機時，停止全部容器，用 NAS 的備份功能一起備份專案資料夾和兩個磁碟區，先確認能還原磁碟區。
+
+   ```bash
+   umask 077
+   docker compose exec -T db pg_dump -U postgres -Fc -C media_server > fyms-db.dump
+   docker compose exec -T db pg_restore -l < fyms-db.dump
+   ```
+
+3. 確認指令成功且能列出備份內容，把備份存到另一台裝置。只修改 `fyms` 的映像檔版本，在原專案中拉取並重新部署。終端機操作和資料庫還原指令見[升級與回復舊版](../upgrade/)，映像檔來源使用 `novafeiyue/fyms`。
+4. 回復舊版時停止 `fyms`，換回原設定檔和 `data`，還原升級前的資料庫，再啟動並檢查登入和播放。使用磁碟區備份時，先停止整個專案，一起還原兩個磁碟區。升級後新增的紀錄會遺失。不要刪除磁碟區或執行 `docker compose down -v`。
+
+## 安裝疑難排解
+
+- **連接埠被占用。** 出現 `address already in use` 或 `port is already allocated` 時，檢查其他容器的主機連接埠。把對應改成 `18961:8961`，重新部署，瀏覽器位址也改用 18961。
+- **找不到資料夾或權限不足。** 出現 `bind source path does not exist` 時，先確認 NAS 上有 `data` 和 `media` 指向的資料夾。容器健康也可能無法寫入記錄檔。在 `fyms` 容器終端機執行 `id` 和 `ls -ld /app/data /mnt /mnt/movies`，核對帳號與目錄。在 NAS 上修正權限後，確認 `data/logs` 下有新記錄，再重新掃描。
+- **資料庫無法啟動。** 先看 `db` 記錄檔和剩餘儲存空間。出現 `password authentication failed` 時，還原初次建立資料庫時的 `db_password` 再部署。修改設定檔不會重設現有資料庫的密碼。若資料庫仍在初始化，等它完成再啟動 `fyms`。
+- **舊 CPU 或記憶體不足。** 用 `uname -m` 核對架構，`x86_64` 和 `aarch64` 對應兩種映像檔，32 位元機種無法使用。播放不順暢時先用支援原格式的播放器。範本已將資料庫共用快取設為 128 MB、每次排序的記憶體設為 4 MB、連線池上限設為 10。出現 `OOMKilled` 時，檢查容器的記憶體上限和 NAS 的可用記憶體。調高過低的上限，減少同時掃描的目錄，把 `IMAGE_MEMORY_CACHE_MB` 從 `32` 調到 `0`，重新部署後觀察記憶體用量。
+- **反向代理回傳 502 或 HTTPS 憑證錯誤。** 從代理所在環境存取 `http://NAS位址:8961/System/Ping`，應回傳 HTTP 200。代理在另一個容器時，`127.0.0.1` 指向代理本身。確認上游使用 HTTP 和實際對應的連接埠，再核對憑證網域名稱、有效期限與 WebSocket 轉送。對外只開放 HTTPS，設定見[遠端存取](../remote/)。

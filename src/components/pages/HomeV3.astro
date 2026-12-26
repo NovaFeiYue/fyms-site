@@ -1,10 +1,14 @@
 ---
+import NoticeLinks from '../NoticeLinks.astro'
+import { Image } from 'astro:assets'
+import { previewStyles } from '../../data/home-previews'
 import '../../styles/tokens.css'
 import '../../styles/home-v3.css'
 import Logo from '../Logo.astro'
 import LangSwitch from '../LangSwitch.astro'
 import { KEY, openHome, siteLang } from '../../scripts/lang'
-import { getCopy, LOCALES } from '../../i18n'
+import SearchHead from '../SearchHead.astro'
+import { getCopy } from '../../i18n'
 import { alternates, config, linkTo, localeOf, to as file } from '../../lib'
 import {
   getCatalogChapters,
@@ -22,14 +26,12 @@ const here = Astro.url.pathname
 const locale = localeOf(here)
 const { site, home } = getCopy(locale)
 const to = linkTo(locale)
-const full = (path: string) => new URL(path, config.origin).href
-const page = full(here)
 // 只有从外面打开根网址时按浏览器语言换，直接打开 /en/ 和 /zh-hant/ 的不动
 const homes = Object.fromEntries(alternates(here).filter(({ id }) => id !== 'zh-CN').map(({ id, href }) => [id, href]))
 const openScript = locale === 'zh-CN' && `(${openHome})(${siteLang},${JSON.stringify(KEY)},${JSON.stringify(to())},${JSON.stringify(homes)})`
-const shareImage = `${config.origin}${file(LOCALES[locale].share)}`
 
 const films = getHomeFilms(locale)
+const posters = import.meta.glob<{ default: ImageMetadata }>('../../assets/art/*-poster.webp', { eager: true })
 const heroFilms = films.slice(0, 5)
 const firstFilm = heroFilms[0]
 const filmMap = new Map(films.map(f => [f.id, f]))
@@ -57,9 +59,15 @@ const musicAlbums = lyricAlbumIds.map(id => {
 })
 const firstAlbum = musicAlbums[0]
 
-// 第三幕智能片单：仅包含 11 部电影（不含剧集），默认按年份新到旧展示全部 11 部
+// 第三幕智能片单：包含全部 16 部电影（不含剧集），默认按年份新到旧展示全部 16 部
 const smartInitialFilms = [...films].sort((a, b) => b.year - a.year)
 const initialMatchedCount = smartInitialFilms.length
+
+// 为 5 列共 16 张海报分配严格唯一的顺序索引（0..15）
+const wallColumnOffsets = wallColumns.reduce<number[]>((acc, _col, i) => {
+  acc.push(i === 0 ? 0 : acc[i - 1] + wallColumns[i - 1].length)
+  return acc
+}, [])
 
 const installCommand = `mkdir -p fyms/deploy && cd fyms
 curl -fsSLO ${config.origin}${file('docker-compose.yml')}
@@ -138,24 +146,9 @@ const clientPayload = {
   <meta charset="utf-8">
   {openScript && <script is:inline set:html={openScript} />}
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{home.meta.title}</title>
-  <meta name="description" content={home.meta.description}>
-  {!config.released && <meta name="robots" content="noindex, nofollow">}
-  <link rel="canonical" href={page}>
-  {alternates(here).map(({ id, href }) => <link rel="alternate" hreflang={id} href={full(href)}>)}
-  <link rel="alternate" hreflang="x-default" href={full(linkTo('en')())}>
+  <SearchHead title={home.meta.title} description={home.meta.description} />
   <link rel="icon" href={file('favicon.svg')} type="image/svg+xml">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="FYMS">
-  <meta property="og:locale" content={LOCALES[locale].og}>
-  <meta property="og:title" content={home.meta.title}>
-  <meta property="og:description" content={home.meta.description}>
-  <meta property="og:url" content={page}>
-  <meta property="og:image" content={shareImage}>
-  <meta property="og:image:alt" content={site.shareAlt}>
-  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#090b10">
-  {firstBgUrl && <link rel="preload" as="image" href={firstBgUrl} fetchpriority="high">}
   {firstSubUrl && <link rel="preload" as="image" href={firstSubUrl} fetchpriority="high">}
   <script is:inline>document.documentElement.classList.add('js')</script>
 </head>
@@ -220,14 +213,14 @@ const clientPayload = {
       <div class="cinema-sticky" data-cinema-sticky>
         <div class="cinema-wall-backdrop" aria-hidden="true"></div>
 
-        {/* ===== 幕 2 基底：对称 5 列（2+2+3+2+2 = 11 部严格去重）弧形 2:3 竖版海报墙 ===== */}
+        {/* ===== 幕 2 基底：铺满屏幕外的对称 5 列（3+3+4+3+3 = 16 部严格去重）弧形 2:3 竖版海报墙 ===== */}
         <section class="wall-stage" data-scene-idx="1" data-wall-stage aria-label={home.aria.wall}>
           {wallColumns.map((colIds, colIdx) => (
             <div class="wall-col" data-wall-col={colIdx} data-col={colIdx}>
               {colIds.map((id, rowIdx) => {
                 const film = filmMap.get(id) ?? firstFilm
                 const isCenter = colIdx === 2 && rowIdx === 1
-                const flatIdx = colIdx * 3 + rowIdx
+                const flatIdx = wallColumnOffsets[colIdx] + rowIdx
                 return (
                   <div
                     class:list={['wall-tile', isCenter && 'is-center-tile']}
@@ -241,7 +234,7 @@ const clientPayload = {
                         <img
                           src={film.poster}
                           alt={`${film.title} ${home.aria.posterSuffix}`}
-                          loading="eager"
+                          loading="lazy"
                           fetchpriority="low"
                           decoding="async"
                           data-tile-img
@@ -299,7 +292,7 @@ const clientPayload = {
                 <div class="layer-stage-16x9" style={mobVars}>
                   <div class="film-layer film-layer-bg" data-layer="bg" style={pctStyle(spec.bg.rect)}>
                     {isFirst ? (
-                      <img src={bgSrc} alt="" loading="eager" fetchpriority="high" decoding="async" />
+                      <img src={bgSrc} alt="" loading="eager" fetchpriority="auto" decoding="async" />
                     ) : (
                       <img data-src={bgSrc} src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" loading="lazy" decoding="async" />
                     )}
@@ -327,12 +320,12 @@ const clientPayload = {
             )
           })}
           {/* 16:9 缩入 2:3 落位时平滑过渡为同片竖版海报，避免出现两张 */}
-          <div class="hero-poster-morph" data-hero-poster-morph aria-hidden="true">
+          <div class="hero-poster-morph" data-hero-poster-morph data-film-id={firstFilm.id} aria-hidden="true">
             {firstFilm.poster && (
               <img
                 src={firstFilm.poster}
                 alt=""
-                loading="eager"
+                loading="lazy"
                 fetchpriority="low"
                 decoding="async"
                 data-hero-morph-img
@@ -352,21 +345,21 @@ const clientPayload = {
                 <div class="brand-mark-row">
                   <Logo /><span>FYMS</span>
                 </div>
-                <h1
-                  class="brand-wordmark"
-                  data-brand-wordmark
-                  tabindex="0"
-                  role="button"
-                  aria-label="FYMS FeiYue Media Server"
-                  title={home.opening.replayAria}
-                >
-                  <span class="bm-beam" aria-hidden="true"></span>
-                  <span class="bm-seg"><span class="bm-init">F</span><span class="bm-rest">ei</span></span>
-                  <span class="bm-seg"><span class="bm-init">Y</span><span class="bm-rest">ue</span></span>
-                  <span class="bm-gap"> </span>
-                  <span class="bm-seg"><span class="bm-init">M</span><span class="bm-rest">edia</span></span>
-                  <span class="bm-gap"> </span>
-                  <span class="bm-seg"><span class="bm-init">S</span><span class="bm-rest">erver</span></span>
+                <h1 class="brand-heading">
+                  <button type="button"
+                    class="brand-wordmark"
+                    data-brand-wordmark
+                    aria-label="FYMS FeiYue Media Server"
+                    title={home.opening.replayAria}
+                  >
+                    <span class="bm-beam" aria-hidden="true"></span>
+                    <span class="bm-seg"><span class="bm-init">F</span><span class="bm-rest">ei</span></span>
+                    <span class="bm-seg"><span class="bm-init">Y</span><span class="bm-rest">ue</span></span>
+                    <span class="bm-gap"> </span>
+                    <span class="bm-seg"><span class="bm-init">M</span><span class="bm-rest">edia</span></span>
+                    <span class="bm-gap"> </span>
+                    <span class="bm-seg"><span class="bm-init">S</span><span class="bm-rest">erver</span></span>
+                  </button>
                 </h1>
               </div>
 
@@ -403,11 +396,13 @@ const clientPayload = {
                   style={`--item-deep:${film.bgDeep}`}
                 >
                   {film.poster && (
-                    <img
-                      src={film.poster}
-                      alt={film.title}
+                    <Image
+                      src={posters[`../../assets/art/${film.id}-poster.webp`].default}
+                      widths={[192, 320, 480]} sizes="(max-width: 900px) 19vw, 90px"
+                      format="webp" quality={92}
+                      alt=""
                       loading="eager"
-                      fetchpriority={idx === 0 ? 'high' : 'low'}
+                      fetchpriority="low"
                       style={`object-position:${film.posterFocus[0] * 100}% ${film.posterFocus[1] * 100}%`}
                     />
                   )}
@@ -540,7 +535,7 @@ const clientPayload = {
                         <img
                           src={film.poster}
                           alt={`${film.title} ${home.aria.posterSuffix}`}
-                          loading="eager"
+                          loading="lazy"
                           fetchpriority="low"
                           decoding="async"
                           style={`object-position:${film.posterFocus[0] * 100}% ${film.posterFocus[1] * 100}%`}
@@ -567,7 +562,7 @@ const clientPayload = {
                   data-player-still={idx}
                   src={still}
                   alt=""
-                  loading="eager"
+                  loading="lazy"
                   fetchpriority="low"
                   decoding={idx === 0 ? 'sync' : 'async'}
                 />
@@ -660,17 +655,18 @@ const clientPayload = {
           </div>
         </section>
 
-        {/* ===== 幕 5：就地溶色进入的音乐与逐字歌词（全封面 eager 加载防跳页空白） ===== */}
+        {/* ===== 幕 5：就地溶色进入的音乐与逐字歌词 ===== */}
         <section
           class="act-music"
           data-scene-idx="4"
           data-scene-scroll
           data-act-music
+          data-album="0"
           aria-label={home.aria.music}
           style={`--m-accent:${firstAlbum.accent};--m-deep:${firstAlbum.bgDeep}`}
         >
           <div class="music-bg-wrap" aria-hidden="true">
-            {firstAlbum.cover && <img class="music-bg-cover" data-music-bg-cover src={firstAlbum.cover} alt="" loading="eager" fetchpriority="low" decoding="sync" />}
+            {firstAlbum.cover && <img class="music-bg-cover" data-music-bg-cover src={firstAlbum.cover} alt="" loading="lazy" fetchpriority="low" decoding="sync" />}
             <div class="music-bg-tint"></div>
           </div>
 
@@ -692,7 +688,7 @@ const clientPayload = {
                       data-music-cover
                       src={firstAlbum.cover}
                       alt={`${firstAlbum.title} ${home.coverAltSuffix}`}
-                      loading="eager"
+                      loading="lazy"
                       fetchpriority="low"
                       decoding="sync"
                     />
@@ -713,7 +709,7 @@ const clientPayload = {
                       aria-pressed={idx === 0 ? 'true' : 'false'}
                       aria-label={`${home.aria.switchAlbum} ${alb.title}`}
                     >
-                      {alb.cover && <img src={alb.cover} alt="" loading="eager" fetchpriority="low" decoding="async" />}
+                      {alb.cover && <img src={alb.cover} alt="" loading="lazy" fetchpriority="low" decoding="async" />}
                     </button>
                   ))}
                 </div>
@@ -788,11 +784,11 @@ const clientPayload = {
         <section class="act-handoff" data-scene-idx="5" data-scene-scroll data-act-handoff aria-label={home.aria.handoff}>
           <div class="handoff-sticky" data-handoff-sticky>
             <div class="handoff-film-bg" aria-hidden="true">
-              {firstBgUrl && <img src={firstBgUrl} alt="" loading="eager" fetchpriority="low" decoding="async" />}
+              {firstBgUrl && <img src={firstBgUrl} alt="" loading="lazy" fetchpriority="low" decoding="async" />}
             </div>
 
             <div class="handoff-fullscreen-video" data-handoff-fs>
-              {firstFilm.backdrop && <img src={firstFilm.backdrop} alt={`${firstFilm.title} ${home.aria.bigScreenSuffix}`} loading="eager" fetchpriority="low" decoding="async" />}
+              {firstFilm.backdrop && <img src={firstFilm.backdrop} alt={`${firstFilm.title} ${home.aria.bigScreenSuffix}`} loading="lazy" fetchpriority="low" decoding="async" />}
               <div class="handoff-fs-hud" data-handoff-fs-hud>
                 <div class="handoff-fs-meta">
                   <strong>{firstFilm.title} · {home.handoff.qualityTag}</strong>
@@ -832,7 +828,7 @@ const clientPayload = {
                       <span data-phone-state>{home.handoff.playingLabel}</span>
                     </div>
                     <div class="phone-video-slot" data-phone-slot>
-                      {firstFilm.backdrop && <img src={firstFilm.backdrop} alt={`${firstFilm.title} ${home.aria.phoneResumeSuffix}`} loading="eager" fetchpriority="low" decoding="async" />}
+                      {firstFilm.backdrop && <img src={firstFilm.backdrop} alt={`${firstFilm.title} ${home.aria.phoneResumeSuffix}`} loading="lazy" fetchpriority="low" decoding="async" />}
                       <span class="phone-video-pill">{home.handoff.qualityTag}</span>
                       <span class="phone-video-badge" data-ho-time>38:14</span>
                     </div>
@@ -894,23 +890,23 @@ const clientPayload = {
             <div class="theater-stage-16x9">
               {theaterBgUrl && (
                 <div class="theater-layer theater-bg-dark" style="left:-6.25%;top:-6.25%;width:112.5%;height:112.5%">
-                  <img src={theaterBgUrl} alt="" loading="eager" fetchpriority="low" decoding="sync" />
+                  <img src={theaterBgUrl} alt="" loading="lazy" fetchpriority="low" decoding="sync" />
                 </div>
               )}
               {theaterBgHalfUrl && (
                 <div class="theater-layer theater-bg-half" style="left:-6.25%;top:-6.25%;width:112.5%;height:112.5%">
-                  <img src={theaterBgHalfUrl} alt="" loading="eager" fetchpriority="low" decoding="sync" />
+                  <img src={theaterBgHalfUrl} alt="" loading="lazy" fetchpriority="low" decoding="sync" />
                 </div>
               )}
               <div class="theater-projector-group" data-theater-group>
                 {theaterSubUrl && (
                   <div class="theater-layer theater-subject" style="left:62.6563%;top:2.9167%;width:47.3438%;height:105.1389%">
-                    <img src={theaterSubUrl} alt="" loading="eager" fetchpriority="low" decoding="sync" />
+                    <img src={theaterSubUrl} alt="" loading="lazy" fetchpriority="low" decoding="sync" />
                   </div>
                 )}
                 {theaterBeamUrl && (
                   <div class="theater-layer theater-beam" style="left:-7.0313%;top:29.8611%;width:88.75%;height:79.8611%">
-                    <img src={theaterBeamUrl} alt="" loading="eager" fetchpriority="low" decoding="sync" />
+                    <img src={theaterBeamUrl} alt="" loading="lazy" fetchpriority="low" decoding="sync" />
                   </div>
                 )}
               </div>
@@ -940,6 +936,7 @@ const clientPayload = {
 
             <div class="ending-actions">
               <a class="v3-btn-light" href={to('start/install/')}>{home.ending.installDoc}</a>
+              <a class="v3-quiet-link" href={to('start/nas/')}>{home.ending.nas}</a>
               <a class="v3-quiet-link" href={to('features/')}>{home.ending.allFeatures}</a>
             </div>
           </div>
@@ -952,6 +949,7 @@ const clientPayload = {
               {site.foot.map(([label, path]) => (
                 <a href={to(path)}>{label}</a>
               ))}
+              <NoticeLinks />
               <a href={config.issues}>{site.feedback}</a>
             </nav>
             <p class="ending-foot-note">{home.ending.footNote}</p>
@@ -978,6 +976,7 @@ const clientPayload = {
     ))}
   </nav>
 
+  <style is:inline set:html={await previewStyles(films, lyricAlbumIds)} />
   <script id="fyms-v3-data" type="application/json" set:html={JSON.stringify(clientPayload)} />
   <script>
     import '../../scripts/home-v3'

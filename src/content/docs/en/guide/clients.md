@@ -1,5 +1,5 @@
 ---
-title: Third-party players
+title: Connect a third-party video player
 description: Connect Infuse, Yamby and other Emby players to FYMS, with connection settings, test results and troubleshooting.
 ---
 

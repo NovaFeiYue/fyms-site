@@ -6,11 +6,11 @@ import { zhTW } from './zh-TW'
 export type Locale = 'zh-CN' | 'zh-TW' | 'en'
 export type Localized = Record<Locale, string>
 
-/** path 是这种语言在网址里的目录，简中在根目录。hint 是请用这种语言的人切换过来的提示，share 是分享图 */
-export const LOCALES: Record<Locale, { path: string; name: string; og: string; hint: string; close: string; share: string }> = {
-  'zh-CN': { path: '', name: '简体中文', og: 'zh_CN', hint: '查看简体中文版', close: '关闭', share: 'share.png' },
-  'zh-TW': { path: 'zh-hant/', name: '繁體中文', og: 'zh_TW', hint: '查看繁體中文版', close: '關閉', share: 'share-zh-hant.png' },
-  en: { path: 'en/', name: 'English', og: 'en_US', hint: 'View this page in English', close: 'Close', share: 'share-en.png' },
+/** path 是这种语言在网址里的目录，简中在根目录。hint 是请用这种语言的人切换过来的提示 */
+export const LOCALES: Record<Locale, { path: string; name: string; og: string; hint: string; close: string }> = {
+  'zh-CN': { path: '', name: '简体中文', og: 'zh_CN', hint: '查看简体中文版', close: '关闭' },
+  'zh-TW': { path: 'zh-hant/', name: '繁體中文', og: 'zh_TW', hint: '查看繁體中文版', close: '關閉' },
+  en: { path: 'en/', name: 'English', og: 'en_US', hint: 'View this page in English', close: 'Close' },
 }
 export const localeIds = Object.keys(LOCALES) as Locale[]
 /** 除简中以外的语言，给 src/pages/[lang]/ 下的页面用 */

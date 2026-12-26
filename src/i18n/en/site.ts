@@ -34,7 +34,7 @@ export const site: Copy['site'] = {
   shareAlt: 'FYMS: a self-hosted media server for movies, TV shows and music',
   notFound: {
     title: 'Page not found | FYMS',
-    description: 'There is nothing at this address.',
+    description: 'This FYMS page may have moved. Return to the home page, open the installation guide or browse frequently asked questions.',
     h1: ['Page not found'],
     text: 'The link may be wrong, or the page has moved. Go back to the home page, or search the docs.',
     home: 'Go to the home page',

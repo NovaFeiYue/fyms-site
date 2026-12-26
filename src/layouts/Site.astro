@@ -1,11 +1,13 @@
 ---
+import NoticeLinks from '../components/NoticeLinks.astro'
 import '../styles/tokens.css'
 import '../styles/site.css'
 import Logo from '../components/Logo.astro'
 import LangHint from '../components/LangHint.astro'
 import LangSwitch from '../components/LangSwitch.astro'
-import { getCopy, LOCALES } from '../i18n'
-import { alternates, config, linkTo, localeOf, to as file } from '../lib'
+import SearchHead from '../components/SearchHead.astro'
+import { getCopy } from '../i18n'
+import { config, linkTo, localeOf, to as file } from '../lib'
 
 interface Props {
   title: string
@@ -18,10 +20,6 @@ const here = Astro.url.pathname
 const locale = localeOf(here)
 const { site } = getCopy(locale)
 const to = linkTo(locale)
-const missing = /\/404(\.html|\/)?$/.test(here)
-const full = (path: string) => new URL(path, config.origin).href
-const page = full(missing ? to() : here)
-const image = `${config.origin}${file(LOCALES[locale].share)}`
 const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 ---
 <!doctype html>
@@ -29,34 +27,22 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<meta name="description" content={description}>
-{!config.released && <meta name="robots" content="noindex, nofollow">}
-<link rel="canonical" href={page}>
-{!missing && alternates(here).map(({ id, href }) => <link rel="alternate" hreflang={id} href={full(href)}>)}
-{!missing && <link rel="alternate" hreflang="x-default" href={full(alternates(here)[0].href)}>}
+<SearchHead title={title} description={description} />
 <link rel="icon" href={file('favicon.svg')} type="image/svg+xml">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="FYMS">
-<meta property="og:locale" content={LOCALES[locale].og}>
-<meta property="og:title" content={title}>
-<meta property="og:description" content={description}>
-<meta property="og:url" content={page}>
-<meta property="og:image" content={image}>
-<meta property="og:image:alt" content={site.shareAlt}>
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0d11">
+<meta name="theme-color" content="#090b10">
 <script is:inline>document.documentElement.classList.add('js')</script>
 {preload.map(one => <link rel="preload" as="image" imagesrcset={one.srcset} imagesizes={one.sizes} media={one.media} type={one.type} fetchpriority="high">)}
 </head>
 <body>
 <a class="skip" href="#main">{site.skip}</a>
 <header class="bar" data-bar>
-  <div class="bar-in">
-    <a class="mark" href={to()} aria-label={site.homeLabel}><Logo />FYMS</a>
-    <nav aria-label={site.mainNav}>
-      {site.nav.map(([name, path]) => <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>)}
-    </nav>
+  <div class="bar-in lg-glass" data-bar-pill>
+    <a class="mark" href={to()} aria-label={site.homeLabel}><Logo /><span>FYMS</span></a>
+    <div class="bar-links-shell">
+      <nav aria-label={site.mainNav}>
+        {site.nav.map(([name, path]) => <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>)}
+      </nav>
+    </div>
     <div class="end">
       <LangSwitch />
       <details class="menu">
@@ -65,7 +51,7 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
             <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
           </svg>
         </summary>
-        <div>
+        <div class="lg-glass">
           {site.nav.map(([name, path]) => <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>)}
           <a href={to(site.faq[1])}>{site.faq[0]}</a>
         </div>
@@ -77,9 +63,10 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 <main id="main"><slot /></main>
 <footer class="foot">
   <div class="foot-in">
-    <a class="mark" href={to()}><Logo />FYMS</a>
+    <a class="mark" href={to()}><Logo /><span>FYMS</span></a>
     <nav class="foot-links" aria-label={site.footNav}>
       {site.foot.map(([name, path]) => <a href={to(path)}>{name}</a>)}
+      <NoticeLinks />
       <a href={config.issues}>{site.feedback}</a>
     </nav>
     <p class="foot-note">{site.about} · {site.free} · {site.notEmby}</p>
@@ -97,10 +84,17 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
       }
     })
   }
-  // 顶栏滚出首屏后加深底色，增强可读性
-  const bar = document.querySelector<HTMLElement>('[data-bar]')
-  if (bar) {
-    const syncBar = () => bar.classList.toggle('scrolled', scrollY > 18)
+  // 悬浮液态玻璃导航：下滚轻收、上滚展开（与首页一致）
+  const pill = document.querySelector<HTMLElement>('[data-bar-pill]')
+  if (pill) {
+    let lastY = scrollY
+    const syncBar = () => {
+      const y = scrollY
+      pill.classList.toggle('is-deep', y > 24)
+      if (y > 240 && y > lastY + 8) pill.classList.add('is-compact')
+      else if (y < 140 || y < lastY - 8) pill.classList.remove('is-compact')
+      lastY = y
+    }
     addEventListener('scroll', syncBar, { passive: true })
     syncBar()
   }

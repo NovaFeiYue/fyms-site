@@ -83,8 +83,8 @@ If an administrator forgets their password, another administrator has to reset i
 | Feature | Connects to | Sends | When |
 | --- | --- | --- | --- |
 | Scraping | TMDB, Douban, Bangumi and other enabled sources | Title, year, metadata IDs | When automatic scraping is on, or when you scrape by hand |
-| Plugin repositories | The official repository and any you add | Nothing | Every 6 hours |
-| Update check | Docker Hub | Nothing | When you select **Check for updates** |
+| Plugin repositories | Enabled repositories | Requests for the repository index | Every 6 hours |
+| Update check | Docker Hub and, if configured, GitHub | Image repository and release queries | When you select **Check for updates** |
 | Plugins | Sites declared by the plugin, listed before you install it | Depends on the plugin | When the plugin is used |
 | Overview translation | The AI service you configured | Overviews | Off by default |
 | Radio directory | radio-browser.info | Your search terms | When you look for stations under **Discover** |
@@ -92,6 +92,8 @@ If an administrator forgets their password, another administrator has to reset i
 | Outgoing notifications | Addresses you enter | Titles, users and playback events | Only if you set them up |
 
 The Douban, Bangumi, TVDB and Fanart plugins don’t send file paths or user information.
+
+See the [privacy notice](../privacy/) for details on image requests, local storage and backups.
 
 ## Reporting issues
 

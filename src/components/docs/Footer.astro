@@ -1,4 +1,5 @@
 ---
+import NoticeLinks from '../NoticeLinks.astro'
 import LangHint from '../LangHint.astro'
 import Default from '@astrojs/starlight/components/Footer.astro'
 import { getCopy, type Locale } from '../../i18n'
@@ -9,6 +10,7 @@ const { site } = getCopy(Astro.locals.starlightRoute.lang as Locale)
 <LangHint />
 <div class="doc-foot">
   <p>{site.docWrong} <a href={config.issues}>{site.docReport}</a></p>
+  <p class="notices"><NoticeLinks /></p>
   <p>{site.about} · {site.free}</p>
 </div>
 <style>
@@ -20,5 +22,6 @@ const { site } = getCopy(Astro.locals.starlightRoute.lang as Locale)
     font-size: 14px; color: var(--sl-color-gray-3);
   }
   .doc-foot p { margin: 0; }
-  .doc-foot a { color: var(--sl-color-text-accent); text-underline-offset: .25em; }
+  .notices { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .doc-foot a, .notices :global(a) { color: var(--sl-color-text-accent); text-underline-offset: .25em; }
 </style>

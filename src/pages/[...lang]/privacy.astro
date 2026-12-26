@@ -1,0 +1,6 @@
+---
+import Notice from '../../components/pages/Notice.astro'
+import { langPaths } from '../../i18n'
+export const getStaticPaths = () => [{ params: { lang: undefined } }, ...langPaths]
+---
+<Notice page="privacy" />

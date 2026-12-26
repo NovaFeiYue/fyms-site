@@ -1,6 +1,6 @@
 ---
 title: Online music
-description: Connect Navidrome, Jellyfin and other music servers with plugins, and set access, source order, recommendations and caching.
+description: Set access permissions for connected music libraries, change their search order and manage recommendations and cached files.
 ---
 
 Online music comes from plugins and is searched and played together with your local library. The official plugins connect to your own music servers:

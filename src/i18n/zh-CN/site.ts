@@ -33,7 +33,7 @@ export const site = {
   shareAlt: 'FYMS：自建影视与音乐媒体服务器',
   notFound: {
     title: '页面不存在 | FYMS',
-    description: '访问的地址下没有内容。',
+    description: '这个地址没有对应的页面。返回 FYMS 首页，或从安装指南和常见问题继续查找。',
     h1: ['页面不存在'],
     text: '链接可能有误，或者页面已经移动。可以返回首页，或在文档中搜索。',
     home: '返回首页',

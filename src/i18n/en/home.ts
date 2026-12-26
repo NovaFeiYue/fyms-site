@@ -3,7 +3,7 @@ import type { HomeCopy } from '../zh-CN/home'
 
 export const home: HomeCopy = {
   meta: {
-    title: 'FYMS · FeiYue Media Server — Self-hosted media server',
+    title: 'FYMS: FeiYue Media Server for movies, TV and music',
     description: 'A self-hosted media server for movies, TV shows and music. Play in your browser, or connect Emby and Subsonic clients. Free to use.',
   },
   minUnit: 'min',
@@ -271,6 +271,7 @@ export const home: HomeCopy = {
     copyLabel: 'Copy',
     copiedLabel: 'Copied',
     installDoc: 'Installation guide',
+    nas: 'Install on a NAS',
     allFeatures: 'All features',
     footNote: 'FeiYue Media Server · Not affiliated with Emby',
   },

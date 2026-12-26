@@ -1,5 +1,5 @@
 ---
-title: Webhook 通知
+title: Webhook 通知說明
 description: 訂閱事件，請求的內容和格式，重試規則，以及怎樣確認請求來自自己的伺服器。
 ---
 

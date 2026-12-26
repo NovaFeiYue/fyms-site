@@ -360,7 +360,7 @@ html.lg-svg-refract .lg-refract {
 }
 
 :root:lang(en) .smart-poster-info strong {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.2;
 }
 
@@ -627,6 +627,25 @@ html:not(.js) .v3-scene-dots {
   display: none;
 }
 
+/* 这些幕叠在同一视口里，等导演切到相邻场景再让浏览器加载原图。 */
+@media (prefers-reduced-motion: no-preference) {
+  .js .cinema-wall-backdrop:has(+ .wall-stage:not([data-ready])) { --wall-tex: none; }
+  .js [data-scene-idx]:not([data-ready]) img[loading="lazy"],
+  .js .wall-stage:not([data-ready]) ~ .hero-screen .hero-poster-morph img { display: none; }
+}
+
+/* 小图始终在原图下方，跟随换片、海报对调和专辑切换。 */
+.wall-tile-poster, .smart-poster-art, .hero-poster-morph,
+.music-cover-stage, .album-dot, .music-bg-wrap,
+.player-stage, .handoff-film-bg, .handoff-fullscreen-video, .phone-video-slot {
+  background-position: center;
+  background-size: cover;
+}
+
+.wall-tile-poster, .hero-poster-morph { background-image: var(--poster-preview); }
+.album-dot, .music-cover-stage { background-image: var(--cover-preview); }
+.theater-bg-dark { background-size: 100% 100%; }
+
 /* 暗室放映墙基底纹理（wall.webp + 柔和片色漫射，绝不是死黑底） */
 .cinema-wall-backdrop {
   position: absolute;
@@ -652,6 +671,7 @@ html:not(.js) .v3-scene-dots {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(16px, 1.8vw, 28px);
   align-items: center;
+  align-content: center;
   transform-style: preserve-3d;
   transform-origin: 50% 50%;
   opacity: 0;
@@ -675,7 +695,7 @@ html:not(.js) .v3-scene-dots {
   transform: translate3d(0, var(--col-y, 0px), -14px) rotateY(5deg) scale(0.985);
 }
 .wall-col[data-col='2'] {
-  transform: translate3d(0, var(--col-y, 0px), 34px) scale(1.03);
+  transform: translate3d(0, calc(var(--col-y, 0px) + 12.5%), 34px) scale(1.03);
 }
 .wall-col[data-col='3'] {
   transform: translate3d(0, var(--col-y, 0px), -14px) rotateY(-5deg) scale(0.985);
@@ -1110,15 +1130,15 @@ html:not(.js) .v3-scene-dots {
   margin: 0 4px;
 }
 
-/* 空间海报排布：默认 6 列紧凑满铺（在 900/960px 视口内双行完整可见不裁顶），筛选 <= 4 部居中放大饱满 */
+/* 空间海报排布：默认 16 部用 8 列双行紧凑满铺（在 900/960px 视口内完整可见），筛选后按数量自洽居中排匀 */
 .smart-field {
   position: relative;
   z-index: 1;
-  margin-top: clamp(16px, 2.2vh, 26px);
-  max-width: min(1160px, 100%);
+  margin-top: clamp(14px, 2vh, 22px);
+  max-width: min(1360px, 100%);
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(12px, 1.3vw, 18px);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(10px, 1.15vw, 16px);
   perspective: 1200px;
   align-items: start;
 }
@@ -1137,10 +1157,26 @@ html:not(.js) .v3-scene-dots {
   width: clamp(200px, 19.5vw, 310px);
 }
 
-.smart-field[data-density='mid'] {
-  grid-template-columns: repeat(4, minmax(0, 240px));
+.smart-field[data-density='compact'] {
+  max-width: min(1240px, 100%);
+  display: flex;
   justify-content: center;
-  gap: clamp(18px, 2vw, 30px);
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: clamp(16px, 1.8vw, 26px);
+  min-height: clamp(280px, 42vh, 420px);
+  padding-top: clamp(18px, 3vh, 36px);
+}
+
+.smart-field[data-density='compact'] .smart-poster-item:not(.is-out) {
+  width: clamp(160px, 14vw, 206px);
+}
+
+.smart-field[data-density='mid'] {
+  max-width: min(1180px, 100%);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-content: center;
+  gap: clamp(12px, 1.35vw, 18px);
 }
 
 .smart-poster-item {
@@ -1170,7 +1206,8 @@ html:not(.js) .v3-scene-dots {
   aspect-ratio: 2 / 3;
   border-radius: 14px;
   overflow: hidden;
-  background: var(--item-deep, #121722);
+  background-color: var(--item-deep, #121722);
+  background-image: var(--poster-preview);
   box-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.82);
   transition: transform 320ms var(--v3-spring);
 }
@@ -1196,7 +1233,7 @@ html:not(.js) .v3-scene-dots {
 }
 
 .smart-poster-info strong {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.24;
   color: #f4f6fa;
@@ -1420,6 +1457,7 @@ html:not(.js) .v3-scene-dots {
   height: 24px;
 }
 
+.brand-heading { line-height: 1; }
 .brand-wordmark {
   position: relative;
   display: inline-flex;
@@ -1698,7 +1736,7 @@ html:not(.js) .v3-scene-dots {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #0b1118;
+  background-color: #0b1118;
 }
 
 .player-still {
@@ -2085,7 +2123,8 @@ html:not(.js) .v3-scene-dots {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: var(--m-deep);
+  background-color: var(--m-deep);
+  background-image: var(--cover-preview);
 }
 
 .music-bg-cover {
@@ -2675,10 +2714,10 @@ html:not(.js) .v3-scene-dots {
 .phone-video-slot {
   position: relative;
   margin: 0 10px;
-  aspect-ratio: 16 / 9.4;
+  aspect-ratio: 16 / 9.8;
   border-radius: 14px;
   overflow: hidden;
-  background: #0d141d;
+  background-color: #0d141d;
 }
 
 .phone-video-slot img {
@@ -2717,10 +2756,11 @@ html:not(.js) .v3-scene-dots {
 }
 
 .phone-player-body {
-  padding: 12px 14px 14px;
+  padding: 14px 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
   flex: 1;
 }
 
@@ -2790,30 +2830,29 @@ html:not(.js) .v3-scene-dots {
 .phone-tools span {
   flex: 1;
   text-align: center;
-  padding: 5px 4px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  padding: 7px 4px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.075);
   font-size: 10.5px;
-  color: rgba(232, 238, 248, 0.86);
+  color: rgba(232, 238, 248, 0.88);
 }
 
 .phone-chapters {
-  margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
 }
 
 .phone-chapters-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
+  gap: 6px;
 }
 
 .phone-ch-head {
-  font-size: 10.5px;
-  color: rgba(188, 198, 214, 0.68);
-  padding-bottom: 2px;
+  font-size: 11px;
+  color: rgba(188, 198, 214, 0.74);
+  padding-bottom: 1px;
 }
 
 .phone-ch-row {
@@ -2821,12 +2860,12 @@ html:not(.js) .v3-scene-dots {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 5px 6px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.045);
-  font-size: 9.8px;
-  line-height: 1.2;
-  color: rgba(226, 234, 246, 0.84);
+  padding: 7px 7px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 10px;
+  line-height: 1.22;
+  color: rgba(226, 234, 246, 0.86);
 }
 
 .phone-ch-row span {
@@ -3329,16 +3368,20 @@ html:not(.js) .v3-scene-dots {
   .smart-lead {
     margin-top: 14px;
   }
-  .smart-field {
+  .smart-field,
+  .smart-field[data-density='mid'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
   }
-  .smart-field[data-density='few'] {
+  .smart-field[data-density='few'],
+  .smart-field[data-density='compact'] {
     min-height: 0;
-    gap: 12px;
+    padding-top: 0;
+    gap: 10px;
   }
-  .smart-field[data-density='few'] .smart-poster-item:not(.is-out) {
-    width: calc(33.3% - 8px);
+  .smart-field[data-density='few'] .smart-poster-item:not(.is-out),
+  .smart-field[data-density='compact'] .smart-poster-item:not(.is-out) {
+    width: calc(33.3% - 7px);
   }
   .glass-capsule {
     flex-wrap: wrap;

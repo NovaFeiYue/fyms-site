@@ -91,7 +91,7 @@ for (const [dir, want] of [['', ROOT], ['zh-hant/', TW], ['en/', EN]]) for (cons
   same('点标志后刷新', one.load('reload', config.origin + ROOT + 'start/install/').path, ROOT)
   same('点标志后重新打开根网址，还是按浏览器', one.open(ROOT).path, EN)
 }
-for (const from of ['https://www.google.com/', config.origin + '/', config.origin + '/other/']) same(`从 ${from} 点进来`, new Browser(['en']).open(from).follow(ROOT).path, EN)
+for (const from of ['https://www.google.com/', ...(config.base ? [config.origin + '/', config.origin + '/other/'] : [])]) same(`从 ${from} 点进来`, new Browser(['en']).open(from).follow(ROOT).path, EN)
 
 // 直接打开某种语言
 for (const path of [TW, EN]) for (const lang of ['zh-CN', 'zh-TW', 'en']) same(`浏览器是 ${lang}，直接打开 ${path}`, new Browser([lang]).open(path).path, path)

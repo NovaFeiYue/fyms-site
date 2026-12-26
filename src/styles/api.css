@@ -2,7 +2,10 @@
 .api-top { display: grid; gap: 1.1rem; }
 .api-lead { margin: 0; color: var(--sl-color-gray-3); line-height: 1.8; }
 .api-lead a { color: var(--sl-color-text-accent); text-underline-offset: 0.25em; }
-.api-lead a[download] { margin-inline-start: 0.6em; white-space: nowrap; }
+.api-lead :is(a[download], .minor) { margin-inline-start: 0.6em; white-space: nowrap; }
+.api-lead a.minor { color: inherit; }
+/* Scalar 的链接，许可证没有要求显示。许可说明在上面的「开源许可」 */
+.api-scalar a[href*='scalar.com'] { display: none; }
 .api-connect { display: grid; gap: 0.7rem; padding: 1.1rem 1.25rem; border: 1px solid var(--sl-color-hairline); border-radius: var(--radius-md); background: var(--sl-color-gray-6); }
 .api-connect[hidden], .api-status[hidden] { display: none; }
 .api-connect strong { color: var(--sl-color-white); }
