@@ -1,0 +1,3012 @@
+{
+ "components": {
+  "securitySchemes": {
+   "Token": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-Emby-Token",
+    "description": "登录得到的 `AccessToken`，或者在后台建立的 API 密钥。"
+   },
+   "EmbyAuthorization": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "Authorization",
+    "description": "Emby 的写法，同时带上设备信息：`Emby Client=\"Demo Player\", Device=\"Living Room\", DeviceId=\"demo-device-1\", Version=\"1.0\", Token=\"…\"`。不是 Bearer。"
+   }
+  },
+  "parameters": {
+   "ItemId": {
+    "name": "itemId",
+    "in": "path",
+    "required": true,
+    "description": "条目编号，来自列表或详情里的 `Id`。合并前的旧编号也能用。",
+    "schema": {
+     "type": "string"
+    },
+    "example": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813"
+   },
+   "MediaSourceId": {
+    "name": "MediaSourceId",
+    "in": "query",
+    "description": "要哪个版本，用播放信息里 `MediaSources[].Id` 的值。不填时用默认版本。",
+    "schema": {
+     "type": "string"
+    },
+    "example": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90"
+   },
+   "PlaySessionId": {
+    "name": "PlaySessionId",
+    "in": "query",
+    "description": "播放信息返回的会话编号，用来把取流和进度上报对应起来。",
+    "schema": {
+     "type": "string"
+    }
+   },
+   "Range": {
+    "name": "Range",
+    "in": "header",
+    "description": "要文件的哪一段，例如 `bytes=0-1048575`。拖动进度条和断点续传都靠它。",
+    "schema": {
+     "type": "string"
+    },
+    "example": "bytes=0-1048575"
+   }
+  },
+  "responses": {
+   "BadRequest": {
+    "description": "请求内容或编号的格式不对。",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "Invalid request body"
+      }
+     }
+    }
+   },
+   "Forbidden": {
+    "description": "身份有效，但没有权限。",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "Forbidden"
+      }
+     }
+    }
+   },
+   "NotFound": {
+    "description": "条目不存在，或者已经删除。",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "Item not found"
+      }
+     }
+    }
+   },
+   "ReadOnlyKey": {
+    "description": "只读密钥不能调用这个接口。",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "只读 API 密钥只能读取数据，不能执行修改、删除等操作",
+       "message_i18n": {
+        "code": "access.readonly_write"
+       }
+      }
+     }
+    }
+   },
+   "ServerError": {
+    "description": "服务器出错。普通用户只会收到一句通用的说明，原因在服务器日志里。",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "暂时打不开，请稍后再试",
+       "message_i18n": {
+        "code": "request.viewer_failure"
+       }
+      }
+     }
+    }
+   },
+   "Unauthorized": {
+    "description": "没有带令牌，或者令牌无效、已经过期。重新登录，不要用同一个令牌反复重试。",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "Invalid token",
+       "reason": "invalid_token"
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "AuthenticationResult": {
+    "type": "object",
+    "description": "登录结果。",
+    "properties": {
+     "AccessToken": {
+      "type": "string",
+      "description": "用户令牌。当作密码保管，不要写进日志和网址。"
+     },
+     "ServerId": {
+      "type": "string",
+      "description": "服务器编号，换了地址也不变，可以用来认出同一台服务器。"
+     },
+     "User": {
+      "type": "object",
+      "description": "登录的用户。",
+      "properties": {
+       "Id": {
+        "type": "string",
+        "description": "用户编号，后面很多接口的路径里要用。",
+        "format": "uuid"
+       },
+       "Name": {
+        "type": "string",
+        "description": "用户名。"
+       },
+       "ServerId": {
+        "type": "string",
+        "description": "服务器编号。"
+       },
+       "HasPassword": {
+        "type": "boolean",
+        "description": "总是 `true`。"
+       },
+       "LastLoginDate": {
+        "type": "string",
+        "description": "上一次登录的时间。第一次登录时没有。",
+        "format": "date-time"
+       },
+       "Policy": {
+        "type": "object",
+        "description": "用户的权限。这里列出播放器会用到的，其余字段为兼容 Emby 保留。",
+        "properties": {
+         "IsAdministrator": {
+          "type": "boolean",
+          "description": "是不是管理员。"
+         },
+         "IsDisabled": {
+          "type": "boolean",
+          "description": "账号是不是停用了。"
+         },
+         "EnableMediaPlayback": {
+          "type": "boolean",
+          "description": "能不能播放。"
+         },
+         "EnableContentDownloading": {
+          "type": "boolean",
+          "description": "能不能下载。后台的下载总开关关闭时，这一项为 `true` 也不能下载。"
+         },
+         "EnableAllFolders": {
+          "type": "boolean",
+          "description": "能不能看所有媒体库。"
+         },
+         "EnabledFolders": {
+          "type": "array",
+          "description": "`EnableAllFolders` 为 `false` 时，能看的媒体库编号。",
+          "items": {
+           "type": "string"
+          }
+         },
+         "SimultaneousStreamLimit": {
+          "type": "integer",
+          "description": "最多同时播放几路，0 表示不限。"
+         },
+         "RemoteClientBitrateLimit": {
+          "type": "integer",
+          "description": "媒体码率上限，单位 bps，0 表示不限。由客户端自己遵守。"
+         }
+        }
+       },
+       "Configuration": {
+        "type": "object",
+        "description": "用户的播放偏好，字段为兼容 Emby 保留。"
+       }
+      },
+      "required": [
+       "Id",
+       "Name",
+       "Policy"
+      ]
+     },
+     "SessionInfo": {
+      "type": "object",
+      "description": "这次登录对应的会话。其余字段为兼容 Emby 保留，值是固定的。",
+      "properties": {
+       "Id": {
+        "type": "string",
+        "description": "会话编号，由用户编号和设备编号组成。"
+       },
+       "UserId": {
+        "type": "string",
+        "description": "用户编号。"
+       },
+       "UserName": {
+        "type": "string",
+        "description": "用户名。"
+       },
+       "Client": {
+        "type": "string",
+        "description": "客户端名称，来自 `Authorization`。"
+       },
+       "DeviceName": {
+        "type": "string",
+        "description": "设备名称，来自 `Authorization`。"
+       },
+       "DeviceId": {
+        "type": "string",
+        "description": "设备编号，来自 `Authorization`。"
+       },
+       "ApplicationVersion": {
+        "type": "string",
+        "description": "客户端版本，来自 `Authorization`。"
+       },
+       "ServerId": {
+        "type": "string",
+        "description": "服务器编号。"
+       }
+      }
+     }
+    },
+    "required": [
+     "User",
+     "SessionInfo",
+     "AccessToken",
+     "ServerId"
+    ]
+   },
+   "Chapter": {
+    "type": "object",
+    "description": "一个章节。",
+    "properties": {
+     "ChapterIndex": {
+      "type": "integer",
+      "description": "第几章，从 0 开始。"
+     },
+     "Name": {
+      "type": "string",
+      "description": "章节名称。文件里没有名称时由 FYMS 起，例如「第 1 章」。"
+     },
+     "StartPositionTicks": {
+      "type": "integer",
+      "description": "开始的位置，单位 tick。",
+      "format": "int64"
+     },
+     "MarkerType": {
+      "type": "string",
+      "description": "总是 `Chapter`。"
+     }
+    },
+    "required": [
+     "ChapterIndex",
+     "Name",
+     "StartPositionTicks"
+    ]
+   },
+   "CompatBoolean": {
+    "type": "string",
+    "description": "写成文字的真假值，不分大小写。",
+    "enum": [
+     "true",
+     "false",
+     "1",
+     "0",
+     "yes",
+     "no",
+     "y",
+     "n"
+    ]
+   },
+   "Error": {
+    "type": "object",
+    "description": "出错时的内容。按 `reason` 判断，不要按 `message` 的文字判断。",
+    "properties": {
+     "message": {
+      "type": "string",
+      "description": "给人看的说明，是简体中文或英文，不随请求的语言变化。"
+     },
+     "reason": {
+      "type": "string",
+      "description": "给程序判断的原因。不是每个错误都有。"
+     },
+     "code": {
+      "type": "string",
+      "description": "比 `reason` 更具体的代码，只有少数错误有。"
+     },
+     "message_i18n": {
+      "type": "object",
+      "description": "`message` 对应的代码和参数，用来换成别的语言。不是每个错误都有。",
+      "properties": {
+       "code": {
+        "type": "string",
+        "description": "这句话的代码。"
+       },
+       "params": {
+        "type": "object",
+        "description": "填进这句话的参数。"
+       }
+      }
+     }
+    },
+    "required": [
+     "message"
+    ]
+   },
+   "FormatRule": {
+    "type": "object",
+    "description": "一组格式。",
+    "properties": {
+     "Type": {
+      "type": "string",
+      "description": "`Video` 或 `Audio`。"
+     },
+     "Container": {
+      "type": "string",
+      "description": "容器，可以用逗号写几个。"
+     },
+     "VideoCodec": {
+      "type": "string",
+      "description": "视频编码，可以用逗号写几个。"
+     },
+     "Protocol": {
+      "type": "string",
+      "description": "传输方式，例如 `hls`。"
+     }
+    }
+   },
+   "MediaSource": {
+    "type": "object",
+    "description": "影片的一个版本。`Fyms` 开头的字段是 FYMS 加的。",
+    "properties": {
+     "Id": {
+      "type": "string",
+      "description": "版本编号，取流和上报时写在 `MediaSourceId` 里。"
+     },
+     "Name": {
+      "type": "string",
+      "description": "版本名称，例如 `4K HDR REMUX`。"
+     },
+     "Type": {
+      "type": "string",
+      "description": "总是 `Default`。"
+     },
+     "Protocol": {
+      "type": "string",
+      "description": "`File` 是本机的文件，`Http` 是网址。"
+     },
+     "IsRemote": {
+      "type": "boolean",
+      "description": "文件是不是在别处，例如网盘或在线来源。"
+     },
+     "Path": {
+      "type": "string",
+      "description": "文件的位置，只有能直接访问同一份存储的播放器才用得上。其他情况用 `DirectStreamUrl`。"
+     },
+     "Container": {
+      "type": "string",
+      "description": "容器格式，例如 `mkv`、`mp4`。"
+     },
+     "Size": {
+      "type": "integer",
+      "description": "文件大小，单位字节。",
+      "format": "int64"
+     },
+     "Bitrate": {
+      "type": "integer",
+      "description": "总码率，单位 bps。",
+      "format": "int64"
+     },
+     "RunTimeTicks": {
+      "type": "integer",
+      "description": "时长，单位 tick，1 秒是 10,000,000。",
+      "format": "int64"
+     },
+     "SupportsDirectPlay": {
+      "type": "boolean",
+      "description": "能不能直接播放原文件。本地影片总是 `true`，设备能不能解码要自己判断。"
+     },
+     "SupportsDirectStream": {
+      "type": "boolean",
+      "description": "能不能通过 `DirectStreamUrl` 播放。"
+     },
+     "SupportsTranscoding": {
+      "type": "boolean",
+      "description": "有没有 `TranscodingUrl`。本地影片总是 `false`。"
+     },
+     "DirectStreamUrl": {
+      "type": "string",
+      "description": "播放地址，从服务器根目录算起，带着令牌。"
+     },
+     "TranscodingUrl": {
+      "type": "string",
+      "description": "HLS 播放地址，只有部分在线影片有。"
+     },
+     "TranscodingSubProtocol": {
+      "type": "string",
+      "description": "`TranscodingUrl` 的传输方式，例如 `hls`。"
+     },
+     "TranscodingContainer": {
+      "type": "string",
+      "description": "`TranscodingUrl` 的分片格式，例如 `ts`。"
+     },
+     "RequiredHttpHeaders": {
+      "type": "object",
+      "description": "取流时要另外带的请求头，通常是空的。",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "MediaStreams": {
+      "type": "array",
+      "description": "画面、声音和字幕轨道。文件还没有分析时是空的，播放一次后就会有。",
+      "items": {
+       "$ref": "#/components/schemas/MediaStream"
+      }
+     },
+     "DefaultAudioStreamIndex": {
+      "type": "integer",
+      "description": "默认音轨的 `Index`。"
+     },
+     "DefaultSubtitleStreamIndex": {
+      "type": "integer",
+      "description": "默认字幕的 `Index`。"
+     },
+     "Chapters": {
+      "type": "array",
+      "description": "章节。空列表可能是没有章节，也可能是还没有分析。",
+      "items": {
+       "$ref": "#/components/schemas/Chapter"
+      }
+     },
+     "ItemId": {
+      "type": "string",
+      "description": "所属条目的编号。"
+     },
+     "ETag": {
+      "type": "string",
+      "description": "版本的标记，目前等于 `Id`。"
+     },
+     "VideoType": {
+      "type": "string",
+      "description": "总是 `VideoFile`。"
+     },
+     "SupportsProbing": {
+      "type": "boolean",
+      "description": "兼容 Emby 的字段，总是 `true`。"
+     },
+     "HasMixedProtocols": {
+      "type": "boolean",
+      "description": "兼容 Emby 的字段，总是 `false`。"
+     },
+     "IsInfiniteStream": {
+      "type": "boolean",
+      "description": "兼容 Emby 的字段，总是 `false`。"
+     },
+     "RequiresOpening": {
+      "type": "boolean",
+      "description": "兼容 Emby 的字段，总是 `false`。"
+     },
+     "RequiresClosing": {
+      "type": "boolean",
+      "description": "兼容 Emby 的字段，总是 `false`。"
+     },
+     "RequiresLooping": {
+      "type": "boolean",
+      "description": "兼容 Emby 的字段，总是 `false`。"
+     },
+     "ReadAtNativeFramerate": {
+      "type": "boolean",
+      "description": "兼容 Emby 的字段，总是 `false`。"
+     },
+     "AddApiKeyToDirectStreamUrl": {
+      "type": "boolean",
+      "description": "兼容 Emby 的字段，总是 `false`。"
+     },
+     "FymsResolution": {
+      "type": "string",
+      "description": "分辨率，例如 `2160p`。"
+     },
+     "FymsHdrFormat": {
+      "type": "string",
+      "description": "HDR 格式，例如 `HDR10`。"
+     },
+     "FymsVideoCodec": {
+      "type": "string",
+      "description": "视频编码。"
+     },
+     "FymsAudioCodec": {
+      "type": "string",
+      "description": "音频编码。"
+     },
+     "FymsSource": {
+      "type": "string",
+      "description": "片源类型，例如 `REMUX`、`WEB-DL`。"
+     },
+     "FymsQualityLabel": {
+      "type": "string",
+      "description": "显示用的画质说明。"
+     },
+     "FymsPlaybackPositionTicks": {
+      "type": "integer",
+      "description": "当前用户在这个版本里播放到哪里，单位 tick。",
+      "format": "int64"
+     },
+     "FymsPlayCount": {
+      "type": "integer",
+      "description": "当前用户播放过这个版本几次。"
+     },
+     "FymsPlayed": {
+      "type": "boolean",
+      "description": "当前用户看完过这个版本没有。"
+     },
+     "FymsLastPlayedDate": {
+      "type": "string",
+      "description": "当前用户上次播放这个版本的时间。",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "Id",
+     "Name",
+     "Protocol",
+     "Container",
+     "SupportsDirectPlay",
+     "MediaStreams"
+    ]
+   },
+   "MediaStream": {
+    "type": "object",
+    "description": "一条画面、声音或字幕轨道。",
+    "properties": {
+     "Index": {
+      "type": "integer",
+      "description": "轨道编号。取字幕时用它，不能用在列表里的位置代替。"
+     },
+     "Type": {
+      "type": "string",
+      "description": "`Video`、`Audio` 或 `Subtitle`。"
+     },
+     "Codec": {
+      "type": "string",
+      "description": "编码，例如 `hevc`、`truehd`、`srt`。"
+     },
+     "Language": {
+      "type": "string",
+      "description": "语言代码，例如 `chi`、`jpn`。"
+     },
+     "DisplayLanguage": {
+      "type": "string",
+      "description": "显示用的语言名称。"
+     },
+     "Title": {
+      "type": "string",
+      "description": "轨道自己的标题。"
+     },
+     "DisplayTitle": {
+      "type": "string",
+      "description": "显示用的标题。"
+     },
+     "IsDefault": {
+      "type": "boolean",
+      "description": "是不是默认轨道。"
+     },
+     "IsForced": {
+      "type": "boolean",
+      "description": "是不是强制字幕。"
+     },
+     "IsExternal": {
+      "type": "boolean",
+      "description": "是不是单独的字幕文件。"
+     },
+     "IsHearingImpaired": {
+      "type": "boolean",
+      "description": "是不是给听障人士的字幕。"
+     },
+     "IsTextSubtitleStream": {
+      "type": "boolean",
+      "description": "是不是文本字幕。图形字幕没有 `DeliveryUrl`，要由播放器从视频里读。"
+     },
+     "SupportsExternalStream": {
+      "type": "boolean",
+      "description": "字幕能不能单独读取。"
+     },
+     "DeliveryMethod": {
+      "type": "string",
+      "description": "字幕的给法。`External` 表示从 `DeliveryUrl` 读取。"
+     },
+     "DeliveryUrl": {
+      "type": "string",
+      "description": "字幕地址，从服务器根目录算起，带着令牌。"
+     },
+     "IsExternalUrl": {
+      "type": "boolean",
+      "description": "`DeliveryUrl` 是不是别的网站的地址。"
+     },
+     "Path": {
+      "type": "string",
+      "description": "字幕文件的位置，只有单独的字幕文件才有。"
+     },
+     "Protocol": {
+      "type": "string",
+      "description": "字幕文件的存取方式，例如 `File`。"
+     },
+     "AttachmentSize": {
+      "type": "integer",
+      "description": "字幕文件的大小，单位字节。",
+      "format": "int64"
+     },
+     "Width": {
+      "type": "integer",
+      "description": "画面宽度。"
+     },
+     "Height": {
+      "type": "integer",
+      "description": "画面高度。"
+     },
+     "AspectRatio": {
+      "type": "string",
+      "description": "画面比例，例如 `16:9`。"
+     },
+     "BitRate": {
+      "type": "integer",
+      "description": "这条轨道的码率，单位 bps。",
+      "format": "int64"
+     },
+     "BitDepth": {
+      "type": "integer",
+      "description": "位深。"
+     },
+     "AverageFrameRate": {
+      "type": "number",
+      "description": "平均帧率。"
+     },
+     "RealFrameRate": {
+      "type": "number",
+      "description": "实际帧率。"
+     },
+     "Profile": {
+      "type": "string",
+      "description": "编码档次，例如 `Main 10`。"
+     },
+     "Level": {
+      "type": "number",
+      "description": "编码级别。"
+     },
+     "IsAVC": {
+      "type": "boolean",
+      "description": "是不是 AVC 封装的 H.264。"
+     },
+     "IsInterlaced": {
+      "type": "boolean",
+      "description": "是不是隔行扫描。"
+     },
+     "RefFrames": {
+      "type": "integer",
+      "description": "参考帧数量。"
+     },
+     "PixelFormat": {
+      "type": "string",
+      "description": "像素格式，例如 `yuv420p10le`。"
+     },
+     "TimeBase": {
+      "type": "string",
+      "description": "时间基准，例如 `1/1000`。"
+     },
+     "VideoRange": {
+      "type": "string",
+      "description": "`SDR` 或 `HDR`。"
+     },
+     "VideoRangeType": {
+      "type": "string",
+      "description": "HDR 的具体格式。"
+     },
+     "ColorPrimaries": {
+      "type": "string",
+      "description": "色域。"
+     },
+     "ColorSpace": {
+      "type": "string",
+      "description": "色彩空间。"
+     },
+     "ColorTransfer": {
+      "type": "string",
+      "description": "传输特性，例如 `smpte2084`。"
+     },
+     "Channels": {
+      "type": "integer",
+      "description": "声道数。"
+     },
+     "SampleRate": {
+      "type": "integer",
+      "description": "采样率，单位 Hz。"
+     }
+    },
+    "required": [
+     "Index",
+     "Type",
+     "Codec",
+     "IsDefault",
+     "IsForced",
+     "IsExternal"
+    ]
+   },
+   "PlaybackInfo": {
+    "type": "object",
+    "description": "播放信息。",
+    "properties": {
+     "MediaSources": {
+      "type": "array",
+      "description": "可以播放的版本。",
+      "items": {
+       "$ref": "#/components/schemas/MediaSource"
+      }
+     },
+     "PlaySessionId": {
+      "type": "string",
+      "description": "这次播放的会话编号，取流和上报时带上。"
+     },
+     "ErrorCode": {
+      "type": "string",
+      "description": "没有能播放的版本时是 `NoCompatibleStream`，其余情况没有这一项。"
+     }
+    },
+    "required": [
+     "MediaSources"
+    ]
+   },
+   "PlaybackInfoRequest": {
+    "type": "object",
+    "properties": {
+     "MediaSourceId": {
+      "type": "string",
+      "description": "要哪个版本。"
+     },
+     "PlaySessionId": {
+      "type": "string",
+      "description": "已有的会话编号，只用于记录。"
+     },
+     "UserId": {
+      "type": "string",
+      "description": "用户编号，只有在线影片会看它。"
+     },
+     "EnableDirectPlay": {
+      "type": "boolean",
+      "description": "和同名的网址参数相同，默认 `true`。",
+      "default": true
+     },
+     "EnableDirectStream": {
+      "type": "boolean",
+      "description": "和同名的网址参数相同，默认 `true`。",
+      "default": true
+     },
+     "EnableTranscoding": {
+      "type": "boolean",
+      "description": "和同名的网址参数相同，默认 `true`。",
+      "default": true
+     },
+     "AllowVideoStreamCopy": {
+      "type": "boolean",
+      "description": "和同名的网址参数相同，默认 `true`。",
+      "default": true
+     },
+     "AllowAudioStreamCopy": {
+      "type": "boolean",
+      "description": "和同名的网址参数相同，默认 `true`。",
+      "default": true
+     },
+     "DeviceProfile": {
+      "type": "object",
+      "description": "设备支持的格式。只有在线影片会按它筛选，本地影片总是返回全部版本。",
+      "properties": {
+       "DirectPlayProfiles": {
+        "type": "array",
+        "description": "能直接播放的格式。",
+        "items": {
+         "$ref": "#/components/schemas/FormatRule"
+        }
+       },
+       "TranscodingProfiles": {
+        "type": "array",
+        "description": "能接受的 HLS 格式。",
+        "items": {
+         "$ref": "#/components/schemas/FormatRule"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "info": {
+  "title": "FYMS API",
+  "version": "next",
+  "description": "第三方播放器和自动化程序可以使用的接口。媒体库、播放和用户部分兼容 Emby 的协议，音乐部分另外提供 OpenSubsonic 和 FYMS 自有的接口。\n\n地址前面可以加 `/emby`，例如 `/emby/System/Info/Public`，结果相同。没有写进这份文档的接口随时可能改变，不要依赖。"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/Users/AuthenticateByName": {
+   "post": {
+    "description": "返回 `AccessToken`，之后的请求放在 `X-Emby-Token` 请求头里。令牌连续 90 天没有使用才会失效，每次使用都会重新计算。退出登录或账号停用后，令牌立即失效；修改密码会让其他设备上的令牌失效。\n\n在 `Authorization` 请求头里写明客户端和设备。`DeviceId` 在每次安装时生成一次，之后一直沿用，同时播放数和会话都按它区分设备。\n\n请求内容也可以是 `application/x-www-form-urlencoded`。\n\n- **身份**：不用登录。\n- **来源**：兼容 Emby。",
+    "operationId": "authenticateByName",
+    "parameters": [
+     {
+      "name": "Authorization",
+      "in": "header",
+      "description": "客户端和设备信息，这时还没有 `Token`。不写时设备编号记为 `unknown`，同一个用户的多台设备会混在一起。",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Emby Client=\"Demo Player\", Device=\"Living Room\", DeviceId=\"demo-device-1\", Version=\"1.0\""
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Username": {
+          "type": "string",
+          "description": "用户名。"
+         },
+         "Pw": {
+          "type": "string",
+          "description": "密码，原文。请使用 HTTPS。",
+          "format": "password"
+         },
+         "Password": {
+          "type": "string",
+          "description": "`Pw` 为空时使用。新程序写 `Pw`。",
+          "format": "password"
+         }
+        },
+        "required": [
+         "Username",
+         "Pw"
+        ]
+       },
+       "example": {
+        "Username": "林舟",
+        "Pw": "correct-horse-battery"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "登录成功。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationResult"
+        },
+        "example": {
+         "AccessToken": "<AccessToken>",
+         "ServerId": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d",
+         "User": {
+          "Name": "林舟",
+          "Id": "5b0c1f3e-7a42-4d58-9c11-0e6f2a9b7d34",
+          "ServerId": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d",
+          "HasPassword": true,
+          "LastLoginDate": "2026-12-26T12:03:41.0000000Z",
+          "Policy": {
+           "IsAdministrator": false,
+           "IsDisabled": false,
+           "EnableMediaPlayback": true,
+           "EnableContentDownloading": false,
+           "EnableAllFolders": true,
+           "EnabledFolders": [],
+           "SimultaneousStreamLimit": 2,
+           "RemoteClientBitrateLimit": 0
+          }
+         },
+         "SessionInfo": {
+          "Id": "5b0c1f3e-7a42-4d58-9c11-0e6f2a9b7d34_demo-device-1",
+          "UserId": "5b0c1f3e-7a42-4d58-9c11-0e6f2a9b7d34",
+          "UserName": "林舟",
+          "Client": "Demo Player",
+          "DeviceName": "Living Room",
+          "DeviceId": "demo-device-1",
+          "ApplicationVersion": "1.0",
+          "ServerId": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d"
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "没有给出用户名，或者内容不是能识别的格式。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid request body"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "用户名或密码不对。用户不存在时也是这个结果。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid username or password",
+         "reason": "invalid_credentials"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "密码正确，但账号已经停用。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "User is disabled"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "请求内容超过 16 KB。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Login body exceeds 16 KiB"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "登录次数太多。同一个 IP 或同一个账号 15 分钟内最多失败 10 次，登录成功的不计。等 `Retry-After` 给出的秒数再试。",
+      "headers": {
+       "Retry-After": {
+        "description": "建议等待的秒数。",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 420
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Too many login attempts. Try again later.",
+         "reason": "login_rate_limited"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "503": {
+      "description": "暂时不能登录，稍后再试。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Login temporarily unavailable"
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "summary": "用用户名和密码登录",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/Users/{userId}/Authenticate": {
+   "post": {
+    "description": "和[按用户名登录](#tag/auth/authenticateByName)的结果相同，共用登录次数限制。适合已经记住用户编号、只需要重新输入密码的客户端。\n\n- **身份**：不用登录。\n- **来源**：兼容 Emby。",
+    "operationId": "authenticateById",
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "description": "用户编号，来自上次登录结果里的 `User.Id`。",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "example": "5b0c1f3e-7a42-4d58-9c11-0e6f2a9b7d34"
+     },
+     {
+      "name": "Authorization",
+      "in": "header",
+      "description": "客户端和设备信息，写法和按用户名登录时相同。",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Emby Client=\"Demo Player\", Device=\"Living Room\", DeviceId=\"demo-device-1\", Version=\"1.0\""
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Pw": {
+          "type": "string",
+          "description": "密码，原文。请使用 HTTPS。",
+          "format": "password"
+         }
+        },
+        "required": [
+         "Pw"
+        ]
+       },
+       "example": {
+        "Pw": "correct-horse-battery"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "登录成功，内容和按用户名登录相同。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "用户编号或请求内容的格式不对。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid user id"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "用户编号或密码不对。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid user or password",
+         "reason": "invalid_credentials"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "密码正确，但账号已经停用。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "User is disabled"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "登录次数太多。同一个 IP 或同一个账号 15 分钟内最多失败 10 次，登录成功的不计。等 `Retry-After` 给出的秒数再试。",
+      "headers": {
+       "Retry-After": {
+        "description": "建议等待的秒数。",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 420
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Too many login attempts. Try again later.",
+         "reason": "login_rate_limited"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "503": {
+      "description": "暂时不能登录，稍后再试。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Login temporarily unavailable"
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "summary": "用用户编号和密码登录",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/Sessions/Logout": {
+   "post": {
+    "description": "作废这次请求所用的用户令牌，同一个用户在其他设备上的登录不受影响。用 API 密钥调用不会删除密钥。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
+    "operationId": "logout",
+    "responses": {
+     "204": {
+      "description": "已经退出。"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ReadOnlyKey"
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "退出登录",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/Users/Public": {
+   "get": {
+    "description": "总是返回空列表。FYMS 不向没有登录的人公开用户名，客户端应该让用户自己输入。\n\n- **身份**：不用登录。\n- **来源**：兼容 Emby。",
+    "operationId": "listPublicUsers",
+    "responses": {
+     "200": {
+      "description": "空列表。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": []
+       }
+      }
+     }
+    },
+    "security": [],
+    "summary": "列出登录页上的用户",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/Items/{itemId}/PlaybackInfo": {
+   "get": {
+    "description": "播放前调用。返回这部影片的各个版本、画面、声音和字幕轨道，以及播放地址。\n\nFYMS 按原文件播放影片，不转码。先看 `SupportsDirectPlay`，有 `TranscodingUrl` 时才使用它。`DirectStreamUrl` 和字幕的 `DeliveryUrl` 里带着令牌，不要写进日志。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
+    "operationId": "getPlaybackInfo",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     },
+     {
+      "name": "UserId",
+      "in": "query",
+      "description": "用户编号，只有在线影片会看它，必须是登录的用户本人。",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "DeviceProfile",
+      "in": "query",
+      "description": "设备支持的格式，写成 JSON 文字。只有在线影片会看它。",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "EnableDirectPlay",
+      "in": "query",
+      "description": "能不能直接播放原文件，默认能。只影响在线影片。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "EnableDirectStream",
+      "in": "query",
+      "description": "能不能直接串流，默认能。只影响在线影片。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "EnableTranscoding",
+      "in": "query",
+      "description": "能不能返回 HLS 地址，默认能。只影响在线影片，不会真的转码。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "AllowVideoStreamCopy",
+      "in": "query",
+      "description": "能不能原样传送画面，默认能。只影响在线影片。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "AllowAudioStreamCopy",
+      "in": "query",
+      "description": "能不能原样传送声音，默认能。只影响在线影片。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "可以播放的版本，第一个是建议使用的。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlaybackInfo"
+        },
+        "example": {
+         "MediaSources": [
+          {
+           "Id": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+           "Name": "4K HDR REMUX",
+           "Type": "Default",
+           "Protocol": "File",
+           "IsRemote": false,
+           "Path": "/media/movies/Salt Lake Tuning Day (2025)/Salt Lake Tuning Day (2025) - 2160p.mkv",
+           "Container": "mkv",
+           "Size": 30333492000,
+           "Bitrate": 32100000,
+           "RunTimeTicks": 75600000000,
+           "SupportsDirectPlay": true,
+           "SupportsDirectStream": true,
+           "SupportsTranscoding": false,
+           "DirectStreamUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/stream.mkv?MediaSourceId=6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90&Static=true&api_key=<AccessToken>",
+           "DefaultAudioStreamIndex": 1,
+           "DefaultSubtitleStreamIndex": 2,
+           "MediaStreams": [
+            {
+             "Index": 0,
+             "Type": "Video",
+             "Codec": "hevc",
+             "Width": 3840,
+             "Height": 2160,
+             "BitDepth": 10,
+             "VideoRange": "HDR",
+             "AverageFrameRate": 23.976,
+             "IsDefault": true,
+             "IsForced": false,
+             "IsExternal": false
+            },
+            {
+             "Index": 1,
+             "Type": "Audio",
+             "Codec": "truehd",
+             "Language": "chi",
+             "Channels": 8,
+             "SampleRate": 48000,
+             "IsDefault": true,
+             "IsForced": false,
+             "IsExternal": false
+            },
+            {
+             "Index": 2,
+             "Type": "Subtitle",
+             "Codec": "srt",
+             "Language": "chi",
+             "IsDefault": false,
+             "IsForced": false,
+             "IsExternal": true,
+             "DeliveryMethod": "External",
+             "DeliveryUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90/Subtitles/2/Stream.srt?api_key=<AccessToken>"
+            }
+           ],
+           "Chapters": [
+            {
+             "ChapterIndex": 0,
+             "Name": "盐线",
+             "StartPositionTicks": 0,
+             "MarkerType": "Chapter"
+            },
+            {
+             "ChapterIndex": 1,
+             "Name": "拾音器",
+             "StartPositionTicks": 11000000000,
+             "MarkerType": "Chapter"
+            }
+           ],
+           "FymsResolution": "2160p",
+           "FymsHdrFormat": "HDR10",
+           "FymsPlaybackPositionTicks": 15000000000,
+           "FymsPlayed": false
+          }
+         ],
+         "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "编号对不上任何条目，或者请求的格式不对。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "不能播放。原因看 `reason`：`playback_disabled` 是账号没有播放权限，`api_key_not_allowed` 是不允许 API 密钥取流，`manual_` 开头的是被管理员封禁。没有 `reason` 时是看不到这个条目。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "description": "请求太频繁或同时播放太多。`simultaneous_streams` 是同时播放数到了上限，`concurrent_transfers` 是同时传输的文件太多，`user_request_rate` 和 `ip_request_rate` 是请求太频繁，`daily_bytes` 是今天的流量用完了。",
+      "headers": {
+       "Retry-After": {
+        "description": "建议等待的秒数。",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "这个账号正在别的设备上播放，停掉一个再试",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "410": {
+      "description": "在线影片已经下架，或者播放地址已经过期，重新取播放信息。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone",
+         "reason": "session_expired"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "在线影片的来源暂时连不上。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Bad Gateway",
+         "reason": "upstream_unavailable"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "在线影片的来源响应太慢。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gateway Timeout",
+         "reason": "request_timeout"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "取得播放信息",
+    "tags": [
+     "playback"
+    ]
+   },
+   "post": {
+    "description": "和 GET 的结果相同，另外可以在请求内容里写明设备支持的格式。网址参数和请求内容里都有的，以网址参数为准。请求内容最多 1 MB，可以不带。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
+    "operationId": "postPlaybackInfo",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     },
+     {
+      "name": "UserId",
+      "in": "query",
+      "description": "用户编号，只有在线影片会看它，必须是登录的用户本人。",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "DeviceProfile",
+      "in": "query",
+      "description": "设备支持的格式，写成 JSON 文字。只有在线影片会看它。",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "EnableDirectPlay",
+      "in": "query",
+      "description": "能不能直接播放原文件，默认能。只影响在线影片。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "EnableDirectStream",
+      "in": "query",
+      "description": "能不能直接串流，默认能。只影响在线影片。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "EnableTranscoding",
+      "in": "query",
+      "description": "能不能返回 HLS 地址，默认能。只影响在线影片，不会真的转码。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "AllowVideoStreamCopy",
+      "in": "query",
+      "description": "能不能原样传送画面，默认能。只影响在线影片。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "AllowAudioStreamCopy",
+      "in": "query",
+      "description": "能不能原样传送声音，默认能。只影响在线影片。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlaybackInfoRequest"
+       },
+       "example": {
+        "MediaSourceId": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+        "DeviceProfile": {
+         "DirectPlayProfiles": [
+          {
+           "Type": "Video",
+           "Container": "mkv,mp4",
+           "VideoCodec": "h264,hevc"
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "可以播放的版本，第一个是建议使用的。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlaybackInfo"
+        },
+        "example": {
+         "MediaSources": [
+          {
+           "Id": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+           "Name": "4K HDR REMUX",
+           "Type": "Default",
+           "Protocol": "File",
+           "IsRemote": false,
+           "Path": "/media/movies/Salt Lake Tuning Day (2025)/Salt Lake Tuning Day (2025) - 2160p.mkv",
+           "Container": "mkv",
+           "Size": 30333492000,
+           "Bitrate": 32100000,
+           "RunTimeTicks": 75600000000,
+           "SupportsDirectPlay": true,
+           "SupportsDirectStream": true,
+           "SupportsTranscoding": false,
+           "DirectStreamUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/stream.mkv?MediaSourceId=6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90&Static=true&api_key=<AccessToken>",
+           "DefaultAudioStreamIndex": 1,
+           "DefaultSubtitleStreamIndex": 2,
+           "MediaStreams": [
+            {
+             "Index": 0,
+             "Type": "Video",
+             "Codec": "hevc",
+             "Width": 3840,
+             "Height": 2160,
+             "BitDepth": 10,
+             "VideoRange": "HDR",
+             "AverageFrameRate": 23.976,
+             "IsDefault": true,
+             "IsForced": false,
+             "IsExternal": false
+            },
+            {
+             "Index": 1,
+             "Type": "Audio",
+             "Codec": "truehd",
+             "Language": "chi",
+             "Channels": 8,
+             "SampleRate": 48000,
+             "IsDefault": true,
+             "IsForced": false,
+             "IsExternal": false
+            },
+            {
+             "Index": 2,
+             "Type": "Subtitle",
+             "Codec": "srt",
+             "Language": "chi",
+             "IsDefault": false,
+             "IsForced": false,
+             "IsExternal": true,
+             "DeliveryMethod": "External",
+             "DeliveryUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90/Subtitles/2/Stream.srt?api_key=<AccessToken>"
+            }
+           ],
+           "Chapters": [
+            {
+             "ChapterIndex": 0,
+             "Name": "盐线",
+             "StartPositionTicks": 0,
+             "MarkerType": "Chapter"
+            },
+            {
+             "ChapterIndex": 1,
+             "Name": "拾音器",
+             "StartPositionTicks": 11000000000,
+             "MarkerType": "Chapter"
+            }
+           ],
+           "FymsResolution": "2160p",
+           "FymsHdrFormat": "HDR10",
+           "FymsPlaybackPositionTicks": 15000000000,
+           "FymsPlayed": false
+          }
+         ],
+         "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "编号对不上任何条目，或者请求的格式不对。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "不能播放。原因看 `reason`：`playback_disabled` 是账号没有播放权限，`api_key_not_allowed` 是不允许 API 密钥取流，`manual_` 开头的是被管理员封禁。没有 `reason` 时是看不到这个条目。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "description": "请求太频繁或同时播放太多。`simultaneous_streams` 是同时播放数到了上限，`concurrent_transfers` 是同时传输的文件太多，`user_request_rate` 和 `ip_request_rate` 是请求太频繁，`daily_bytes` 是今天的流量用完了。",
+      "headers": {
+       "Retry-After": {
+        "description": "建议等待的秒数。",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "这个账号正在别的设备上播放，停掉一个再试",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "410": {
+      "description": "在线影片已经下架，或者播放地址已经过期，重新取播放信息。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone",
+         "reason": "session_expired"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "在线影片的来源暂时连不上。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Bad Gateway",
+         "reason": "upstream_unavailable"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "在线影片的来源响应太慢。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gateway Timeout",
+         "reason": "request_timeout"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "附带设备能力，取得播放信息",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Videos/{itemId}/stream": {
+   "get": {
+    "description": "原样返回视频文件，支持 `Range`。优先使用播放信息里的 `DirectStreamUrl`，不要自己拼地址。HEAD 请求返回同样的响应头。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
+    "operationId": "streamVideo",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     },
+     {
+      "name": "Static",
+      "in": "query",
+      "description": "为兼容 Emby 保留。FYMS 不转码影片，填什么都给原文件。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "Download",
+      "in": "query",
+      "description": "为 `true` 时让浏览器保存成文件，不在页面里打开。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/Range"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "整个文件。",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "206": {
+      "description": "`Range` 要的那一段，范围写在 `Content-Range` 里。",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "302": {
+      "description": "文件在别处，例如网盘，跳到 `Location` 里的地址去取。跳到别的网站时，不要把令牌一起带过去。"
+     },
+     "400": {
+      "description": "编号对不上任何条目，或者请求的格式不对。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "不能播放。原因看 `reason`：`playback_disabled` 是账号没有播放权限，`api_key_not_allowed` 是不允许 API 密钥取流，`manual_` 开头的是被管理员封禁。没有 `reason` 时是看不到这个条目。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "416": {
+      "description": "`Range` 超出了文件的范围。"
+     },
+     "429": {
+      "description": "请求太频繁或同时播放太多。`simultaneous_streams` 是同时播放数到了上限，`concurrent_transfers` 是同时传输的文件太多，`user_request_rate` 和 `ip_request_rate` 是请求太频繁，`daily_bytes` 是今天的流量用完了。",
+      "headers": {
+       "Retry-After": {
+        "description": "建议等待的秒数。",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "这个账号正在别的设备上播放，停掉一个再试",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "读取视频",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Videos/{itemId}/stream.{container}": {
+   "get": {
+    "description": "给需要从网址看出格式的播放器用，其他和不带扩展名的相同。扩展名不会改变返回的格式。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
+    "operationId": "streamVideoByContainer",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "name": "container",
+      "in": "path",
+      "required": true,
+      "description": "扩展名，用播放信息里 `Container` 的值。",
+      "schema": {
+       "type": "string"
+      },
+      "example": "mkv"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     },
+     {
+      "name": "Static",
+      "in": "query",
+      "description": "为兼容 Emby 保留。FYMS 不转码影片，填什么都给原文件。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "Download",
+      "in": "query",
+      "description": "为 `true` 时让浏览器保存成文件，不在页面里打开。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/Range"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "整个文件。",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "206": {
+      "description": "`Range` 要的那一段，范围写在 `Content-Range` 里。",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "302": {
+      "description": "文件在别处，例如网盘，跳到 `Location` 里的地址去取。跳到别的网站时，不要把令牌一起带过去。"
+     },
+     "400": {
+      "description": "编号对不上任何条目，或者请求的格式不对。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "不能播放。原因看 `reason`：`playback_disabled` 是账号没有播放权限，`api_key_not_allowed` 是不允许 API 密钥取流，`manual_` 开头的是被管理员封禁。没有 `reason` 时是看不到这个条目。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "416": {
+      "description": "`Range` 超出了文件的范围。"
+     },
+     "429": {
+      "description": "请求太频繁或同时播放太多。`simultaneous_streams` 是同时播放数到了上限，`concurrent_transfers` 是同时传输的文件太多，`user_request_rate` 和 `ip_request_rate` 是请求太频繁，`daily_bytes` 是今天的流量用完了。",
+      "headers": {
+       "Retry-After": {
+        "description": "建议等待的秒数。",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "这个账号正在别的设备上播放，停掉一个再试",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "读取视频，地址带扩展名",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Videos/{itemId}/trailer": {
+   "get": {
+    "description": "返回放在影片目录里的预告片。没有预告片时返回 404。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：FYMS 自有。",
+    "operationId": "streamTrailer",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "name": "Download",
+      "in": "query",
+      "description": "为 `true` 时让浏览器保存成文件，不在页面里打开。",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/Range"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "整个文件。",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "206": {
+      "description": "`Range` 要的那一段，范围写在 `Content-Range` 里。",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "302": {
+      "description": "文件在别处，例如网盘，跳到 `Location` 里的地址去取。跳到别的网站时，不要把令牌一起带过去。"
+     },
+     "400": {
+      "description": "编号对不上任何条目，或者请求的格式不对。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "不能播放。原因看 `reason`：`playback_disabled` 是账号没有播放权限，`api_key_not_allowed` 是不允许 API 密钥取流，`manual_` 开头的是被管理员封禁。没有 `reason` 时是看不到这个条目。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "416": {
+      "description": "`Range` 超出了文件的范围。"
+     },
+     "429": {
+      "description": "请求太频繁或同时播放太多。`simultaneous_streams` 是同时播放数到了上限，`concurrent_transfers` 是同时传输的文件太多，`user_request_rate` 和 `ip_request_rate` 是请求太频繁，`daily_bytes` 是今天的流量用完了。",
+      "headers": {
+       "Retry-After": {
+        "description": "建议等待的秒数。",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "这个账号正在别的设备上播放，停掉一个再试",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "读取本地预告片",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Items/{itemId}/Download": {
+   "get": {
+    "description": "核对权限后跳到播放地址。影片默认不能下载：后台要打开下载总开关，用户也要有下载权限。歌曲不受影片的开关影响。\n\n跳转的地址里带着令牌，不要写进日志。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
+    "operationId": "downloadItem",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     }
+    ],
+    "responses": {
+     "302": {
+      "description": "跳到 `Location` 里的地址下载。"
+     },
+     "400": {
+      "description": "整部剧、整季没有单个文件，不能下载。要按单集下载。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "这部影片不支持下载",
+         "reason": "not_downloadable"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "没有开放下载（`download_disabled`），或者这个用户不能下载（`download_not_allowed`）。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "没有开放下载",
+         "reason": "download_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "下载原文件",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Items/{itemId}/Chapters": {
+   "get": {
+    "description": "`Ready` 为 `false` 表示文件还没有分析完，过几秒再问。`Ready` 为 `true` 而列表为空，才表示没有章节。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "operationId": "getChapters",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "章节列表。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "Ready": {
+           "type": "boolean",
+           "description": "文件是不是分析完了。"
+          },
+          "Chapters": {
+           "type": "array",
+           "description": "按时间排列的章节。",
+           "items": {
+            "$ref": "#/components/schemas/Chapter"
+           }
+          },
+          "PreviewUrl": {
+           "type": "string",
+           "description": "进度条预览图的地址，没有预览图时不返回这一项。"
+          }
+         },
+         "required": [
+          "Ready",
+          "Chapters"
+         ]
+        },
+        "example": {
+         "Ready": true,
+         "Chapters": [
+          {
+           "ChapterIndex": 0,
+           "Name": "盐线",
+           "StartPositionTicks": 0,
+           "MarkerType": "Chapter"
+          },
+          {
+           "ChapterIndex": 1,
+           "Name": "拾音器",
+           "StartPositionTicks": 11000000000,
+           "MarkerType": "Chapter"
+          },
+          {
+           "ChapterIndex": 2,
+           "Name": "雾里的音叉",
+           "StartPositionTicks": 23160000000,
+           "MarkerType": "Chapter"
+          }
+         ],
+         "PreviewUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/index.bif"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "读取章节",
+    "tags": [
+     "playback"
+    ],
+    "x-badges": [
+     {
+      "name": "实验"
+     }
+    ]
+   }
+  },
+  "/Videos/{itemId}/index.bif": {
+   "get": {
+    "description": "返回影片旁边现成的 BIF 文件，里面是每隔几秒一张的截图。FYMS 不生成预览图，没有文件时返回 404。支持 `Range`，可以只取用到的几张。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "operationId": "getPreviewImages",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/Range"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "整个 BIF 文件。",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "206": {
+      "description": "`Range` 要的那一段。",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "description": "没有这个条目，或者没有预览图。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "No preview images"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "读取进度条预览图",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Sessions/Playing": {
+   "post": {
+    "description": "画面真正出来以后再上报。之后大约每 10 秒上报一次进度，暂停、继续和拖动时也各报一次。同一台设备开始播放另一部时，上一部自动结束。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
+    "operationId": "reportPlaybackStart",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ItemId": {
+          "type": "string",
+          "description": "条目编号。"
+         },
+         "MediaSourceId": {
+          "type": "string",
+          "description": "正在播放的版本。有多个版本时一定要写，否则进度会记到默认版本上。"
+         },
+         "PlaySessionId": {
+          "type": "string",
+          "description": "播放信息返回的会话编号。"
+         },
+         "PositionTicks": {
+          "type": "integer",
+          "description": "播放到哪里，单位 tick，1 秒是 10,000,000。",
+          "format": "int64"
+         },
+         "IsPaused": {
+          "type": "boolean",
+          "description": "是不是暂停了。"
+         },
+         "PlayMethod": {
+          "type": "string",
+          "description": "播放方式，显示在后台的会话里。",
+          "enum": [
+           "DirectPlay",
+           "DirectStream",
+           "Transcode"
+          ]
+         },
+         "EventName": {
+          "type": "string",
+          "description": "写 `pause` 或 `unpause` 时，以它为准，不看 `IsPaused`。只在上报进度时有用。"
+         }
+        },
+        "required": [
+         "ItemId"
+        ]
+       },
+       "example": {
+        "ItemId": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813",
+        "MediaSourceId": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+        "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60",
+        "PositionTicks": 0,
+        "IsPaused": false,
+        "PlayMethod": "DirectPlay"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "已经记下。"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ReadOnlyKey"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "410": {
+      "description": "在线影片的播放会话已经过期，重新取播放信息。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "上报开始播放",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Sessions/Playing/Progress": {
+   "post": {
+    "description": "进度用于继续观看，也让后台显示正在播放的内容。不带 `PositionTicks` 时只更新暂停状态，不改进度。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
+    "operationId": "reportPlaybackProgress",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ItemId": {
+          "type": "string",
+          "description": "条目编号。"
+         },
+         "MediaSourceId": {
+          "type": "string",
+          "description": "正在播放的版本。有多个版本时一定要写，否则进度会记到默认版本上。"
+         },
+         "PlaySessionId": {
+          "type": "string",
+          "description": "播放信息返回的会话编号。"
+         },
+         "PositionTicks": {
+          "type": "integer",
+          "description": "播放到哪里，单位 tick，1 秒是 10,000,000。",
+          "format": "int64"
+         },
+         "IsPaused": {
+          "type": "boolean",
+          "description": "是不是暂停了。"
+         },
+         "PlayMethod": {
+          "type": "string",
+          "description": "播放方式，显示在后台的会话里。",
+          "enum": [
+           "DirectPlay",
+           "DirectStream",
+           "Transcode"
+          ]
+         },
+         "EventName": {
+          "type": "string",
+          "description": "写 `pause` 或 `unpause` 时，以它为准，不看 `IsPaused`。只在上报进度时有用。"
+         }
+        },
+        "required": [
+         "ItemId"
+        ]
+       },
+       "example": {
+        "ItemId": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813",
+        "MediaSourceId": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+        "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60",
+        "PositionTicks": 15000000000,
+        "IsPaused": false,
+        "PlayMethod": "DirectPlay"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "已经记下。"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ReadOnlyKey"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "410": {
+      "description": "在线影片的播放会话已经过期，重新取播放信息。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "上报播放进度",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Sessions/Playing/Stopped": {
+   "post": {
+    "description": "停止、换片和退出播放器时上报。播放到 90% 以上记为已看，比例可以在后台修改。文件第一次播放时可能还没有分析出时长，这时不会自动记为已看。不上报的话，同时播放数要过一段时间才会释放。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
+    "operationId": "reportPlaybackStopped",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ItemId": {
+          "type": "string",
+          "description": "条目编号。"
+         },
+         "MediaSourceId": {
+          "type": "string",
+          "description": "正在播放的版本。有多个版本时一定要写，否则进度会记到默认版本上。"
+         },
+         "PlaySessionId": {
+          "type": "string",
+          "description": "播放信息返回的会话编号。"
+         },
+         "PositionTicks": {
+          "type": "integer",
+          "description": "播放到哪里，单位 tick，1 秒是 10,000,000。",
+          "format": "int64"
+         },
+         "IsPaused": {
+          "type": "boolean",
+          "description": "是不是暂停了。"
+         },
+         "PlayMethod": {
+          "type": "string",
+          "description": "播放方式，显示在后台的会话里。",
+          "enum": [
+           "DirectPlay",
+           "DirectStream",
+           "Transcode"
+          ]
+         },
+         "EventName": {
+          "type": "string",
+          "description": "写 `pause` 或 `unpause` 时，以它为准，不看 `IsPaused`。只在上报进度时有用。"
+         }
+        },
+        "required": [
+         "ItemId"
+        ]
+       },
+       "example": {
+        "ItemId": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813",
+        "MediaSourceId": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+        "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60",
+        "PositionTicks": 73000000000
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "已经记下。"
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ReadOnlyKey"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "410": {
+      "description": "在线影片的播放会话已经过期，重新取播放信息。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "上报停止播放",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Sessions/Capabilities/Full": {
+   "post": {
+    "description": "让管理员可以在后台暂停、停止播放或发送消息。要先打开[实时连接](#tag/playback/openSocket)，再声明能力。远程控制默认关闭，关闭时这个接口也返回 204，但不记录。\n\n- **身份**：只接受用户令牌，不接受 API 密钥。\n- **来源**：兼容 Emby。",
+    "operationId": "declareCapabilities",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "PlayableMediaTypes": {
+          "type": "array",
+          "description": "能播放的类型，例如 `Video`、`Audio`。也可以写成逗号分隔的文字。",
+          "items": {
+           "type": "string"
+          }
+         },
+         "SupportedCommands": {
+          "type": "array",
+          "description": "支持的命令。有 `DisplayMessage` 才会收到消息。",
+          "items": {
+           "type": "string"
+          }
+         },
+         "SupportsMediaControl": {
+          "type": "boolean",
+          "description": "能不能暂停、继续、停止和跳转。"
+         }
+        }
+       },
+       "example": {
+        "PlayableMediaTypes": [
+         "Video",
+         "Audio"
+        ],
+        "SupportedCommands": [
+         "DisplayMessage"
+        ],
+        "SupportsMediaControl": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "已经收到。"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "声明客户端支持的命令",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/embywebsocket": {
+   "get": {
+    "description": "WebSocket 连接，用来接收管理员发来的 `Playstate`（暂停、继续、停止、跳转）和 `GeneralCommand`（显示消息）。浏览器里不能给 WebSocket 加请求头，把令牌写在网址的 `api_key` 参数里。\n\n客户端可以发送 `{\"MessageType\":\"KeepAlive\"}`，服务器会回同样的内容，其他消息不处理。每个用户最多 10 条连接。Jellyfin 的写法 `/socket` 也可以用。\n\n- **身份**：只接受用户令牌，不接受 API 密钥。\n- **来源**：兼容 Emby。",
+    "operationId": "openSocket",
+    "parameters": [
+     {
+      "name": "deviceId",
+      "in": "query",
+      "required": true,
+      "description": "设备编号，要和登录、播放上报时的相同。",
+      "schema": {
+       "type": "string"
+      },
+      "example": "demo-device-1"
+     }
+    ],
+    "responses": {
+     "101": {
+      "description": "连接已经建立。"
+     },
+     "400": {
+      "description": "没有给出设备编号。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "deviceId required"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "不能用 API 密钥。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Login session required"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "管理员没有打开远程控制。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Not Found"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "连接太多。",
+      "headers": {
+       "Retry-After": {
+        "description": "建议等待的秒数。",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Too many connections",
+         "reason": "too_many_connections"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "打开实时连接",
+    "tags": [
+     "playback"
+    ]
+   }
+  }
+ },
+ "tags": [
+  {
+   "description": "用用户名和密码换取用户令牌，退出时作废令牌。",
+   "name": "auth",
+   "x-displayName": "登录"
+  },
+  {
+   "description": "取得播放地址，读取视频流和章节，上报播放进度。",
+   "name": "playback",
+   "x-displayName": "播放"
+  }
+ ]
+}

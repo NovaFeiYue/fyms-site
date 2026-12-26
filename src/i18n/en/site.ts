@@ -13,6 +13,7 @@ export const site: Copy['site'] = {
     ['Get started', 'start/install/'],
     ['Docs', 'guide/libraries/'],
     ['Plugin development', 'plugins/overview/'],
+    ['API', 'api/'],
     ['Changelog', 'changelog/'],
   ],
   foot: [

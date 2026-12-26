@@ -1,0 +1,3012 @@
+{
+ "components": {
+  "securitySchemes": {
+   "Token": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-Emby-Token",
+    "description": "The `AccessToken` returned by sign-in, or an API key created in the admin area."
+   },
+   "EmbyAuthorization": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "Authorization",
+    "description": "The Emby format, which also carries device details: `Emby Client=\"Demo Player\", Device=\"Living Room\", DeviceId=\"demo-device-1\", Version=\"1.0\", Token=\"…\"`. This is not a Bearer token."
+   }
+  },
+  "parameters": {
+   "ItemId": {
+    "name": "itemId",
+    "in": "path",
+    "required": true,
+    "description": "Item ID, taken from `Id` in a list or in the item details. IDs from before a version merge still work.",
+    "schema": {
+     "type": "string"
+    },
+    "example": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813"
+   },
+   "MediaSourceId": {
+    "name": "MediaSourceId",
+    "in": "query",
+    "description": "Which version to use: a value from `MediaSources[].Id` in the playback information. The default version is used if omitted.",
+    "schema": {
+     "type": "string"
+    },
+    "example": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90"
+   },
+   "PlaySessionId": {
+    "name": "PlaySessionId",
+    "in": "query",
+    "description": "The session ID returned with the playback information. It ties the stream to your progress reports.",
+    "schema": {
+     "type": "string"
+    }
+   },
+   "Range": {
+    "name": "Range",
+    "in": "header",
+    "description": "Which part of the file to return, for example `bytes=0-1048575`. Seeking and resuming depend on it.",
+    "schema": {
+     "type": "string"
+    },
+    "example": "bytes=0-1048575"
+   }
+  },
+  "responses": {
+   "BadRequest": {
+    "description": "The request body or an ID is malformed.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "Invalid request body"
+      }
+     }
+    }
+   },
+   "Forbidden": {
+    "description": "You are signed in but don’t have permission.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "Forbidden"
+      }
+     }
+    }
+   },
+   "NotFound": {
+    "description": "The item doesn’t exist or has been deleted.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "Item not found"
+      }
+     }
+    }
+   },
+   "ReadOnlyKey": {
+    "description": "Read-only keys can’t call this endpoint.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "…",
+       "message_i18n": {
+        "code": "access.readonly_write"
+       }
+      }
+     }
+    }
+   },
+   "ServerError": {
+    "description": "Something went wrong on the server. Regular users get a generic message; the cause is in the server log.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "…",
+       "message_i18n": {
+        "code": "request.viewer_failure"
+       }
+      }
+     }
+    }
+   },
+   "Unauthorized": {
+    "description": "The token is missing, invalid or expired. Sign in again; don’t keep retrying with the same token.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "message": "Invalid token",
+       "reason": "invalid_token"
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "AuthenticationResult": {
+    "type": "object",
+    "description": "The result of signing in.",
+    "properties": {
+     "AccessToken": {
+      "type": "string",
+      "description": "The user token. Treat it like a password: keep it out of logs and URLs."
+     },
+     "ServerId": {
+      "type": "string",
+      "description": "The server ID. It stays the same when the address changes, so you can use it to recognize a server."
+     },
+     "User": {
+      "type": "object",
+      "description": "The user who signed in.",
+      "properties": {
+       "Id": {
+        "type": "string",
+        "description": "The user ID, needed in the path of many other endpoints.",
+        "format": "uuid"
+       },
+       "Name": {
+        "type": "string",
+        "description": "The username."
+       },
+       "ServerId": {
+        "type": "string",
+        "description": "The server ID."
+       },
+       "HasPassword": {
+        "type": "boolean",
+        "description": "Always `true`."
+       },
+       "LastLoginDate": {
+        "type": "string",
+        "description": "When the user last signed in. Missing on the first sign-in.",
+        "format": "date-time"
+       },
+       "Policy": {
+        "type": "object",
+        "description": "What the user is allowed to do. The fields players need are listed here; the rest exist for Emby compatibility.",
+        "properties": {
+         "IsAdministrator": {
+          "type": "boolean",
+          "description": "Whether the user is an administrator."
+         },
+         "IsDisabled": {
+          "type": "boolean",
+          "description": "Whether the account is disabled."
+         },
+         "EnableMediaPlayback": {
+          "type": "boolean",
+          "description": "Whether the user can play media."
+         },
+         "EnableContentDownloading": {
+          "type": "boolean",
+          "description": "Whether the user can download. Downloads are still refused if they are turned off for the whole server."
+         },
+         "EnableAllFolders": {
+          "type": "boolean",
+          "description": "Whether the user can see every library."
+         },
+         "EnabledFolders": {
+          "type": "array",
+          "description": "IDs of the libraries the user can see when `EnableAllFolders` is `false`.",
+          "items": {
+           "type": "string"
+          }
+         },
+         "SimultaneousStreamLimit": {
+          "type": "integer",
+          "description": "How many streams the user can play at once. 0 means unlimited."
+         },
+         "RemoteClientBitrateLimit": {
+          "type": "integer",
+          "description": "Media bitrate cap in bps; 0 means unlimited. It’s up to the client to respect it."
+         }
+        }
+       },
+       "Configuration": {
+        "type": "object",
+        "description": "The user’s playback preferences, kept for Emby compatibility."
+       }
+      },
+      "required": [
+       "Id",
+       "Name",
+       "Policy"
+      ]
+     },
+     "SessionInfo": {
+      "type": "object",
+      "description": "The session created by this sign-in. Any other fields are fixed values kept for Emby compatibility.",
+      "properties": {
+       "Id": {
+        "type": "string",
+        "description": "The session ID, made of the user ID and the device ID."
+       },
+       "UserId": {
+        "type": "string",
+        "description": "The user ID."
+       },
+       "UserName": {
+        "type": "string",
+        "description": "The username."
+       },
+       "Client": {
+        "type": "string",
+        "description": "The client name, taken from `Authorization`."
+       },
+       "DeviceName": {
+        "type": "string",
+        "description": "The device name, taken from `Authorization`."
+       },
+       "DeviceId": {
+        "type": "string",
+        "description": "The device ID, taken from `Authorization`."
+       },
+       "ApplicationVersion": {
+        "type": "string",
+        "description": "The client version, taken from `Authorization`."
+       },
+       "ServerId": {
+        "type": "string",
+        "description": "The server ID."
+       }
+      }
+     }
+    },
+    "required": [
+     "User",
+     "SessionInfo",
+     "AccessToken",
+     "ServerId"
+    ]
+   },
+   "Chapter": {
+    "type": "object",
+    "description": "A chapter.",
+    "properties": {
+     "ChapterIndex": {
+      "type": "integer",
+      "description": "The chapter’s position, starting at 0."
+     },
+     "Name": {
+      "type": "string",
+      "description": "The chapter name. If the file has none, FYMS makes one up, such as “Chapter 1”."
+     },
+     "StartPositionTicks": {
+      "type": "integer",
+      "description": "Where it starts, in ticks.",
+      "format": "int64"
+     },
+     "MarkerType": {
+      "type": "string",
+      "description": "Always `Chapter`."
+     }
+    },
+    "required": [
+     "ChapterIndex",
+     "Name",
+     "StartPositionTicks"
+    ]
+   },
+   "CompatBoolean": {
+    "type": "string",
+    "description": "A boolean written as text. Case doesn’t matter.",
+    "enum": [
+     "true",
+     "false",
+     "1",
+     "0",
+     "yes",
+     "no",
+     "y",
+     "n"
+    ]
+   },
+   "Error": {
+    "type": "object",
+    "description": "The body of an error. Branch on `reason`, never on the wording of `message`.",
+    "properties": {
+     "message": {
+      "type": "string",
+      "description": "A message for people, in Simplified Chinese or English. It doesn’t follow the language of the request. Shown as … in the examples when it is in Chinese."
+     },
+     "reason": {
+      "type": "string",
+      "description": "A machine-readable reason. Not every error has one."
+     },
+     "code": {
+      "type": "string",
+      "description": "A more specific code than `reason`. Only a few errors have one."
+     },
+     "message_i18n": {
+      "type": "object",
+      "description": "The code and parameters behind `message`, used to translate it. Not every error has one.",
+      "properties": {
+       "code": {
+        "type": "string",
+        "description": "The code of the message."
+       },
+       "params": {
+        "type": "object",
+        "description": "The values inserted into the message."
+       }
+      }
+     }
+    },
+    "required": [
+     "message"
+    ]
+   },
+   "FormatRule": {
+    "type": "object",
+    "description": "A set of formats.",
+    "properties": {
+     "Type": {
+      "type": "string",
+      "description": "`Video` or `Audio`."
+     },
+     "Container": {
+      "type": "string",
+      "description": "Container formats, separated by commas."
+     },
+     "VideoCodec": {
+      "type": "string",
+      "description": "Video codecs, separated by commas."
+     },
+     "Protocol": {
+      "type": "string",
+      "description": "The delivery protocol, such as `hls`."
+     }
+    }
+   },
+   "MediaSource": {
+    "type": "object",
+    "description": "One version of a title. Fields starting with `Fyms` are FYMS additions.",
+    "properties": {
+     "Id": {
+      "type": "string",
+      "description": "The version ID. Send it as `MediaSourceId` when streaming and reporting."
+     },
+     "Name": {
+      "type": "string",
+      "description": "The version name, such as `4K HDR REMUX`."
+     },
+     "Type": {
+      "type": "string",
+      "description": "Always `Default`."
+     },
+     "Protocol": {
+      "type": "string",
+      "description": "`File` for files on the server, `Http` for a URL."
+     },
+     "IsRemote": {
+      "type": "boolean",
+      "description": "Whether the file is elsewhere, such as in cloud storage or an online source."
+     },
+     "Path": {
+      "type": "string",
+      "description": "Where the file is. Only useful to players that can reach the same storage directly; otherwise use `DirectStreamUrl`."
+     },
+     "Container": {
+      "type": "string",
+      "description": "The container format, such as `mkv` or `mp4`."
+     },
+     "Size": {
+      "type": "integer",
+      "description": "File size in bytes.",
+      "format": "int64"
+     },
+     "Bitrate": {
+      "type": "integer",
+      "description": "Total bitrate in bps.",
+      "format": "int64"
+     },
+     "RunTimeTicks": {
+      "type": "integer",
+      "description": "Duration in ticks. One second is 10,000,000 ticks.",
+      "format": "int64"
+     },
+     "SupportsDirectPlay": {
+      "type": "boolean",
+      "description": "Whether the original file can be played directly. Always `true` for local titles; it’s up to you to know whether the device can decode it."
+     },
+     "SupportsDirectStream": {
+      "type": "boolean",
+      "description": "Whether it can be played through `DirectStreamUrl`."
+     },
+     "SupportsTranscoding": {
+      "type": "boolean",
+      "description": "Whether there is a `TranscodingUrl`. Always `false` for local titles."
+     },
+     "DirectStreamUrl": {
+      "type": "string",
+      "description": "The playback URL, relative to the server root. It contains your token."
+     },
+     "TranscodingUrl": {
+      "type": "string",
+      "description": "The HLS playback URL. Only some online titles have one."
+     },
+     "TranscodingSubProtocol": {
+      "type": "string",
+      "description": "The protocol of `TranscodingUrl`, such as `hls`."
+     },
+     "TranscodingContainer": {
+      "type": "string",
+      "description": "The segment format of `TranscodingUrl`, such as `ts`."
+     },
+     "RequiredHttpHeaders": {
+      "type": "object",
+      "description": "Extra headers to send when streaming. Usually empty.",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "MediaStreams": {
+      "type": "array",
+      "description": "Video, audio and subtitle streams. Empty until the file has been analyzed, which happens after it is played once.",
+      "items": {
+       "$ref": "#/components/schemas/MediaStream"
+      }
+     },
+     "DefaultAudioStreamIndex": {
+      "type": "integer",
+      "description": "`Index` of the default audio track."
+     },
+     "DefaultSubtitleStreamIndex": {
+      "type": "integer",
+      "description": "`Index` of the default subtitle."
+     },
+     "Chapters": {
+      "type": "array",
+      "description": "Chapters. An empty list means either no chapters or not analyzed yet.",
+      "items": {
+       "$ref": "#/components/schemas/Chapter"
+      }
+     },
+     "ItemId": {
+      "type": "string",
+      "description": "The ID of the item it belongs to."
+     },
+     "ETag": {
+      "type": "string",
+      "description": "A tag for the version, currently the same as `Id`."
+     },
+     "VideoType": {
+      "type": "string",
+      "description": "Always `VideoFile`."
+     },
+     "SupportsProbing": {
+      "type": "boolean",
+      "description": "Kept for Emby compatibility. Always `true`."
+     },
+     "HasMixedProtocols": {
+      "type": "boolean",
+      "description": "Kept for Emby compatibility. Always `false`."
+     },
+     "IsInfiniteStream": {
+      "type": "boolean",
+      "description": "Kept for Emby compatibility. Always `false`."
+     },
+     "RequiresOpening": {
+      "type": "boolean",
+      "description": "Kept for Emby compatibility. Always `false`."
+     },
+     "RequiresClosing": {
+      "type": "boolean",
+      "description": "Kept for Emby compatibility. Always `false`."
+     },
+     "RequiresLooping": {
+      "type": "boolean",
+      "description": "Kept for Emby compatibility. Always `false`."
+     },
+     "ReadAtNativeFramerate": {
+      "type": "boolean",
+      "description": "Kept for Emby compatibility. Always `false`."
+     },
+     "AddApiKeyToDirectStreamUrl": {
+      "type": "boolean",
+      "description": "Kept for Emby compatibility. Always `false`."
+     },
+     "FymsResolution": {
+      "type": "string",
+      "description": "Resolution, such as `2160p`."
+     },
+     "FymsHdrFormat": {
+      "type": "string",
+      "description": "HDR format, such as `HDR10`."
+     },
+     "FymsVideoCodec": {
+      "type": "string",
+      "description": "Video codec."
+     },
+     "FymsAudioCodec": {
+      "type": "string",
+      "description": "Audio codec."
+     },
+     "FymsSource": {
+      "type": "string",
+      "description": "Release type, such as `REMUX` or `WEB-DL`."
+     },
+     "FymsQualityLabel": {
+      "type": "string",
+      "description": "A display label for the quality."
+     },
+     "FymsPlaybackPositionTicks": {
+      "type": "integer",
+      "description": "Where the current user stopped in this version, in ticks.",
+      "format": "int64"
+     },
+     "FymsPlayCount": {
+      "type": "integer",
+      "description": "How many times the current user has played this version."
+     },
+     "FymsPlayed": {
+      "type": "boolean",
+      "description": "Whether the current user has finished this version."
+     },
+     "FymsLastPlayedDate": {
+      "type": "string",
+      "description": "When the current user last played this version.",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "Id",
+     "Name",
+     "Protocol",
+     "Container",
+     "SupportsDirectPlay",
+     "MediaStreams"
+    ]
+   },
+   "MediaStream": {
+    "type": "object",
+    "description": "A video, audio or subtitle stream.",
+    "properties": {
+     "Index": {
+      "type": "integer",
+      "description": "The stream index. Use it to fetch subtitles; don’t use the position in the list instead."
+     },
+     "Type": {
+      "type": "string",
+      "description": "`Video`, `Audio` or `Subtitle`."
+     },
+     "Codec": {
+      "type": "string",
+      "description": "The codec, such as `hevc`, `truehd` or `srt`."
+     },
+     "Language": {
+      "type": "string",
+      "description": "The language code, such as `chi` or `jpn`."
+     },
+     "DisplayLanguage": {
+      "type": "string",
+      "description": "The language name for display."
+     },
+     "Title": {
+      "type": "string",
+      "description": "The stream’s own title."
+     },
+     "DisplayTitle": {
+      "type": "string",
+      "description": "The title for display."
+     },
+     "IsDefault": {
+      "type": "boolean",
+      "description": "Whether this is the default stream."
+     },
+     "IsForced": {
+      "type": "boolean",
+      "description": "Whether this is a forced subtitle."
+     },
+     "IsExternal": {
+      "type": "boolean",
+      "description": "Whether this is a separate subtitle file."
+     },
+     "IsHearingImpaired": {
+      "type": "boolean",
+      "description": "Whether the subtitle is for the hard of hearing."
+     },
+     "IsTextSubtitleStream": {
+      "type": "boolean",
+      "description": "Whether the subtitle is text. Image-based subtitles have no `DeliveryUrl`; the player has to read them from the video."
+     },
+     "SupportsExternalStream": {
+      "type": "boolean",
+      "description": "Whether the subtitle can be fetched on its own."
+     },
+     "DeliveryMethod": {
+      "type": "string",
+      "description": "How the subtitle is delivered. `External` means fetch it from `DeliveryUrl`."
+     },
+     "DeliveryUrl": {
+      "type": "string",
+      "description": "The subtitle URL, relative to the server root. It contains your token."
+     },
+     "IsExternalUrl": {
+      "type": "boolean",
+      "description": "Whether `DeliveryUrl` points to another site."
+     },
+     "Path": {
+      "type": "string",
+      "description": "Where the subtitle file is. Only present for separate files."
+     },
+     "Protocol": {
+      "type": "string",
+      "description": "How the subtitle file is accessed, such as `File`."
+     },
+     "AttachmentSize": {
+      "type": "integer",
+      "description": "Size of the subtitle file in bytes.",
+      "format": "int64"
+     },
+     "Width": {
+      "type": "integer",
+      "description": "Video width."
+     },
+     "Height": {
+      "type": "integer",
+      "description": "Video height."
+     },
+     "AspectRatio": {
+      "type": "string",
+      "description": "Aspect ratio, such as `16:9`."
+     },
+     "BitRate": {
+      "type": "integer",
+      "description": "Bitrate of this stream in bps.",
+      "format": "int64"
+     },
+     "BitDepth": {
+      "type": "integer",
+      "description": "Bit depth."
+     },
+     "AverageFrameRate": {
+      "type": "number",
+      "description": "Average frame rate."
+     },
+     "RealFrameRate": {
+      "type": "number",
+      "description": "Real frame rate."
+     },
+     "Profile": {
+      "type": "string",
+      "description": "The codec profile, such as `Main 10`."
+     },
+     "Level": {
+      "type": "number",
+      "description": "The codec level."
+     },
+     "IsAVC": {
+      "type": "boolean",
+      "description": "Whether H.264 is stored in AVC format."
+     },
+     "IsInterlaced": {
+      "type": "boolean",
+      "description": "Whether the video is interlaced."
+     },
+     "RefFrames": {
+      "type": "integer",
+      "description": "Number of reference frames."
+     },
+     "PixelFormat": {
+      "type": "string",
+      "description": "The pixel format, such as `yuv420p10le`."
+     },
+     "TimeBase": {
+      "type": "string",
+      "description": "The time base, such as `1/1000`."
+     },
+     "VideoRange": {
+      "type": "string",
+      "description": "`SDR` or `HDR`."
+     },
+     "VideoRangeType": {
+      "type": "string",
+      "description": "The specific HDR format."
+     },
+     "ColorPrimaries": {
+      "type": "string",
+      "description": "Color primaries."
+     },
+     "ColorSpace": {
+      "type": "string",
+      "description": "Color space."
+     },
+     "ColorTransfer": {
+      "type": "string",
+      "description": "Transfer characteristics, such as `smpte2084`."
+     },
+     "Channels": {
+      "type": "integer",
+      "description": "Number of audio channels."
+     },
+     "SampleRate": {
+      "type": "integer",
+      "description": "Sample rate in Hz."
+     }
+    },
+    "required": [
+     "Index",
+     "Type",
+     "Codec",
+     "IsDefault",
+     "IsForced",
+     "IsExternal"
+    ]
+   },
+   "PlaybackInfo": {
+    "type": "object",
+    "description": "Playback information.",
+    "properties": {
+     "MediaSources": {
+      "type": "array",
+      "description": "The playable versions.",
+      "items": {
+       "$ref": "#/components/schemas/MediaSource"
+      }
+     },
+     "PlaySessionId": {
+      "type": "string",
+      "description": "The ID of this playback session. Send it when streaming and reporting."
+     },
+     "ErrorCode": {
+      "type": "string",
+      "description": "`NoCompatibleStream` when nothing can be played; otherwise missing."
+     }
+    },
+    "required": [
+     "MediaSources"
+    ]
+   },
+   "PlaybackInfoRequest": {
+    "type": "object",
+    "properties": {
+     "MediaSourceId": {
+      "type": "string",
+      "description": "Which version to use."
+     },
+     "PlaySessionId": {
+      "type": "string",
+      "description": "An existing session ID, used for logging only."
+     },
+     "UserId": {
+      "type": "string",
+      "description": "The user ID. Only used for online titles."
+     },
+     "EnableDirectPlay": {
+      "type": "boolean",
+      "description": "Same as the query parameter of the same name. Defaults to `true`.",
+      "default": true
+     },
+     "EnableDirectStream": {
+      "type": "boolean",
+      "description": "Same as the query parameter of the same name. Defaults to `true`.",
+      "default": true
+     },
+     "EnableTranscoding": {
+      "type": "boolean",
+      "description": "Same as the query parameter of the same name. Defaults to `true`.",
+      "default": true
+     },
+     "AllowVideoStreamCopy": {
+      "type": "boolean",
+      "description": "Same as the query parameter of the same name. Defaults to `true`.",
+      "default": true
+     },
+     "AllowAudioStreamCopy": {
+      "type": "boolean",
+      "description": "Same as the query parameter of the same name. Defaults to `true`.",
+      "default": true
+     },
+     "DeviceProfile": {
+      "type": "object",
+      "description": "What the device supports. Only online titles are filtered by it; local titles always return every version.",
+      "properties": {
+       "DirectPlayProfiles": {
+        "type": "array",
+        "description": "Formats the device can play directly.",
+        "items": {
+         "$ref": "#/components/schemas/FormatRule"
+        }
+       },
+       "TranscodingProfiles": {
+        "type": "array",
+        "description": "HLS formats the device accepts.",
+        "items": {
+         "$ref": "#/components/schemas/FormatRule"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "info": {
+  "title": "FYMS API",
+  "version": "next",
+  "description": "The API for third-party players and automation. Libraries, playback and users follow the Emby protocol; music is also available through OpenSubsonic and FYMS’s own endpoints.\n\nEvery path also works with an `/emby` prefix, for example `/emby/System/Info/Public`. Anything not listed here can change at any time, so don’t rely on it."
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/Users/AuthenticateByName": {
+   "post": {
+    "description": "Returns an `AccessToken` to send in the `X-Emby-Token` header from then on. A token expires after 90 days without use, and every use starts the 90 days again. It stops working immediately on sign-out or when the account is disabled, and changing the password revokes the tokens on other devices.\n\nDescribe your client and device in the `Authorization` header. Generate `DeviceId` once per installation and keep it: concurrent streams and sessions are tracked by device.\n\nThe body can also be `application/x-www-form-urlencoded`.\n\n- **Access**: no sign-in needed.\n- **Origin**: Emby-compatible.",
+    "operationId": "authenticateByName",
+    "parameters": [
+     {
+      "name": "Authorization",
+      "in": "header",
+      "description": "Client and device details, without a `Token` at this point. If omitted, the device ID becomes `unknown` and a user’s devices can’t be told apart.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Emby Client=\"Demo Player\", Device=\"Living Room\", DeviceId=\"demo-device-1\", Version=\"1.0\""
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Username": {
+          "type": "string",
+          "description": "The username."
+         },
+         "Pw": {
+          "type": "string",
+          "description": "The password in plain text. Use HTTPS.",
+          "format": "password"
+         },
+         "Password": {
+          "type": "string",
+          "description": "Used when `Pw` is empty. New clients should send `Pw`.",
+          "format": "password"
+         }
+        },
+        "required": [
+         "Username",
+         "Pw"
+        ]
+       },
+       "example": {
+        "Username": "Lin Zhou",
+        "Pw": "correct-horse-battery"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Signed in.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationResult"
+        },
+        "example": {
+         "AccessToken": "<AccessToken>",
+         "ServerId": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d",
+         "User": {
+          "Name": "Lin Zhou",
+          "Id": "5b0c1f3e-7a42-4d58-9c11-0e6f2a9b7d34",
+          "ServerId": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d",
+          "HasPassword": true,
+          "LastLoginDate": "2026-12-26T12:03:41.0000000Z",
+          "Policy": {
+           "IsAdministrator": false,
+           "IsDisabled": false,
+           "EnableMediaPlayback": true,
+           "EnableContentDownloading": false,
+           "EnableAllFolders": true,
+           "EnabledFolders": [],
+           "SimultaneousStreamLimit": 2,
+           "RemoteClientBitrateLimit": 0
+          }
+         },
+         "SessionInfo": {
+          "Id": "5b0c1f3e-7a42-4d58-9c11-0e6f2a9b7d34_demo-device-1",
+          "UserId": "5b0c1f3e-7a42-4d58-9c11-0e6f2a9b7d34",
+          "UserName": "Lin Zhou",
+          "Client": "Demo Player",
+          "DeviceName": "Living Room",
+          "DeviceId": "demo-device-1",
+          "ApplicationVersion": "1.0",
+          "ServerId": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d"
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No username was given, or the body couldn’t be parsed.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid request body"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "The username or password is wrong. You get the same answer if the user doesn’t exist.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid username or password",
+         "reason": "invalid_credentials"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The password is right, but the account is disabled.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "User is disabled"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The request body is larger than 16 KB.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Login body exceeds 16 KiB"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too many sign-in attempts. Each IP address and each account is allowed 10 failures in 15 minutes; successful sign-ins don’t count. Wait for the number of seconds in `Retry-After`.",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 420
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Too many login attempts. Try again later.",
+         "reason": "login_rate_limited"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "503": {
+      "description": "Sign-in is temporarily unavailable. Please try again later.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Login temporarily unavailable"
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "summary": "Sign in with a username and password",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/Users/{userId}/Authenticate": {
+   "post": {
+    "description": "Same result as [signing in by username](#tag/auth/authenticateByName), and the same attempt limit applies. Useful when your client already knows the user ID and only needs the password again.\n\n- **Access**: no sign-in needed.\n- **Origin**: Emby-compatible.",
+    "operationId": "authenticateById",
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "description": "The user ID, from `User.Id` in an earlier sign-in.",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "example": "5b0c1f3e-7a42-4d58-9c11-0e6f2a9b7d34"
+     },
+     {
+      "name": "Authorization",
+      "in": "header",
+      "description": "Client and device details, in the same format as signing in by username.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Emby Client=\"Demo Player\", Device=\"Living Room\", DeviceId=\"demo-device-1\", Version=\"1.0\""
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "Pw": {
+          "type": "string",
+          "description": "The password in plain text. Use HTTPS.",
+          "format": "password"
+         }
+        },
+        "required": [
+         "Pw"
+        ]
+       },
+       "example": {
+        "Pw": "correct-horse-battery"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Signed in. The body is the same as for signing in by username.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The user ID or the request body is malformed.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid user id"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "The user ID or password is wrong.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid user or password",
+         "reason": "invalid_credentials"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The password is right, but the account is disabled.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "User is disabled"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too many sign-in attempts. Each IP address and each account is allowed 10 failures in 15 minutes; successful sign-ins don’t count. Wait for the number of seconds in `Retry-After`.",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 420
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Too many login attempts. Try again later.",
+         "reason": "login_rate_limited"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "503": {
+      "description": "Sign-in is temporarily unavailable. Please try again later.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Login temporarily unavailable"
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "summary": "Sign in with a user ID and password",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/Sessions/Logout": {
+   "post": {
+    "description": "Revokes the user token used for this request. The user stays signed in on other devices. Calling it with an API key doesn’t delete the key.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
+    "operationId": "logout",
+    "responses": {
+     "204": {
+      "description": "Signed out."
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ReadOnlyKey"
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Sign out",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/Users/Public": {
+   "get": {
+    "description": "Always returns an empty list. FYMS doesn’t reveal usernames before sign-in, so let people type theirs.\n\n- **Access**: no sign-in needed.\n- **Origin**: Emby-compatible.",
+    "operationId": "listPublicUsers",
+    "responses": {
+     "200": {
+      "description": "An empty list.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": []
+       }
+      }
+     }
+    },
+    "security": [],
+    "summary": "List users for the sign-in screen",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/Items/{itemId}/PlaybackInfo": {
+   "get": {
+    "description": "Call this before playing. It returns the versions of the title, their video, audio and subtitle streams, and the playback URLs.\n\nFYMS plays the original file and doesn’t transcode video. Check `SupportsDirectPlay` first, and use `TranscodingUrl` only when it is present. `DirectStreamUrl` and the subtitles’ `DeliveryUrl` contain your token, so keep them out of logs.\n\n- **Access**: a user token. API keys can’t stream by default; an administrator has to turn on **Let API keys stream media**.\n- **Origin**: Emby-compatible.",
+    "operationId": "getPlaybackInfo",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     },
+     {
+      "name": "UserId",
+      "in": "query",
+      "description": "The user ID. Only used for online titles, and it must be the signed-in user.",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "DeviceProfile",
+      "in": "query",
+      "description": "The formats the device supports, as a JSON string. Only used for online titles.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "EnableDirectPlay",
+      "in": "query",
+      "description": "Whether the original file may be played directly. On by default; only affects online titles.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "EnableDirectStream",
+      "in": "query",
+      "description": "Whether direct streaming is allowed. On by default; only affects online titles.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "EnableTranscoding",
+      "in": "query",
+      "description": "Whether an HLS URL may be returned. On by default; only affects online titles, and nothing is actually transcoded.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "AllowVideoStreamCopy",
+      "in": "query",
+      "description": "Whether video may be passed through unchanged. On by default; only affects online titles.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "AllowAudioStreamCopy",
+      "in": "query",
+      "description": "Whether audio may be passed through unchanged. On by default; only affects online titles.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The versions that can be played. The first one is the recommended choice.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlaybackInfo"
+        },
+        "example": {
+         "MediaSources": [
+          {
+           "Id": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+           "Name": "4K HDR REMUX",
+           "Type": "Default",
+           "Protocol": "File",
+           "IsRemote": false,
+           "Path": "/media/movies/Salt Lake Tuning Day (2025)/Salt Lake Tuning Day (2025) - 2160p.mkv",
+           "Container": "mkv",
+           "Size": 30333492000,
+           "Bitrate": 32100000,
+           "RunTimeTicks": 75600000000,
+           "SupportsDirectPlay": true,
+           "SupportsDirectStream": true,
+           "SupportsTranscoding": false,
+           "DirectStreamUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/stream.mkv?MediaSourceId=6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90&Static=true&api_key=<AccessToken>",
+           "DefaultAudioStreamIndex": 1,
+           "DefaultSubtitleStreamIndex": 2,
+           "MediaStreams": [
+            {
+             "Index": 0,
+             "Type": "Video",
+             "Codec": "hevc",
+             "Width": 3840,
+             "Height": 2160,
+             "BitDepth": 10,
+             "VideoRange": "HDR",
+             "AverageFrameRate": 23.976,
+             "IsDefault": true,
+             "IsForced": false,
+             "IsExternal": false
+            },
+            {
+             "Index": 1,
+             "Type": "Audio",
+             "Codec": "truehd",
+             "Language": "chi",
+             "Channels": 8,
+             "SampleRate": 48000,
+             "IsDefault": true,
+             "IsForced": false,
+             "IsExternal": false
+            },
+            {
+             "Index": 2,
+             "Type": "Subtitle",
+             "Codec": "srt",
+             "Language": "chi",
+             "IsDefault": false,
+             "IsForced": false,
+             "IsExternal": true,
+             "DeliveryMethod": "External",
+             "DeliveryUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90/Subtitles/2/Stream.srt?api_key=<AccessToken>"
+            }
+           ],
+           "Chapters": [
+            {
+             "ChapterIndex": 0,
+             "Name": "The Salt Line",
+             "StartPositionTicks": 0,
+             "MarkerType": "Chapter"
+            },
+            {
+             "ChapterIndex": 1,
+             "Name": "The Receiver",
+             "StartPositionTicks": 11000000000,
+             "MarkerType": "Chapter"
+            }
+           ],
+           "FymsResolution": "2160p",
+           "FymsHdrFormat": "HDR10",
+           "FymsPlaybackPositionTicks": 15000000000,
+           "FymsPlayed": false
+          }
+         ],
+         "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The ID doesn’t match any item, or the request is malformed.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Playback refused. Check `reason`: `playback_disabled` means the account isn’t allowed to play, `api_key_not_allowed` means API keys can’t stream, and anything starting with `manual_` is a ban set by an administrator. With no `reason`, the user can’t see this item.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "description": "Too many requests or streams. `simultaneous_streams` is the limit on concurrent streams, `concurrent_transfers` means too many files are being transferred at once, `user_request_rate` and `ip_request_rate` mean requests are coming too fast, and `daily_bytes` means today’s data allowance is used up.",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "…",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "410": {
+      "description": "An online title has been taken down, or its playback session has expired. Request the playback information again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone",
+         "reason": "session_expired"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "The source of an online title can’t be reached right now.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Bad Gateway",
+         "reason": "upstream_unavailable"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "The source of an online title took too long to respond.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gateway Timeout",
+         "reason": "request_timeout"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Get playback information",
+    "tags": [
+     "playback"
+    ]
+   },
+   "post": {
+    "description": "Same result as GET, but you can describe what the device supports in the body. If a value appears in both the query and the body, the query wins. The body is optional and limited to 1 MB.\n\n- **Access**: a user token. API keys can’t stream by default; an administrator has to turn on **Let API keys stream media**.\n- **Origin**: Emby-compatible.",
+    "operationId": "postPlaybackInfo",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     },
+     {
+      "name": "UserId",
+      "in": "query",
+      "description": "The user ID. Only used for online titles, and it must be the signed-in user.",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "DeviceProfile",
+      "in": "query",
+      "description": "The formats the device supports, as a JSON string. Only used for online titles.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "EnableDirectPlay",
+      "in": "query",
+      "description": "Whether the original file may be played directly. On by default; only affects online titles.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "EnableDirectStream",
+      "in": "query",
+      "description": "Whether direct streaming is allowed. On by default; only affects online titles.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "EnableTranscoding",
+      "in": "query",
+      "description": "Whether an HLS URL may be returned. On by default; only affects online titles, and nothing is actually transcoded.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "AllowVideoStreamCopy",
+      "in": "query",
+      "description": "Whether video may be passed through unchanged. On by default; only affects online titles.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "AllowAudioStreamCopy",
+      "in": "query",
+      "description": "Whether audio may be passed through unchanged. On by default; only affects online titles.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlaybackInfoRequest"
+       },
+       "example": {
+        "MediaSourceId": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+        "DeviceProfile": {
+         "DirectPlayProfiles": [
+          {
+           "Type": "Video",
+           "Container": "mkv,mp4",
+           "VideoCodec": "h264,hevc"
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The versions that can be played. The first one is the recommended choice.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlaybackInfo"
+        },
+        "example": {
+         "MediaSources": [
+          {
+           "Id": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+           "Name": "4K HDR REMUX",
+           "Type": "Default",
+           "Protocol": "File",
+           "IsRemote": false,
+           "Path": "/media/movies/Salt Lake Tuning Day (2025)/Salt Lake Tuning Day (2025) - 2160p.mkv",
+           "Container": "mkv",
+           "Size": 30333492000,
+           "Bitrate": 32100000,
+           "RunTimeTicks": 75600000000,
+           "SupportsDirectPlay": true,
+           "SupportsDirectStream": true,
+           "SupportsTranscoding": false,
+           "DirectStreamUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/stream.mkv?MediaSourceId=6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90&Static=true&api_key=<AccessToken>",
+           "DefaultAudioStreamIndex": 1,
+           "DefaultSubtitleStreamIndex": 2,
+           "MediaStreams": [
+            {
+             "Index": 0,
+             "Type": "Video",
+             "Codec": "hevc",
+             "Width": 3840,
+             "Height": 2160,
+             "BitDepth": 10,
+             "VideoRange": "HDR",
+             "AverageFrameRate": 23.976,
+             "IsDefault": true,
+             "IsForced": false,
+             "IsExternal": false
+            },
+            {
+             "Index": 1,
+             "Type": "Audio",
+             "Codec": "truehd",
+             "Language": "chi",
+             "Channels": 8,
+             "SampleRate": 48000,
+             "IsDefault": true,
+             "IsForced": false,
+             "IsExternal": false
+            },
+            {
+             "Index": 2,
+             "Type": "Subtitle",
+             "Codec": "srt",
+             "Language": "chi",
+             "IsDefault": false,
+             "IsForced": false,
+             "IsExternal": true,
+             "DeliveryMethod": "External",
+             "DeliveryUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90/Subtitles/2/Stream.srt?api_key=<AccessToken>"
+            }
+           ],
+           "Chapters": [
+            {
+             "ChapterIndex": 0,
+             "Name": "The Salt Line",
+             "StartPositionTicks": 0,
+             "MarkerType": "Chapter"
+            },
+            {
+             "ChapterIndex": 1,
+             "Name": "The Receiver",
+             "StartPositionTicks": 11000000000,
+             "MarkerType": "Chapter"
+            }
+           ],
+           "FymsResolution": "2160p",
+           "FymsHdrFormat": "HDR10",
+           "FymsPlaybackPositionTicks": 15000000000,
+           "FymsPlayed": false
+          }
+         ],
+         "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The ID doesn’t match any item, or the request is malformed.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Playback refused. Check `reason`: `playback_disabled` means the account isn’t allowed to play, `api_key_not_allowed` means API keys can’t stream, and anything starting with `manual_` is a ban set by an administrator. With no `reason`, the user can’t see this item.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "description": "Too many requests or streams. `simultaneous_streams` is the limit on concurrent streams, `concurrent_transfers` means too many files are being transferred at once, `user_request_rate` and `ip_request_rate` mean requests are coming too fast, and `daily_bytes` means today’s data allowance is used up.",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "…",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "410": {
+      "description": "An online title has been taken down, or its playback session has expired. Request the playback information again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone",
+         "reason": "session_expired"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "The source of an online title can’t be reached right now.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Bad Gateway",
+         "reason": "upstream_unavailable"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "The source of an online title took too long to respond.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gateway Timeout",
+         "reason": "request_timeout"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Get playback information for a device",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Videos/{itemId}/stream": {
+   "get": {
+    "description": "Returns the video file as is, with `Range` support. Prefer `DirectStreamUrl` from the playback information over building the URL yourself. HEAD returns the same headers.\n\n- **Access**: a user token. API keys can’t stream by default; an administrator has to turn on **Let API keys stream media**.\n- **Origin**: Emby-compatible.",
+    "operationId": "streamVideo",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     },
+     {
+      "name": "Static",
+      "in": "query",
+      "description": "Kept for Emby compatibility. FYMS doesn’t transcode video, so you get the original file either way.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "Download",
+      "in": "query",
+      "description": "When `true`, browsers save the file instead of opening it.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/Range"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The whole file.",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "206": {
+      "description": "The part requested with `Range`; `Content-Range` tells you which bytes it is.",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "302": {
+      "description": "The file is elsewhere, for example in cloud storage. Follow `Location`, and don’t send your token to another site."
+     },
+     "400": {
+      "description": "The ID doesn’t match any item, or the request is malformed.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Playback refused. Check `reason`: `playback_disabled` means the account isn’t allowed to play, `api_key_not_allowed` means API keys can’t stream, and anything starting with `manual_` is a ban set by an administrator. With no `reason`, the user can’t see this item.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "416": {
+      "description": "The `Range` is outside the file."
+     },
+     "429": {
+      "description": "Too many requests or streams. `simultaneous_streams` is the limit on concurrent streams, `concurrent_transfers` means too many files are being transferred at once, `user_request_rate` and `ip_request_rate` mean requests are coming too fast, and `daily_bytes` means today’s data allowance is used up.",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "…",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Stream a video",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Videos/{itemId}/stream.{container}": {
+   "get": {
+    "description": "For players that need to see the format in the URL. Otherwise identical to the version without an extension; the extension doesn’t change what you get.\n\n- **Access**: a user token. API keys can’t stream by default; an administrator has to turn on **Let API keys stream media**.\n- **Origin**: Emby-compatible.",
+    "operationId": "streamVideoByContainer",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "name": "container",
+      "in": "path",
+      "required": true,
+      "description": "The extension. Use `Container` from the playback information.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "mkv"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     },
+     {
+      "name": "Static",
+      "in": "query",
+      "description": "Kept for Emby compatibility. FYMS doesn’t transcode video, so you get the original file either way.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "name": "Download",
+      "in": "query",
+      "description": "When `true`, browsers save the file instead of opening it.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/Range"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The whole file.",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "206": {
+      "description": "The part requested with `Range`; `Content-Range` tells you which bytes it is.",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "302": {
+      "description": "The file is elsewhere, for example in cloud storage. Follow `Location`, and don’t send your token to another site."
+     },
+     "400": {
+      "description": "The ID doesn’t match any item, or the request is malformed.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Playback refused. Check `reason`: `playback_disabled` means the account isn’t allowed to play, `api_key_not_allowed` means API keys can’t stream, and anything starting with `manual_` is a ban set by an administrator. With no `reason`, the user can’t see this item.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "416": {
+      "description": "The `Range` is outside the file."
+     },
+     "429": {
+      "description": "Too many requests or streams. `simultaneous_streams` is the limit on concurrent streams, `concurrent_transfers` means too many files are being transferred at once, `user_request_rate` and `ip_request_rate` mean requests are coming too fast, and `daily_bytes` means today’s data allowance is used up.",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "…",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Stream a video, with a file extension",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Videos/{itemId}/trailer": {
+   "get": {
+    "description": "Returns the trailer stored next to the movie, or 404 if there isn’t one.\n\n- **Access**: a user token. API keys can’t stream by default; an administrator has to turn on **Let API keys stream media**.\n- **Origin**: FYMS only.",
+    "operationId": "streamTrailer",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "name": "Download",
+      "in": "query",
+      "description": "When `true`, browsers save the file instead of opening it.",
+      "schema": {
+       "$ref": "#/components/schemas/CompatBoolean"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/Range"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The whole file.",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "206": {
+      "description": "The part requested with `Range`; `Content-Range` tells you which bytes it is.",
+      "content": {
+       "video/x-matroska": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "video/mp4": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "302": {
+      "description": "The file is elsewhere, for example in cloud storage. Follow `Location`, and don’t send your token to another site."
+     },
+     "400": {
+      "description": "The ID doesn’t match any item, or the request is malformed.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Invalid item id"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Playback refused. Check `reason`: `playback_disabled` means the account isn’t allowed to play, `api_key_not_allowed` means API keys can’t stream, and anything starting with `manual_` is a ban set by an administrator. With no `reason`, the user can’t see this item.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Playback disabled",
+         "reason": "playback_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "416": {
+      "description": "The `Range` is outside the file."
+     },
+     "429": {
+      "description": "Too many requests or streams. `simultaneous_streams` is the limit on concurrent streams, `concurrent_transfers` means too many files are being transferred at once, `user_request_rate` and `ip_request_rate` mean requests are coming too fast, and `daily_bytes` means today’s data allowance is used up.",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "…",
+         "reason": "simultaneous_streams",
+         "code": "too_many_streams"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Stream the local trailer",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Items/{itemId}/Download": {
+   "get": {
+    "description": "Checks permission, then redirects to the stream. Video downloads are off by default: they must be turned on for the server and allowed for the user. Songs aren’t affected by that setting.\n\nThe redirect URL contains your token, so keep it out of logs.\n\n- **Access**: a user token. API keys can’t stream by default; an administrator has to turn on **Let API keys stream media**.\n- **Origin**: Emby-compatible.",
+    "operationId": "downloadItem",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/PlaySessionId"
+     }
+    ],
+    "responses": {
+     "302": {
+      "description": "Follow `Location` to download."
+     },
+     "400": {
+      "description": "Shows and seasons have no single file. Download the episodes instead.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "…",
+         "reason": "not_downloadable"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "Downloads are turned off (`download_disabled`), or this user isn’t allowed to download (`download_not_allowed`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "…",
+         "reason": "download_disabled"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Download the original file",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Items/{itemId}/Chapters": {
+   "get": {
+    "description": "If `Ready` is `false`, the file is still being analyzed; ask again in a few seconds. Only an empty list with `Ready` set to `true` means there are no chapters.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: FYMS only.\n- **Experimental**: fields and behavior may change.",
+    "operationId": "getChapters",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The chapters.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "Ready": {
+           "type": "boolean",
+           "description": "Whether the file has been analyzed."
+          },
+          "Chapters": {
+           "type": "array",
+           "description": "Chapters in order.",
+           "items": {
+            "$ref": "#/components/schemas/Chapter"
+           }
+          },
+          "PreviewUrl": {
+           "type": "string",
+           "description": "The URL of the seek preview images. Missing if there are none."
+          }
+         },
+         "required": [
+          "Ready",
+          "Chapters"
+         ]
+        },
+        "example": {
+         "Ready": true,
+         "Chapters": [
+          {
+           "ChapterIndex": 0,
+           "Name": "The Salt Line",
+           "StartPositionTicks": 0,
+           "MarkerType": "Chapter"
+          },
+          {
+           "ChapterIndex": 1,
+           "Name": "The Receiver",
+           "StartPositionTicks": 11000000000,
+           "MarkerType": "Chapter"
+          },
+          {
+           "ChapterIndex": 2,
+           "Name": "Prongs in the Mist",
+           "StartPositionTicks": 23160000000,
+           "MarkerType": "Chapter"
+          }
+         ],
+         "PreviewUrl": "/Videos/e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813/index.bif"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Get chapters",
+    "tags": [
+     "playback"
+    ],
+    "x-badges": [
+     {
+      "name": "Experimental"
+     }
+    ]
+   }
+  },
+  "/Videos/{itemId}/index.bif": {
+   "get": {
+    "description": "Returns the BIF file stored next to the video, which holds a frame every few seconds. FYMS doesn’t create previews, so you get 404 if there is no file. `Range` is supported, so you can fetch only the frames you need.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
+    "operationId": "getPreviewImages",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/ItemId"
+     },
+     {
+      "$ref": "#/components/parameters/MediaSourceId"
+     },
+     {
+      "$ref": "#/components/parameters/Range"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The whole BIF file.",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "206": {
+      "description": "The part requested with `Range`.",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "description": "The item doesn’t exist or has no preview images.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "No preview images"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Get seek preview images",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Sessions/Playing": {
+   "post": {
+    "description": "Send this once the picture actually appears. After that, report progress about every 10 seconds, and whenever the user pauses, resumes or seeks. Starting another title on the same device ends the previous one.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
+    "operationId": "reportPlaybackStart",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ItemId": {
+          "type": "string",
+          "description": "The item ID."
+         },
+         "MediaSourceId": {
+          "type": "string",
+          "description": "The version being played. Always send it when there is more than one, or progress is saved against the default version."
+         },
+         "PlaySessionId": {
+          "type": "string",
+          "description": "The session ID returned with the playback information."
+         },
+         "PositionTicks": {
+          "type": "integer",
+          "description": "The playback position in ticks. One second is 10,000,000 ticks.",
+          "format": "int64"
+         },
+         "IsPaused": {
+          "type": "boolean",
+          "description": "Whether playback is paused."
+         },
+         "PlayMethod": {
+          "type": "string",
+          "description": "How the file is being played. Shown in the admin area’s session list.",
+          "enum": [
+           "DirectPlay",
+           "DirectStream",
+           "Transcode"
+          ]
+         },
+         "EventName": {
+          "type": "string",
+          "description": "`pause` or `unpause` overrides `IsPaused`. Only used in progress reports."
+         }
+        },
+        "required": [
+         "ItemId"
+        ]
+       },
+       "example": {
+        "ItemId": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813",
+        "MediaSourceId": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+        "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60",
+        "PositionTicks": 0,
+        "IsPaused": false,
+        "PlayMethod": "DirectPlay"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Recorded."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ReadOnlyKey"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "410": {
+      "description": "The playback session of an online title has expired. Request the playback information again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Report playback start",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Sessions/Playing/Progress": {
+   "post": {
+    "description": "Progress feeds Continue watching and the admin area’s live view. Without `PositionTicks`, only the paused state changes.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
+    "operationId": "reportPlaybackProgress",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ItemId": {
+          "type": "string",
+          "description": "The item ID."
+         },
+         "MediaSourceId": {
+          "type": "string",
+          "description": "The version being played. Always send it when there is more than one, or progress is saved against the default version."
+         },
+         "PlaySessionId": {
+          "type": "string",
+          "description": "The session ID returned with the playback information."
+         },
+         "PositionTicks": {
+          "type": "integer",
+          "description": "The playback position in ticks. One second is 10,000,000 ticks.",
+          "format": "int64"
+         },
+         "IsPaused": {
+          "type": "boolean",
+          "description": "Whether playback is paused."
+         },
+         "PlayMethod": {
+          "type": "string",
+          "description": "How the file is being played. Shown in the admin area’s session list.",
+          "enum": [
+           "DirectPlay",
+           "DirectStream",
+           "Transcode"
+          ]
+         },
+         "EventName": {
+          "type": "string",
+          "description": "`pause` or `unpause` overrides `IsPaused`. Only used in progress reports."
+         }
+        },
+        "required": [
+         "ItemId"
+        ]
+       },
+       "example": {
+        "ItemId": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813",
+        "MediaSourceId": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+        "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60",
+        "PositionTicks": 15000000000,
+        "IsPaused": false,
+        "PlayMethod": "DirectPlay"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Recorded."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ReadOnlyKey"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "410": {
+      "description": "The playback session of an online title has expired. Request the playback information again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Report playback progress",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Sessions/Playing/Stopped": {
+   "post": {
+    "description": "Send this when playback stops, the title changes or the player closes. Reaching 90% marks the title watched; administrators can change that threshold. The first time a file is played, its duration may not be known yet, and then it isn’t marked automatically. If you don’t report a stop, the stream keeps counting toward the limit for a while.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
+    "operationId": "reportPlaybackStopped",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ItemId": {
+          "type": "string",
+          "description": "The item ID."
+         },
+         "MediaSourceId": {
+          "type": "string",
+          "description": "The version being played. Always send it when there is more than one, or progress is saved against the default version."
+         },
+         "PlaySessionId": {
+          "type": "string",
+          "description": "The session ID returned with the playback information."
+         },
+         "PositionTicks": {
+          "type": "integer",
+          "description": "The playback position in ticks. One second is 10,000,000 ticks.",
+          "format": "int64"
+         },
+         "IsPaused": {
+          "type": "boolean",
+          "description": "Whether playback is paused."
+         },
+         "PlayMethod": {
+          "type": "string",
+          "description": "How the file is being played. Shown in the admin area’s session list.",
+          "enum": [
+           "DirectPlay",
+           "DirectStream",
+           "Transcode"
+          ]
+         },
+         "EventName": {
+          "type": "string",
+          "description": "`pause` or `unpause` overrides `IsPaused`. Only used in progress reports."
+         }
+        },
+        "required": [
+         "ItemId"
+        ]
+       },
+       "example": {
+        "ItemId": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813",
+        "MediaSourceId": "6f1f7a52-3c0e-4f0c-9b6e-2d5a8c1e7b90",
+        "PlaySessionId": "4f7a1c9be2d84a6f9c3e5b7d1a2f8e60",
+        "PositionTicks": 73000000000
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Recorded."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ReadOnlyKey"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "410": {
+      "description": "The playback session of an online title has expired. Request the playback information again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Gone"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Report playback stop",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/Sessions/Capabilities/Full": {
+   "post": {
+    "description": "Lets administrators pause or stop playback and send messages from the admin area. Open the [live connection](#tag/playback/openSocket) first, then declare what you support. Remote control is off by default; while it is off, this endpoint still returns 204 but records nothing.\n\n- **Access**: user tokens only. API keys are not accepted.\n- **Origin**: Emby-compatible.",
+    "operationId": "declareCapabilities",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "PlayableMediaTypes": {
+          "type": "array",
+          "description": "Playable media types, such as `Video` and `Audio`. A comma-separated string also works.",
+          "items": {
+           "type": "string"
+          }
+         },
+         "SupportedCommands": {
+          "type": "array",
+          "description": "Supported commands. Messages are only sent if this includes `DisplayMessage`.",
+          "items": {
+           "type": "string"
+          }
+         },
+         "SupportsMediaControl": {
+          "type": "boolean",
+          "description": "Whether pause, resume, stop and seek are supported."
+         }
+        }
+       },
+       "example": {
+        "PlayableMediaTypes": [
+         "Video",
+         "Audio"
+        ],
+        "SupportedCommands": [
+         "DisplayMessage"
+        ],
+        "SupportsMediaControl": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Received."
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Declare supported commands",
+    "tags": [
+     "playback"
+    ]
+   }
+  },
+  "/embywebsocket": {
+   "get": {
+    "description": "A WebSocket that delivers an administrator’s `Playstate` commands (pause, resume, stop, seek) and `GeneralCommand` messages. Browsers can’t set headers on a WebSocket, so put the token in the `api_key` query parameter.\n\nThe client may send `{\"MessageType\":\"KeepAlive\"}` and gets the same message back; anything else is ignored. Each user can have up to 10 connections. Jellyfin’s `/socket` works too.\n\n- **Access**: user tokens only. API keys are not accepted.\n- **Origin**: Emby-compatible.",
+    "operationId": "openSocket",
+    "parameters": [
+     {
+      "name": "deviceId",
+      "in": "query",
+      "required": true,
+      "description": "The device ID. It must match the one used for sign-in and progress reports.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "demo-device-1"
+     }
+    ],
+    "responses": {
+     "101": {
+      "description": "The connection is open."
+     },
+     "400": {
+      "description": "No device ID was given.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "deviceId required"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "description": "API keys can’t be used here.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Login session required"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Remote control is turned off.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Not Found"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too many connections.",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+         "type": "integer"
+        },
+        "example": 60
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "message": "Too many connections",
+         "reason": "too_many_connections"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "Token": []
+     },
+     {
+      "EmbyAuthorization": []
+     }
+    ],
+    "summary": "Open the live connection",
+    "tags": [
+     "playback"
+    ]
+   }
+  }
+ },
+ "tags": [
+  {
+   "description": "Exchange a username and password for a user token, and revoke it on sign-out.",
+   "name": "auth",
+   "x-displayName": "Sign-in"
+  },
+  {
+   "description": "Get playback URLs, stream video, read chapters and report progress.",
+   "name": "playback",
+   "x-displayName": "Playback"
+  }
+ ]
+}

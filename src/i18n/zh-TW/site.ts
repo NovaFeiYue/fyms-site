@@ -13,6 +13,7 @@ export const site: Copy['site'] = {
     ['快速開始', 'start/install/'],
     ['文件', 'guide/libraries/'],
     ['外掛開發', 'plugins/overview/'],
+    ['API', 'api/'],
     ['更新日誌', 'changelog/'],
   ],
   foot: [

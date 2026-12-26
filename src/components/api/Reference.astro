@@ -1,0 +1,57 @@
+---
+// 接口参考。页头、深浅色和语言切换与文档相同，正文由 Scalar 在浏览器里画。画出来之前先给一份静态的接口列表，没有脚本也能看
+import { readFileSync } from 'node:fs'
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { apiText } from '../../data/api-text'
+import { fill } from '../../i18n/format'
+import { config, linkTo, localeOf, to } from '../../lib'
+
+const locale = localeOf(Astro.url.pathname)
+const text = apiText(locale)
+const link = linkTo(locale)
+const file = `api/openapi.${locale}.json`
+interface Operation { summary: string; operationId: string; tags: string[] }
+const spec = JSON.parse(readFileSync(`public/${file}`, 'utf8')) as {
+  info: { version: string }
+  tags: { name: string; 'x-displayName': string; description: string }[]
+  paths: Record<string, Record<string, Operation>>
+}
+const rows = Object.entries(spec.paths).flatMap(([path, item]) => Object.entries(item).map(([method, one]) => ({ path, method, ...one })))
+const version = spec.info.version === 'next' ? fill(text.next, { latest: config.latest.version }) : spec.info.version
+---
+<StarlightPage frontmatter={{ title: text.title, description: text.description, template: 'splash', pagefind: false, lastUpdated: false }} hasSidebar={false}>
+  <div class="api-top not-content" data-api-top>
+    <p class="api-lead">
+      {fill(text.version, { version })} · {text.intro}<a href={link('api/')}>{text.start}</a>{text.introEnd}
+      <a href={to(file)} download={`fyms-openapi.${locale}.json`}>{text.download}</a>
+    </p>
+    <form class="api-connect" data-api-connect hidden>
+      <strong>{text.connect}</strong>
+      <div class="api-fields">
+        {/* 输入框没有 name：万一脚本没接住提交，内容也不会进网址 */}
+        <label><span>{text.address}</span><input data-api-address type="url" inputmode="url" placeholder="https://fyms.example.com" autocomplete="off" autocapitalize="off" spellcheck="false" required /></label>
+        <label><span>{text.token}</span><input data-api-token type="password" placeholder={text.optional} autocomplete="off" /></label>
+        <div class="api-buttons"><button type="submit">{text.use}</button><button type="button" class="plain" data-api-clear>{text.clear}</button></div>
+      </div>
+      <p class="api-status" data-api-status role="status" hidden></p>
+      <p class="api-privacy">{text.privacy}</p>
+    </form>
+  </div>
+  <div class="api-body not-content" data-api-reference data-spec={to(file)} data-locale={locale} data-text={JSON.stringify(text)}>
+    <p class="api-loading" data-api-loading>{text.loading}</p>
+    <noscript><style is:inline>.api-loading {'{ display: none }'}</style><p>{text.noscript}</p></noscript>
+    {spec.tags.map(tag => (
+      <section class="api-list">
+        <h2>{tag['x-displayName']}</h2>
+        <p>{tag.description}</p>
+        <ul>{rows.filter(row => row.tags[0] === tag.name).map(row => <li><code>{row.method.toUpperCase()}</code> <code>{row.path}</code> {row.summary}</li>)}</ul>
+      </section>
+    ))}
+  </div>
+</StarlightPage>
+<style is:global>
+  @import '../../styles/api.css';
+</style>
+<script>
+  import '../../scripts/api-reference'
+</script>

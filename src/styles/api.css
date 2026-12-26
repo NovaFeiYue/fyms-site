@@ -1,0 +1,70 @@
+/* 接口参考页。颜色都取自文档的变量，深浅两套一起换 */
+.api-top { display: grid; gap: 1.1rem; }
+.api-lead { margin: 0; color: var(--sl-color-gray-3); line-height: 1.8; }
+.api-lead a { color: var(--sl-color-text-accent); text-underline-offset: 0.25em; }
+.api-lead a[download] { margin-inline-start: 0.6em; white-space: nowrap; }
+.api-connect { display: grid; gap: 0.7rem; padding: 1.1rem 1.25rem; border: 1px solid var(--sl-color-hairline); border-radius: var(--radius-md); background: var(--sl-color-gray-6); }
+.api-connect[hidden], .api-status[hidden] { display: none; }
+.api-connect strong { color: var(--sl-color-white); }
+.api-fields { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 0.8rem; align-items: end; }
+.api-fields label { display: grid; gap: 0.35rem; font-size: 0.875rem; color: var(--sl-color-gray-3); }
+.api-fields input { width: 100%; min-height: 42px; padding: 0 0.8rem; border: 1px solid var(--sl-color-gray-5); border-radius: var(--radius-sm); background: var(--sl-color-bg); color: var(--sl-color-white); font: 16px/1.4 var(--sans); }
+.api-fields input::placeholder { color: var(--sl-color-gray-3); opacity: 1; }
+.api-buttons { display: flex; gap: 0.5rem; }
+.api-buttons button { min-height: 42px; padding: 0 1.1rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--sl-color-white); color: var(--sl-color-black); font: 600 0.94rem/1 var(--sans); cursor: pointer; white-space: nowrap; }
+.api-buttons .plain { background: none; border-color: var(--sl-color-gray-5); color: var(--sl-color-gray-1); font-weight: 500; }
+.api-status { margin: 0; line-height: 1.7; color: var(--sl-color-gray-2); }
+.api-status[data-kind='ok']::before { content: '✓ '; color: #22a35a; }
+.api-status[data-kind='bad'] { color: var(--sl-color-text-accent); }
+.api-privacy { margin: 0; font-size: 0.84rem; line-height: 1.7; color: var(--sl-color-gray-3); }
+
+.api-list h2 { margin: 2rem 0 0.4rem; font-size: 1.2rem; color: var(--sl-color-white); }
+.api-list p { margin: 0 0 0.6rem; color: var(--sl-color-gray-3); }
+.api-list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+.api-list code { font-size: 0.86em; overflow-wrap: anywhere; }
+
+/* 这一页用满宽度，左边让给 Scalar 的目录 */
+body:has(.api-body) { --sl-content-width: 100%; }
+body:has(.api-body) .main-frame { padding-inline: 0; }
+body:has(.api-body) .content-panel { padding-inline: clamp(1rem, 2.4vw, 2rem); }
+body:has(.api-body) .content-panel + .content-panel { border-top: 0; padding-top: 0; }
+body:has(.api-body) .sl-container { max-width: none; margin-inline: 0; }
+.api-body:has(.api-scalar) { margin: 1.6rem calc(-1 * clamp(1rem, 2.4vw, 2rem)) 0; border-block: 1px solid var(--sl-color-hairline); }
+
+.api-scalar {
+  --scalar-custom-header-height: var(--sl-nav-height);
+  --scalar-font: var(--sans);
+  --scalar-font-code: var(--mono);
+  --scalar-radius: 8px;
+  --scalar-radius-lg: 12px;
+}
+.api-scalar, .light-mode .api-scalar, .dark-mode .api-scalar, .scalar-app {
+  --scalar-background-1: var(--sl-color-bg);
+  --scalar-background-2: var(--sl-color-bg-sidebar);
+  --scalar-background-3: var(--sl-color-gray-6);
+  --scalar-background-accent: var(--sl-color-accent-low);
+  --scalar-color-1: var(--sl-color-white);
+  --scalar-color-2: var(--sl-color-gray-2);
+  --scalar-color-3: var(--sl-color-gray-3);
+  --scalar-color-accent: var(--sl-color-text-accent);
+  --scalar-border-color: var(--sl-color-gray-5);
+  --scalar-sidebar-background-1: var(--sl-color-bg-sidebar);
+  --scalar-sidebar-color-1: var(--sl-color-white);
+  --scalar-sidebar-color-2: var(--sl-color-gray-2);
+  --scalar-sidebar-color-active: var(--sl-color-white);
+  --scalar-sidebar-item-active-background: var(--sl-color-gray-6);
+  --scalar-sidebar-item-hover-background: var(--sl-color-gray-6);
+  --scalar-sidebar-border-color: var(--sl-color-hairline);
+  --scalar-sidebar-search-background: var(--sl-color-bg);
+  --scalar-sidebar-search-border-color: var(--sl-color-gray-5);
+  --scalar-sidebar-search-color: var(--sl-color-gray-3);
+}
+
+@media (max-width: 50rem) {
+  .api-fields { grid-template-columns: minmax(0, 1fr); }
+  .api-buttons button { flex: 1; }
+}
+
+/* 服务器和令牌在页面上方填，不再放一份。版本也写在上方 */
+.api-scalar :is(.scalar-reference-intro-auth, .scalar-reference-intro-server) { display: none; }
+.api-scalar .introduction-section .badge { display: none; }

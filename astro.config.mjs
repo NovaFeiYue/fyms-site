@@ -47,6 +47,7 @@ export default defineConfig({
         group('音乐', '音樂', 'Music', ['guide/music-library', 'guide/music-listen', 'guide/music-online', 'guide/music-apps']),
         group('管理', '管理', 'Administration', ['guide/users', 'guide/activity', 'guide/backup', 'guide/plugins', 'guide/assistant', 'guide/migrate', 'guide/reference']),
         group('插件开发', '外掛開發', 'Plugin development', ['plugins/overview', 'plugins/quickstart', 'plugins/api', 'plugins/permissions', 'plugins/repository']),
+        group('API', 'API', 'API', ['api', 'api/auth', 'api/requests', 'api/webhooks', 'api/versions', { label: 'API 参考', translations: { 'zh-TW': 'API 參考', en: 'API reference' }, link: '/api/reference/' }]),
         group('其他', '其他', 'More', ['faq', 'changelog']),
       ],
     }),

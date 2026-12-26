@@ -12,6 +12,7 @@ export const site = {
     ['快速开始', 'start/install/'],
     ['文档', 'guide/libraries/'],
     ['插件开发', 'plugins/overview/'],
+    ['API', 'api/'],
     ['更新日志', 'changelog/'],
   ],
   foot: [

@@ -29,6 +29,7 @@ npm run dev
 | `src/content/docs/` | 文档。简体中文直接放在这里，繁体中文在 `zh-hant/`，英文在 `en/` |
 | `src/assets/shots/` | 截图，按「名字-深浅-设备」命名，繁中和英文在最后加 `-zh-hant`、`-en` |
 | `public/docker-compose.yml`、`public/init-db.sh` | 安装时下载的两个文件，和 FYMS 发布时用的一致 |
+| `public/api/` | 接口参考用的 OpenAPI 文件，三种语言，由 FYMS 主仓库生成，不要在这里直接改 |
 | `scripts/` | 检查、同步插件文档、裁标题字体 |
 
 插件开发里的四篇以 [fyms-plugins](https://github.com/NovaFeiYue/fyms-plugins) 的 `docs/` 为准，用 `node scripts/sync-plugin-docs.mjs` 同步，不要在这里直接改。繁体中文和英文的译文在本仓库里维护，同步后要跟着更新。标题里用了新的字，先运行 `node scripts/title-chars.mjs --write`，再用 `scripts/fonts.py` 重裁字体。

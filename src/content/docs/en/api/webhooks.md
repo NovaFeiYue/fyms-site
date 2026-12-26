@@ -1,0 +1,50 @@
+---
+title: Webhook notifications
+description: Subscribe to events, the request format, retries, and how to check that a request came from your server.
+---
+
+FYMS sends a POST request to an address you choose when a title is added, someone plays something or a backup fails. Create subscriptions under **System → Server settings → Webhook → Outgoing notifications**, or through the API. Both need administrator access.
+
+## Events
+
+| Event | Sent when |
+| --- | --- |
+| `library.new` | A new title or episode is added |
+| `library.deleted` | A title is removed from a library |
+| `playback.start`, `playback.pause`, `playback.unpause`, `playback.stop` | A video starts, pauses, resumes or stops |
+| `item.markplayed`, `item.markunplayed` | A user marks something watched or unwatched |
+| `item.rate` | A user adds or removes a favorite |
+| `system.backupproblem` | A backup fails, or hasn’t succeeded for too long |
+| `system.notificationtest` | Someone selects **Test** |
+
+If you choose no events, you get `library.new` and `library.deleted`. Songs don’t send notifications.
+
+## The request
+
+The body is JSON in the same format as Emby notifications:
+
+```json
+{
+  "Title": "New media added",
+  "Date": "2026-12-26T12:03:41.0000000Z",
+  "Event": "library.new",
+  "Server": { "Name": "FYMS", "Id": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d", "Version": "1.11.0" },
+  "Item": { "Id": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813", "Name": "Salt Lake Tuning Day", "Type": "Movie", "ProductionYear": 2025 }
+}
+```
+
+Playback events also carry `User`, `Session` and `PlaybackInfo`. In `library.deleted`, `Item` includes the file path on your server, so remove it before passing the event on.
+
+## Retries
+
+Any 2xx status means you received it. After any other status, a timeout or a connection failure, FYMS tries again 2, 4 and 8 seconds later, then gives up. The same event can arrive twice, so record it before acting on it. Notifications that haven’t gone out are lost if FYMS restarts.
+
+## Check where it came from
+
+Requests aren’t signed at the moment. Put a random string in the address, check it when a request arrives, and use HTTPS:
+
+```text
+https://hooks.example.com/fyms?key=<at least 32 random characters>
+```
+
+Administrators who can list subscriptions can see this address. If it leaks, replace the string and update the subscription.
