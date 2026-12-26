@@ -17,29 +17,57 @@ The top right corner of the admin interface shows your version. Select it, then 
 
 ## Back up
 
-With SQLite, stop the gateway first, then copy the whole `data` folder:
+Run these commands in the directory containing `docker-compose.yml`. They support the `gateway` service with `data` from the [installation guide](../install/) and the older `emby-gateway` service with `gateway-data`. Start with the gateway running an image pulled from a registry. Use an account that can run Docker, read and write the data directory and preserve file ownership.
+
+For PostgreSQL, leave the `postgres` service running. The commands use the `gateway` database and read `POSTGRES_USER` from the container. This role must own the database and have permission to create databases. Adjust the commands if you use other service names, database names, directories or an external database.
+
+Move any previous `gateway-backup` directory to a safe place. These commands record the running image digest, stop the gateway and archive its data directory. For PostgreSQL they also export the database and check that the archive contents can be listed.
 
 ```bash
-docker compose stop gateway
-sudo tar -czf gateway-data-$(date +%F).tar.gz data
-docker compose start gateway
+(
+  set -eu
+  umask 077
+  gw=gateway
+  data=data
+  services=$(docker compose config --services)
+  if echo "$services" | grep -qx emby-gateway; then
+    gw=emby-gateway
+    data=gateway-data
+  fi
+  mkdir gateway-backup
+  cp docker-compose.yml gateway-backup/
+  if [ -f .env ]; then cp .env gateway-backup/; fi
+  id=$(docker compose ps -q "$gw")
+  image=$(docker inspect --format '{{.Image}}' "$id")
+  digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
+  printf 'services:\n  %s:\n    image: %s\n' "$gw" "$digest" > gateway-backup/rollback.yml
+  docker compose stop "$gw"
+  tar -czf gateway-backup/data.tar.gz "$data"
+  if echo "$services" | grep -qx postgres; then
+    role=$(docker compose exec -T postgres printenv POSTGRES_USER)
+    docker compose exec -T postgres pg_dump -U "$role" -Fc gateway > gateway-backup/gateway.dump
+    docker compose exec -T postgres pg_restore -l < gateway-backup/gateway.dump > /dev/null
+  fi
+  touch gateway-backup/complete
+)
 ```
 
-With PostgreSQL, export the database, and back up the license files in `data`:
-
-```bash
-docker compose exec -T postgres pg_dump -U gateway -Fc gateway > gateway-$(date +%F).dump
-sudo tar -czf gateway-data-$(date +%F).tar.gz data
-```
-
-Backups contain the credentials for your storage and cloud drives, so keep them somewhere safe. If you’ve set `GATEWAY_CFG_ENC_KEY` or `GATEWAY_ADMIN_DATA_KEY`, save `docker-compose.yml` and `.env` too.
+Continue only if the commands succeed and `gateway-backup/complete` exists. Store the backup securely because it contains credentials and license files. If you only wanted a backup, run `docker compose start` to resume service.
 
 ## Upgrade
 
+Complete the backup above. Set the gateway `image` in `docker-compose.yml` to the target version, for example `%gateway-image%:v2.1.0`. Keep the service name and volume mounts unchanged.
+
 ```bash
-docker compose pull gateway
-docker compose up -d gateway
-docker compose logs --tail 50 gateway
+(
+  set -eu
+  test -f gateway-backup/complete
+  gw=gateway
+  if docker compose config --services | grep -qx emby-gateway; then gw=emby-gateway; fi
+  docker compose pull "$gw"
+  docker compose up -d --no-deps "$gw"
+  docker compose ps
+)
 ```
 
 Videos playing from a direct link aren’t affected by the upgrade. Those going through the gateway are interrupted.
@@ -65,19 +93,50 @@ Older versions had only one admin password. The first time the new version start
 
 If no admin password was set, no account is created. After the upgrade, [create an administrator](../install/#install) on the command line.
 
+Check ⟦可信代理白名单⟧, notification channels and paid IP location settings after upgrading. Older versions using PostgreSQL could fail to load these settings after a restart. Values still in the database appear again or show as configured. If you saved empty values in the old version, enter the missing settings again.
+
 ## Roll back
 
-1. Stop the gateway.
-2. In `docker-compose.yml`, change the image back to the version you had, such as `%gateway-image%:v2.0.1`.
-3. Restore the backup from before the upgrade. With PostgreSQL, run:
+Use the pre-upgrade backup you made above. These steps assume you have no Compose override file. Keep `gateway-backup` in the project directory and allow enough space for an extra copy of the database and data directory.
 
-   ```bash
-   docker compose exec -T postgres pg_restore -U gateway -d gateway --clean --if-exists < gateway-2026-12-26.dump
-   ```
+For PostgreSQL, disconnect other clients from the `gateway` database. Make sure the names `gateway_restore` and `gateway_after_upgrade` are available. Views added in the new version can prevent an in-place restore. The commands stop the gateway, restore the backup into a new empty database and swap database names only after the restore succeeds. SQLite is restored with the data directory.
 
-4. Run `docker compose up -d`.
+```bash
+(
+  set -eu
+  test -f gateway-backup/complete
+  test ! -e docker-compose.override.yml
+  test ! -e docker-compose.override.yaml
+  gw=gateway
+  data=data
+  services=$(docker compose config --services)
+  if echo "$services" | grep -qx emby-gateway; then
+    gw=emby-gateway
+    data=gateway-data
+  fi
+  test ! -e "$data.after-upgrade"
+  docker compose stop "$gw"
+  if echo "$services" | grep -qx postgres; then
+    role=$(docker compose exec -T postgres printenv POSTGRES_USER)
+    docker compose exec -T postgres createdb -U "$role" -T template0 gateway_restore
+    docker compose exec -T postgres pg_restore -U "$role" -d gateway_restore \
+      --single-transaction --exit-on-error < gateway-backup/gateway.dump
+    docker compose exec -T postgres psql -U "$role" -d postgres -v ON_ERROR_STOP=1 \
+      -c 'BEGIN; ALTER DATABASE gateway RENAME TO gateway_after_upgrade; ALTER DATABASE gateway_restore RENAME TO gateway; COMMIT;'
+  fi
+  mv "$data" "$data.after-upgrade"
+  tar -xzf gateway-backup/data.tar.gz
+  cp gateway-backup/docker-compose.yml .
+  if [ -f gateway-backup/.env ]; then cp gateway-backup/.env .; fi
+  cp gateway-backup/rollback.yml docker-compose.override.yml
+  docker compose up -d --no-deps "$gw"
+  docker compose ps
+)
+```
 
-You lose any settings you changed and logs recorded since the upgrade.
+If a step fails, stop and check the current database and directory names before doing anything else. Do not rerun the entire block. After a successful rollback, sign in with your old password and check the version, settings, request logs and statistics. The restored gateway contains data up to the time of the backup. Keep the backup, the upgraded database `gateway_after_upgrade` and the `data.after-upgrade` or `gateway-data.after-upgrade` directory until you have verified the result.
+
+The generated `docker-compose.override.yml` pins the pre-upgrade image. Before your next upgrade, back up the current installation and then move this override file out of the project directory.
 
 ## Move to a new host
 

@@ -17,29 +17,57 @@ description: 查看当前版本，备份数据库和授权文件，升级到新�
 
 ## 备份
 
-使用 SQLite 时，先停止网关，再复制整个 `data` 目录：
+在 `docker-compose.yml` 所在目录执行。下面的命令适用于[安装页](../install/)的 `gateway` 服务和旧模板的 `emby-gateway` 服务，分别使用 `data` 和 `gateway-data` 目录。网关须正在运行，镜像从仓库拉取。请使用有权操作 Docker、读写数据目录和保留文件属主的账号。
+
+使用 PostgreSQL 时，保持 `postgres` 服务运行。示例的数据库名为 `gateway`，命令从容器读取 `POSTGRES_USER`。该角色须拥有数据库并有建库权限。自定义服务名、库名、目录或外部数据库需要相应调整命令。
+
+每次备份前，把上次的 `gateway-backup` 目录移到安全位置。下面的命令会记录当前镜像摘要、停止网关、打包数据目录，用 PostgreSQL 时还会导出数据库并检查备份清单。
 
 ```bash
-docker compose stop gateway
-sudo tar -czf gateway-data-$(date +%F).tar.gz data
-docker compose start gateway
+(
+  set -eu
+  umask 077
+  gw=gateway
+  data=data
+  services=$(docker compose config --services)
+  if echo "$services" | grep -qx emby-gateway; then
+    gw=emby-gateway
+    data=gateway-data
+  fi
+  mkdir gateway-backup
+  cp docker-compose.yml gateway-backup/
+  if [ -f .env ]; then cp .env gateway-backup/; fi
+  id=$(docker compose ps -q "$gw")
+  image=$(docker inspect --format '{{.Image}}' "$id")
+  digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
+  printf 'services:\n  %s:\n    image: %s\n' "$gw" "$digest" > gateway-backup/rollback.yml
+  docker compose stop "$gw"
+  tar -czf gateway-backup/data.tar.gz "$data"
+  if echo "$services" | grep -qx postgres; then
+    role=$(docker compose exec -T postgres printenv POSTGRES_USER)
+    docker compose exec -T postgres pg_dump -U "$role" -Fc gateway > gateway-backup/gateway.dump
+    docker compose exec -T postgres pg_restore -l < gateway-backup/gateway.dump > /dev/null
+  fi
+  touch gateway-backup/complete
+)
 ```
 
-使用 PostgreSQL 时，导出数据库，并备份 `data` 目录中的授权文件：
-
-```bash
-docker compose exec -T postgres pg_dump -U gateway -Fc gateway > gateway-$(date +%F).dump
-sudo tar -czf gateway-data-$(date +%F).tar.gz data
-```
-
-备份中包含存储和网盘的凭据，存放在安全的位置。设置过 `GATEWAY_CFG_ENC_KEY` 或 `GATEWAY_ADMIN_DATA_KEY` 的，同时保存 `docker-compose.yml` 和 `.env`。
+确认没有报错且生成了 `gateway-backup/complete` 再继续。备份含凭据和授权文件，请妥善保管。只做备份时，用 `docker compose start` 恢复服务。
 
 ## 升级
 
+先完成上面的备份。把 `docker-compose.yml` 中网关的 `image` 改为目标版本，例如 `%gateway-image%:v2.1.0`。保留原服务名和数据挂载。
+
 ```bash
-docker compose pull gateway
-docker compose up -d gateway
-docker compose logs --tail 50 gateway
+(
+  set -eu
+  test -f gateway-backup/complete
+  gw=gateway
+  if docker compose config --services | grep -qx emby-gateway; then gw=emby-gateway; fi
+  docker compose pull "$gw"
+  docker compose up -d --no-deps "$gw"
+  docker compose ps
+)
 ```
 
 升级过程中，正在使用直链播放的影片不受影响，经过网关的会中断。
@@ -65,19 +93,50 @@ docker compose logs --tail 50 gateway
 
 旧版本没有设置管理密码时，不会创建账号，升级后要用命令行[创建管理员](../install/#安装步骤)。
 
+升级后检查「可信代理白名单」、通知渠道和 IP 归属地付费接口。旧版使用 PostgreSQL 时，重启可能读不到这些设置。库里仍有的值会重新显示或显示为已设置。如果在旧版用空值再次保存过，升级后要重新填写缺失项。
+
 ## 回退到旧版本
 
-1. 停止网关。
-2. 把 `docker-compose.yml` 中的镜像改成原来的版本，例如 `%gateway-image%:v2.0.1`。
-3. 恢复升级前的备份。使用 PostgreSQL 时运行：
+使用升级前同一次备份。以下步骤适用于未使用 Compose 覆盖文件的安装。先确认 `gateway-backup` 仍在原目录，并留出能再放一份数据库和数据目录的空间。
 
-   ```bash
-   docker compose exec -T postgres pg_restore -U gateway -d gateway --clean --if-exists < gateway-2026-12-26.dump
-   ```
+PostgreSQL 用户请先断开其他程序与 `gateway` 库的连接。确认 `gateway_restore` 和 `gateway_after_upgrade` 两个库名都空闲。新版增加的视图可能阻止旧备份直接覆盖原库。下面的命令停止网关后会恢复到新建的空库，恢复成功才交换库名。SQLite 会随数据目录恢复。
 
-4. 运行 `docker compose up -d`。
+```bash
+(
+  set -eu
+  test -f gateway-backup/complete
+  test ! -e docker-compose.override.yml
+  test ! -e docker-compose.override.yaml
+  gw=gateway
+  data=data
+  services=$(docker compose config --services)
+  if echo "$services" | grep -qx emby-gateway; then
+    gw=emby-gateway
+    data=gateway-data
+  fi
+  test ! -e "$data.after-upgrade"
+  docker compose stop "$gw"
+  if echo "$services" | grep -qx postgres; then
+    role=$(docker compose exec -T postgres printenv POSTGRES_USER)
+    docker compose exec -T postgres createdb -U "$role" -T template0 gateway_restore
+    docker compose exec -T postgres pg_restore -U "$role" -d gateway_restore \
+      --single-transaction --exit-on-error < gateway-backup/gateway.dump
+    docker compose exec -T postgres psql -U "$role" -d postgres -v ON_ERROR_STOP=1 \
+      -c 'BEGIN; ALTER DATABASE gateway RENAME TO gateway_after_upgrade; ALTER DATABASE gateway_restore RENAME TO gateway; COMMIT;'
+  fi
+  mv "$data" "$data.after-upgrade"
+  tar -xzf gateway-backup/data.tar.gz
+  cp gateway-backup/docker-compose.yml .
+  if [ -f gateway-backup/.env ]; then cp gateway-backup/.env .; fi
+  cp gateway-backup/rollback.yml docker-compose.override.yml
+  docker compose up -d --no-deps "$gw"
+  docker compose ps
+)
+```
 
-升级之后修改的配置和新增的日志会丢失。
+任何一步报错都先停下来，检查当前库名和目录，不要重复执行整段。成功后，用升级前的密码登录，核对版本、配置、请求日志和统计。回退后的网关只包含备份时的数据。确认可用前，保留备份、升级后的 `gateway_after_upgrade` 库和名为 `data.after-upgrade` 或 `gateway-data.after-upgrade` 的目录。
+
+生成的 `docker-compose.override.yml` 会固定使用升级前的镜像。下次升级前，先备份当前状态，再将这个覆盖文件移出项目目录。
 
 ## 迁移到新主机
 

@@ -38,7 +38,7 @@ Released December 27, 2026
 
 ### Fixed
 
-- With PostgreSQL, trusted proxies, the keys of some notification channels and the settings of the paid IP location API were lost after a restart.
+- Fixed a PostgreSQL issue that prevented trusted proxies, some notification channel keys and paid IP location settings from loading correctly after a restart.
 - STRM tasks could get stuck in folders with many files.
 - If an STRM scan failed partway through, files that still existed could be deleted.
 - Songs that need transcoding were returned as the original file when played through the music API directly.
@@ -46,9 +46,9 @@ Released December 27, 2026
 ### Upgrade notes
 
 - You can’t sign in to the admin interface without an account. If you had set an admin password, sign in with the username `admin` and that password after the upgrade. If you hadn’t, [create an administrator](../install/#install) on the command line.
-- After the upgrade, check ⟦可信代理白名单⟧ and the keys of your notification channels, and fill in any that are missing.
+- Check ⟦可信代理白名单⟧, notification channels and paid IP location settings after upgrading. Values still in the database load automatically. If an older version saved empty values, enter the missing settings again.
 - The gateway upgrades its database the first time it starts. Before you upgrade, stop the gateway and save `docker-compose.yml`, `.env` and the whole data folder. With PostgreSQL, also export the database with `pg_dump`. See [Back up](../upgrade/#back-up).
-- To roll back, stop the gateway, go back to the image or program you had, restore the database, data folder and configuration from the same backup, and start it again. Changes made since the upgrade are lost. See [Roll back](../upgrade/#roll-back).
+- To roll back, stop the gateway and restore the matching backup. For PostgreSQL, restore into a new empty database. Keep the upgraded database until you have verified the data with the old image. See [Roll back](../upgrade/#roll-back).
 - Old download links still point to the old versions. Get new versions from the [new download page](%gateway-releases%). After the upgrade, the gateway checks for updates there too.
 - The gateway requires an activation code. Ask for one in the [Telegram group](%gateway-group%).
 
