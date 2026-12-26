@@ -1,6 +1,6 @@
 /*
  * FYMS 设计令牌（首页与功能页固定暗室深色，文档页保留深浅双色）
- * 字体采用 SIL OFL 1.1：Noto Sans SC（中文展示子集）+ Plus Jakarta Sans（拉丁展示与数字子集）
+ * 字体采用 SIL OFL 1.1：Noto Sans SC、Noto Sans TC（简中、繁中标题子集）+ Plus Jakarta Sans（拉丁与数字子集）
  */
 
 @font-face {
@@ -8,6 +8,12 @@
   font-weight: 700;
   font-display: swap;
   src: url('../assets/fonts/display-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'FYMS Display TC';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/display-tc-700.woff2') format('woff2');
 }
 @font-face {
   font-family: 'FYMS Latin';
@@ -130,3 +136,11 @@
     --max-wide: min(1580px, 94vw);
   }
 }
+
+/* 繁中用台湾字形 */
+:root:lang(zh-TW) {
+  --display: 'FYMS Latin', 'FYMS Display TC', -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+}
+/* 标题收紧了字距，英文单词之间补回来 */
+:root:lang(en) :is(h1, h2, h3) { word-spacing: 0.07em; }

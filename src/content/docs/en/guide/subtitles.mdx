@@ -1,0 +1,59 @@
+---
+title: Subtitles
+description: Name external subtitles, check supported formats, adjust the subtitle offset and troubleshoot subtitles.
+---
+import Shot from '../../../../components/Shot.astro'
+
+Subtitles embedded in the video and external subtitle files next to it load automatically. Choose one from the subtitle menu in the player.
+
+## Naming external subtitles
+
+Put subtitle files in the same folder as the video, or in a `Subs` or `Subtitles` subfolder. Start the filename with the video’s filename:
+
+```text
+A Sword Sent by Rain (2025).mkv
+A Sword Sent by Rain (2025).en.srt
+A Sword Sent by Rain (2025).zh.ass
+A Sword Sent by Rain (2025).en.forced.srt
+```
+
+| Tag | Meaning |
+| --- | --- |
+| `en`, `zh`, `chs`, `cht`, `ja` and others | Language |
+| `default` | Default subtitle |
+| `forced` | Forced subtitle |
+
+After adding subtitle files, scan the library again.
+
+## Supported formats
+
+| Type | Formats | Web player |
+| --- | --- | --- |
+| Text | SRT, ASS, SSA, VTT, SMI, TTML | Supported |
+| Images | SUP (PGS), IDX + SUB (VobSub) | Not supported. Use a third-party player that displays image subtitles |
+
+IDX and SUB files must come in pairs with the same name.
+
+Text subtitles in GBK or UTF-16 are converted to UTF-8 automatically. Traditional Chinese subtitles in Big5 may be garbled, so convert them to UTF-8 first.
+
+## Load a subtitle file from your device
+
+In the web player, go to **Playback settings → Tracks**, choose to load a local subtitle and pick an SRT, VTT or ASS file. It’s used only for the current playback and isn’t uploaded to the server.
+
+## Adjust the offset
+
+If subtitles are always early or late by the same amount, change **Subtitle offset** under **Playback settings → Tracks**, or press `[` and `]`. Increase it if subtitles appear before the picture, and decrease it if they appear after.
+
+If the gap grows as the video plays, the subtitles were made for a different frame rate or version. An offset won’t fix that, so find another subtitle file.
+
+If you’re not sure which it is, open the details page and select **Preview** next to the subtitle under **Media info**. You can search the dialogue there. Pick two lines, enter the times you actually hear them, and FYMS calculates the offset and tells you whether the subtitles fit this video.
+
+<Shot name="doc-subtitle" alt="The subtitle preview window, with timing calibration at the top and the dialogue below" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+## Troubleshooting subtitles
+
+| Problem | Fix |
+| --- | --- |
+| External subtitles don’t show up in the player | Check that the filename starts with the video’s filename, then scan the library again |
+| The subtitle is listed but nothing appears | It may be an image subtitle, which the web player doesn’t support |
+| No subtitles in a third-party player | Some players opened through **Open in app** can’t receive external subtitles. Load them in the player |

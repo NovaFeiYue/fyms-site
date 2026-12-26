@@ -1,0 +1,44 @@
+---
+import Site from '../../layouts/Site.astro'
+import { getCopy } from '../../i18n'
+import { alternates, linkTo, localeOf } from '../../lib'
+import '../../styles/feature.css'
+
+const locale = localeOf(Astro.url.pathname)
+const { notFound } = getCopy(locale).site
+const to = linkTo(locale)
+---
+<Site title={notFound.title} description={notFound.description}>
+<section class="notfound">
+  <div class="nf-grid">
+    <div>
+      <span class="nf-code">404</span>
+      <h1>{notFound.h1.map(line => <span>{line}</span>)}</h1>
+    </div>
+    <div class="nf-side">
+      <p>{notFound.text}</p>
+      <div class="nf-btns">
+        <a class="key" href={to()}>{notFound.home}</a>
+        <a class="ghost" href={to('start/install/')}>{notFound.install}</a>
+      </div>
+    </div>
+  </div>
+  <nav class="nf-links" aria-label={notFound.linksLabel}>
+    {notFound.links.map(([name, path]) => <a href={to(path)}>{name}</a>)}
+  </nav>
+</section>
+{locale === 'zh-CN' && (
+  // GitHub Pages 找不到页面时只给根目录的 404.html，在这里按网址换成对应语言的那一份
+  <script is:inline define:vars={{ others: alternates(to()).slice(1).map(one => one.href) }}>
+    const mine = others.find(path => location.pathname.startsWith(path))
+    if (mine && !location.pathname.startsWith(mine + '404')) {
+      fetch(mine + '404/').then(answer => (answer.ok ? answer.text() : '')).then(html => {
+        if (!html) return
+        document.open()
+        document.write(html)
+        document.close()
+      }).catch(() => {})
+    }
+  </script>
+)}
+</Site>

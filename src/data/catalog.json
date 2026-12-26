@@ -1,0 +1,218 @@
+{
+ "films": {
+  "sundial": {
+   "year": 2025,
+   "minutes": 126,
+   "title": { "zh-CN": "盐湖校音日", "zh-TW": "鹽湖校音日", "en": "Salt Lake Tuning Day" },
+   "kind": { "zh-CN": "科幻", "zh-TW": "科幻", "en": "Sci-Fi" },
+   "synopsis": { "zh-CN": "日食前夜，测绘员在盐湖听见了明天的求救声。", "zh-TW": "日食前夜，測繪員在鹽湖聽見了明天的求救聲。", "en": "A salt lake echoes tomorrow’s SOS." }
+  },
+  "reed": {
+   "year": 2023,
+   "minutes": 81,
+   "title": { "zh-CN": "鹤借芦声", "zh-TW": "鶴借蘆聲", "en": "The Crane Borrows a Song" },
+   "kind": { "zh-CN": "水墨动画", "zh-TW": "水墨動畫", "en": "Ink Animation" },
+   "synopsis": { "zh-CN": "失声的白鹤向芦苇借来一支曲子，领雏鸟回家。", "zh-TW": "失聲的白鶴向蘆葦借來一支曲子，領雛鳥回家。", "en": "A mute crane borrows a reed’s song." }
+  },
+  "velvet": {
+   "year": 2024,
+   "minutes": 108,
+   "title": { "zh-CN": "红幕失物处", "zh-TW": "紅幕失物處", "en": "Lost Property in Velvet" },
+   "kind": { "zh-CN": "悬疑", "zh-TW": "懸疑", "en": "Mystery" },
+   "synopsis": { "zh-CN": "剧院即将拆除，失物处却收到了一件明晚的戏服。", "zh-TW": "劇院即將拆除，失物處卻收到了一件明晚的戲服。", "en": "Tomorrow’s costume turns up backstage." }
+  },
+  "quince": {
+   "year": 2026,
+   "minutes": 92,
+   "title": { "zh-CN": "刺栗的木梨", "zh-TW": "刺栗的木梨", "en": "Burr and the Quince" },
+   "kind": { "zh-CN": "家庭动画", "zh-TW": "家庭動畫", "en": "Family Animation" },
+   "synopsis": { "zh-CN": "小刺猬背着最后一颗木梨，赶在初霜前去给外婆过生日。", "zh-TW": "小刺蝟背著最後一顆木梨，趕在初霜前去給外婆過生日。", "en": "Burr hauls a quince to Gran’s party." }
+  },
+  "gyre": {
+   "year": 2022,
+   "minutes": 74,
+   "title": { "zh-CN": "蓝流织灯", "zh-TW": "藍流織燈", "en": "Lamps of the Gyre" },
+   "kind": { "zh-CN": "海洋纪录片", "zh-TW": "海洋紀錄片", "en": "Ocean Documentary" },
+   "synopsis": { "zh-CN": "跟随一只金色水母，看洋流如何串起整片海的生命。", "zh-TW": "跟隨一隻金色水母，看洋流如何串起整片海的生命。", "en": "A jellyfish rides a living current." }
+  },
+  "switchback": {
+   "year": 2021,
+   "minutes": 101,
+   "title": { "zh-CN": "弯过橘子岬", "zh-TW": "彎過橘子岬", "en": "Past Tangerine Point" },
+   "kind": { "zh-CN": "公路片", "zh-TW": "公路片", "en": "Road Movie" },
+   "synopsis": { "zh-CN": "姐妹俩开着旧房车，去找母亲照片里那片橘林。", "zh-TW": "姊妹倆開著舊露營車，去找母親照片裡那片橘林。", "en": "Two sisters trace a grove in a photo." }
+  },
+  "bamboo": {
+   "year": 2025,
+   "minutes": 117,
+   "title": { "zh-CN": "竹雨寄剑", "zh-TW": "竹雨寄劍", "en": "A Sword Sent by Rain" },
+   "kind": { "zh-CN": "武侠", "zh-TW": "武俠", "en": "Wuxia" },
+   "synopsis": { "zh-CN": "女镖师奉命归还一柄旧剑，收剑人却已隐退十年。", "zh-TW": "女鏢師奉命歸還一柄舊劍，收劍人卻已隱退十年。", "en": "A courier seeks a vanished swordsman." }
+  },
+  "steam": {
+   "year": 2020,
+   "minutes": 87,
+   "title": { "zh-CN": "第一笼天光", "zh-TW": "第一籠天光", "en": "First Steam of Day" },
+   "kind": { "zh-CN": "美食", "zh-TW": "美食", "en": "Food" },
+   "synopsis": { "zh-CN": "外公歇业前的七个清晨，孙女跟着他学做第一笼包子。", "zh-TW": "外公歇業前的七個清晨，孫女跟著他學做第一籠包子。", "en": "Seven dawns to learn Grandpa’s buns." }
+  },
+  "aphelion": {
+   "year": 2026,
+   "minutes": 132,
+   "title": { "zh-CN": "远日帆邮", "zh-TW": "遠日帆郵", "en": "Mail at Aphelion" },
+   "kind": { "zh-CN": "太空冒险", "zh-TW": "太空冒險", "en": "Space Adventure" },
+   "synopsis": { "zh-CN": "星际邮差绕过紫色行星，去给一座失联的城送信。", "zh-TW": "星際郵差繞過紫色行星，去給一座失聯的城送信。", "en": "A solar sail bears mail to a lost city." }
+  },
+  "lamplight": {
+   "year": 2023,
+   "minutes": 78,
+   "title": { "zh-CN": "橡灯夜行记", "zh-TW": "橡燈夜行記", "en": "The Acorn Lamplighter" },
+   "kind": { "zh-CN": "童话", "zh-TW": "童話", "en": "Fairy Tale" },
+   "synopsis": { "zh-CN": "白兔提着橡果灯，沿路唤醒错过花期的风铃草。", "zh-TW": "白兔提著橡果燈，沿路喚醒錯過花期的風鈴草。", "en": "A rabbit lights the late bluebells." }
+  },
+  "sprout": {
+   "year": 2022,
+   "minutes": 95,
+   "title": { "zh-CN": "机壳发芽了", "zh-TW": "機殼發芽了", "en": "A Sprout in the Casing" },
+   "kind": { "zh-CN": "机器人", "zh-TW": "機器人", "en": "Robotics" },
+   "synopsis": { "zh-CN": "园丁机器人报废那天，头顶冒出一株从未见过的幼苗。", "zh-TW": "園丁機器人報廢那天，頭頂冒出一株從未見過的幼苗。", "en": "A retired garden bot sprouts a seedling." }
+  },
+  "tidehouse": {
+   "year": 2025,
+   "minutes": 46,
+   "title": { "zh-CN": "潮灯值夜簿", "zh-TW": "潮燈值夜簿", "en": "Tidehouse Night Logs" },
+   "kind": { "zh-CN": "悬疑剧", "zh-TW": "懸疑劇", "en": "Mystery Series" },
+   "synopsis": { "zh-CN": "新守塔人每晚都收到来自废弃航道的灯语。", "zh-TW": "新守塔人每晚都收到來自廢棄航道的燈語。", "en": "A dead sea lane keeps flashing signals." }
+  }
+ },
+ "chapters": [
+  {
+   "start": 0,
+   "title": { "zh-CN": "盐线", "zh-TW": "鹽線", "en": "The Salt Line" }
+  },
+  {
+   "start": 1100,
+   "title": { "zh-CN": "拾音器", "zh-TW": "拾音器", "en": "The Receiver" }
+  },
+  {
+   "start": 2316,
+   "title": { "zh-CN": "雾里的音叉", "zh-TW": "霧裡的音叉", "en": "Prongs in the Mist" }
+  },
+  {
+   "start": 3760,
+   "title": { "zh-CN": "校音时刻", "zh-TW": "校音時刻", "en": "Time to Tune" }
+  },
+  {
+   "start": 5230,
+   "title": { "zh-CN": "静止的浪", "zh-TW": "靜止的浪", "en": "The Suspended Wave" }
+  },
+  {
+   "start": 6818,
+   "title": { "zh-CN": "第二次日食", "zh-TW": "第二次日食", "en": "A Second Eclipse" }
+  }
+ ],
+ "episodes": [
+  {
+   "number": 1,
+   "minutes": 46,
+   "title": { "zh-CN": "上岛", "zh-TW": "上島", "en": "Landfall" }
+  },
+  {
+   "number": 2,
+   "minutes": 44,
+   "title": { "zh-CN": "两次短闪", "zh-TW": "兩次短閃", "en": "Two Short Flashes" }
+  },
+  {
+   "number": 3,
+   "minutes": 45,
+   "title": { "zh-CN": "退潮的铁门", "zh-TW": "退潮的鐵門", "en": "The Low-Tide Hatch" }
+  },
+  {
+   "number": 4,
+   "minutes": 47,
+   "title": { "zh-CN": "备用灯", "zh-TW": "備用燈", "en": "The Spare Lamp" }
+  },
+  {
+   "number": 5,
+   "minutes": 46,
+   "title": { "zh-CN": "旧航道", "zh-TW": "舊航道", "en": "The Old Channel" }
+  },
+  {
+   "number": 6,
+   "minutes": 48,
+   "title": { "zh-CN": "熄灯之后", "zh-TW": "熄燈之後", "en": "After Lights Out" }
+  }
+ ],
+ "albums": {
+  "soda": {
+   "year": 2025,
+   "title": { "zh-CN": "汽水等夜车", "zh-TW": "汽水等夜車", "en": "Soda for the Night Bus" },
+   "artist": { "zh-CN": "橘汽水乐队", "zh-TW": "橘汽水樂隊", "en": "Tangerine Fizz" },
+   "tracks": [
+    { "zh-CN": "汽水等夜车", "zh-TW": "汽水等夜車", "en": "Soda for the Night Bus" },
+    { "zh-CN": "末班站台", "zh-TW": "末班月臺", "en": "Last Platform" },
+    { "zh-CN": "气泡来信", "zh-TW": "氣泡來信", "en": "Letters in Bubbles" },
+    { "zh-CN": "玻璃瓶月亮", "zh-TW": "玻璃瓶月亮", "en": "Bottle-Glass Moon" },
+    { "zh-CN": "绕远路回家", "zh-TW": "繞遠路回家", "en": "The Long Way Home" }
+   ]
+  },
+  "wheat": {
+   "year": 2023,
+   "title": { "zh-CN": "麦坡上的回邮", "zh-TW": "麥坡上的回郵", "en": "Postmarked Wheat Hill" },
+   "artist": { "zh-CN": "麦坡邮差", "zh-TW": "麥坡郵差", "en": "Wheat Hill Postman" },
+   "tracks": [
+    { "zh-CN": "麦坡上的回邮", "zh-TW": "麥坡上的回郵", "en": "Postmarked Wheat Hill" },
+    { "zh-CN": "雨前的田埂", "zh-TW": "雨前的田埂", "en": "Before the Rain" },
+    { "zh-CN": "旧信封", "zh-TW": "舊信封", "en": "Old Envelopes" },
+    { "zh-CN": "谷仓里的琴", "zh-TW": "穀倉裡的琴", "en": "Barn Guitar" },
+    { "zh-CN": "风吹门响", "zh-TW": "風吹門響", "en": "Wind at the Door" }
+   ]
+  },
+  "syncopation": {
+   "year": 2024,
+   "title": { "zh-CN": "铜管慢半拍", "zh-TW": "銅管慢半拍", "en": "Brass Half a Beat Late" },
+   "artist": { "zh-CN": "慢半拍六重奏", "zh-TW": "慢半拍六重奏", "en": "Half Beat Sextet" },
+   "tracks": [
+    { "zh-CN": "铜管慢半拍", "zh-TW": "銅管慢半拍", "en": "Brass Half a Beat Late" },
+    { "zh-CN": "地下室的灯", "zh-TW": "地下室的燈", "en": "Basement Lamp" },
+    { "zh-CN": "第三杯咖啡", "zh-TW": "第三杯咖啡", "en": "Third Coffee" },
+    { "zh-CN": "雨刷节奏", "zh-TW": "雨刷節奏", "en": "Wiper Rhythm" },
+    { "zh-CN": "打烊以后", "zh-TW": "打烊以後", "en": "After Closing" }
+   ]
+  },
+  "trench": {
+   "year": 2026,
+   "title": { "zh-CN": "蓝脉冲海沟", "zh-TW": "藍脈衝海溝", "en": "Trench of Blue Pulses" },
+   "artist": { "zh-CN": "深蓝零点", "zh-TW": "深藍零點", "en": "Deep Blue Zero" },
+   "tracks": [
+    { "zh-CN": "蓝脉冲海沟", "zh-TW": "藍脈衝海溝", "en": "Trench of Blue Pulses" },
+    { "zh-CN": "声呐", "zh-TW": "聲納", "en": "Sonar" },
+    { "zh-CN": "下潜一万米", "zh-TW": "下潛一萬米", "en": "Ten Thousand Down" },
+    { "zh-CN": "冷光", "zh-TW": "冷光", "en": "Cold Light" },
+    { "zh-CN": "回声定位", "zh-TW": "回聲定位", "en": "Echolocation" }
+   ]
+  },
+  "fir": {
+   "year": 2021,
+   "title": { "zh-CN": "风过弦杉", "zh-TW": "風過弦杉", "en": "Firwood in Four" },
+   "artist": { "zh-CN": "松风四重奏", "zh-TW": "松風四重奏", "en": "Pinewind Quartet" },
+   "tracks": [
+    { "zh-CN": "风过弦杉 第一乐章", "zh-TW": "風過弦杉 第一樂章", "en": "Firwood I" },
+    { "zh-CN": "风过弦杉 第二乐章", "zh-TW": "風過弦杉 第二樂章", "en": "Firwood II" },
+    { "zh-CN": "风过弦杉 第三乐章", "zh-TW": "風過弦杉 第三樂章", "en": "Firwood III" },
+    { "zh-CN": "风过弦杉 第四乐章", "zh-TW": "風過弦杉 第四樂章", "en": "Firwood IV" }
+   ]
+  },
+  "lotus": {
+   "year": 2022,
+   "title": { "zh-CN": "荷塘调弦人", "zh-TW": "荷塘調弦人", "en": "Tuning by the Lotus Pond" },
+   "artist": { "zh-CN": "荷塘琴社", "zh-TW": "荷塘琴社", "en": "Lotus Pond Ensemble" },
+   "tracks": [
+    { "zh-CN": "荷塘调弦人", "zh-TW": "荷塘調弦人", "en": "Tuning by the Lotus Pond" },
+    { "zh-CN": "蜻蜓过桥", "zh-TW": "蜻蜓過橋", "en": "Dragonfly Bridge" },
+    { "zh-CN": "听雨轩", "zh-TW": "聽雨軒", "en": "Rain-Listening Room" },
+    { "zh-CN": "夜航船", "zh-TW": "夜航船", "en": "Night Ferry" }
+   ]
+  }
+ }
+}

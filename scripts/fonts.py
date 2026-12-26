@@ -1,5 +1,6 @@
 """裁标题字体（SIL OFL 1.1）。需要 fonttools + brotli：
-    python scripts/fonts.py <NotoSansSC.ttf> <PlusJakartaSans.ttf>
+    python scripts/fonts.py <NotoSansSC.ttf> <NotoSansTC.ttf> <PlusJakartaSans.ttf>
+要哪些字，由 scripts/title-chars.mjs --write 写在 src/assets/fonts/ 的 txt 里。
 """
 import sys
 from fontTools import subset
@@ -22,10 +23,12 @@ def cut(source, text, axes, out):
     font.flavor = 'woff2'
     font.save(OUT + out)
 
-chars = open(OUT + 'display-700.txt', encoding='utf8').read().strip() + ' '
-latin = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.:-+/%×—…()[] '
+def chars(name):
+    return open(OUT + name + '.txt', encoding='utf8').read().strip('\n') + ' '
 
-cut(sys.argv[1], chars, {'wght': 700}, 'display-700.woff2')
-cut(sys.argv[2], latin, {'wght': 700}, 'latin-700.woff2')
-cut(sys.argv[2], 'FYMS', {'wght': 800}, 'word-800.woff2')
-print('Subset fonts generated successfully.')
+simplified, traditional, latin = sys.argv[1:4]
+cut(simplified, chars('display-700'), {'wght': 700}, 'display-700.woff2')
+cut(traditional, chars('display-tc-700'), {'wght': 700}, 'display-tc-700.woff2')
+cut(latin, chars('latin-700'), {'wght': 700}, 'latin-700.woff2')
+cut(latin, 'FYMS', {'wght': 800}, 'word-800.woff2')
+print('ok')

@@ -1,0 +1,71 @@
+---
+title: Virtual libraries and smart lists
+description: Create smart lists, hand-picked lists and virtual libraries by studio or actor, change library order and covers, and turn on recommendations.
+---
+import Shot from '../../../../components/Shot.astro'
+
+A virtual library regroups titles you already have without moving or copying files. It looks like any other library on the home page and in players. It can contain titles that match a set of conditions, titles you pick by hand, or everything from a studio or actor.
+
+Virtual libraries are managed under **Libraries → Virtual libraries**. They’re hidden from the home page and players by default. After you create one, turn on **Visible to viewers** in the top right corner of the page.
+
+## Smart lists
+
+A smart list updates itself as titles are added, removed or changed.
+
+1. Select **Create virtual library**, then **Smart list**.
+2. Enter a name.
+3. Under **Conditions**, select **Add condition**, choose a field and fill it in. Matching titles appear on the right as you go.
+4. To leave some titles out, add conditions under **Exclude**.
+5. Set the order and the maximum number of titles under **Order & limit**.
+6. Select **Create list**.
+
+<Shot name="doc-smart" alt="Editing a smart list, with year, rating and exclusion rules on the left and the 8 matching titles on the right" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+| Condition | Description |
+| --- | --- |
+| Genre, region, actor, studio, tag | Takes several values. A title matches if it has any of them |
+| Year | A single year, or a range such as `1995-1998` |
+| Rating | Minimum and maximum, from 0 to 10 |
+| Recently added | Added within a number of days. A new episode counts for the whole show |
+
+Titles without a rating or region don’t match conditions on those fields. Watched status and favorites differ between users and can’t be used as conditions.
+
+Other ways to create a list:
+
+- Set filters on the movies or TV shows page and select **Save as list**. Choose **Update automatically** for a smart list, or **Only these titles** for a fixed one.
+- With the [AI plugin](../assistant/#connect-a-model) installed, describe the list in a sentence, such as “Hong Kong police movies from the 90s rated 7 or higher”, and select **Set conditions**. The AI only fills in the conditions. You check and edit them before saving.
+
+If you no longer want a list to update, select **Make it a fixed list**. It keeps its current titles, and you add or remove them by hand from then on.
+
+## Hand-picked lists
+
+Select **Create virtual library**, choose a hand-picked list, enter a name and content type, and select **Create and add titles**. Search for titles to add, and use the up and down buttons to arrange them.
+
+## Libraries by studio or actor
+
+1. Go to **Libraries → Scanning** and find the category scan under **Identify & create rules**.
+2. Choose studios or actors and select **Scan** to list the names in your libraries with the number of titles for each.
+3. Tick the ones you want and add them.
+4. New virtual libraries start out disabled. Go back to **Virtual libraries** to enable them.
+
+If a studio or actor appears under several names, such as Chinese and English ones, select **Edit rule** to combine them in one virtual library.
+
+## Order and visibility
+
+**Display & order** lists local, virtual and online libraries together. Drag them, type a position, or select several and move them at once, then select **Save order**. The website and players use the same order.
+
+The switches on the right control whether a library is enabled or visible to users. They take effect right away.
+
+### Generate covers
+
+Select one or more libraries, then **Generate cover**, and pick a style. FYMS builds the cover from posters in the library. For regular libraries, you can also upload a cover in the library’s settings.
+
+## Recommendations
+
+Recommendations under **Display & order** are off by default. When turned on, the home page suggests titles each user hasn’t seen, based on their watch history and favorites. It may also show a row based on something they watched.
+
+- Nothing appears until there’s enough watch history. After you turn it on, the first results take a while to calculate.
+- Only titles from libraries the user can open are recommended. Online media isn’t included.
+- Recommendations appear only on the website, not in third-party players.
+
+Each user picks their own home page layout: **Rows**, **Masonry**, **Spotlight** or **Wall**.

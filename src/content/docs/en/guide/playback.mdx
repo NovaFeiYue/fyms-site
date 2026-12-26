@@ -1,0 +1,113 @@
+---
+title: Playback
+description: Web player features and shortcuts, resuming and watched status, danmaku, external players, downloads and troubleshooting.
+---
+import Shot from '../../../../components/Shot.astro'
+
+FYMS doesn’t transcode video. It sends the original file, and the device decodes it. The web player handles most common formats. For 4K HDR, Dolby Vision and other demanding files, use a [third-party player](../clients/).
+
+## Resuming and watched status
+
+Playback progress is stored on the server, so a title resumes where you left off on any device. It’s marked as watched at 90%. You can change **Watched threshold** under **System → Server settings → Playback**.
+
+To change the status by hand, select **Mark as watched** or **Mark as unwatched** on the details page.
+
+## Web player
+
+<Shot name="doc-chapters" alt="The chapter list beside the web player, with six chapters and their start times" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+| Feature | Where to find it |
+| --- | --- |
+| Audio tracks and subtitles | **Playback settings → Tracks** |
+| Video version | **Version** under **Playback settings → Playback** |
+| Playback speed | Speed button in the control bar |
+| Chapters | Chapter button in the control bar, shown only if the file has chapters |
+| Skip intros and credits | **Skip intros automatically** and **Skip credits automatically** under **Playback settings → Playback**. They work only if intros and credits are marked as chapters |
+| Aspect ratio | **Playback settings → Picture** |
+| Episodes and autoplay | **Episodes** in the top right corner |
+| Seek step | **Playback settings → Controls**, 5, 10 or 30 seconds |
+| Picture-in-picture, screenshots, screen lock | The menu in the top right corner |
+
+### Playback modes
+
+**Playback settings → Playback** has three modes:
+
+| Mode | Description |
+| --- | --- |
+| Auto | The default. Tries enhanced playback first and falls back to standard |
+| Standard | Uses the browser’s own decoder. Supported formats depend on the browser and operating system |
+| Enhanced | Uses a decoder built into the player. It handles HEVC, AC3, DTS and other formats browsers usually can’t play, but needs a faster device |
+
+If an STRM file points to a URL, the browser plays it straight from that address and you can’t switch modes.
+
+<Shot name="doc-playset" alt="The playback tab in playback settings, with playback mode, version and intro options" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Space`, `K` | Play or pause |
+| `←` `→`, `J` `L` | Rewind, fast forward |
+| `Shift` + `←` `→` | Previous chapter, next chapter |
+| `F` | Full screen |
+| `M` | Mute |
+| `↑` `↓` | Volume |
+| `[` `]` | Subtitle offset |
+
+On a phone, double-tap the left or right side to rewind or fast forward, and press and hold to speed up temporarily.
+
+## Danmaku
+
+Danmaku are viewer comments that scroll across the video. They come from a plugin and work only with local files. An administrator sets them up first:
+
+1. Go to **System → Plugins → Discover** and install the DanDanPlay-compatible danmaku plugin.
+2. Add at least one source. The official DanDanPlay API needs an app ID and secret, which you apply for. You can also enter the address of a compatible server you host yourself.
+3. Select **Test connection**.
+
+After that, FYMS matches danmaku by title and episode number when you play a video, and a danmaku button appears in the control bar. If nothing matches, or the match is wrong, an administrator can pick one under **Playback settings → Danmaku**. For TV shows, one choice applies to the whole season. Display area, font size and opacity are there too.
+
+<Shot name="doc-danmaku" alt="The danmaku tab in playback settings, with display area, opacity, font size and time offset" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+### Danmaku in other players
+
+Select your avatar in the top right corner, then choose what your player supports:
+
+- **The player accepts a danmaku server**: Open **Danmaku address**, select **Create address** and enter it in the player. The address is shown only once. Don’t share it.
+- **The player only has a subtitle menu**: Open **Danmaku settings** and turn on **Add “Danmaku” to the subtitle menu**. Start the video again and choose **Danmaku** as the subtitle.
+
+## External players
+
+Select **Open in app** on the details page to open a video in a player on your device. PotPlayer (Windows), VLC, Infuse (iOS, macOS), IINA (macOS), nPlayer and MX Player (Android) are supported. Some of them can’t receive external subtitles, so you need to load those in the player.
+
+You can also select **Copy video link** and paste it into another player. The link contains your sign-in token, so don’t share it.
+
+## Downloads
+
+Downloads are off by default. Two things need to be on:
+
+1. An administrator turns on **Allow video downloads** under **Access & security → Users**.
+2. The user’s permissions include **Download content**.
+
+A **Download** button then appears on the details pages of movies and episodes. Online media, whole shows and whole seasons can’t be downloaded.
+
+## Install as an app
+
+You can install the FYMS website as an app that opens in its own window.
+
+- Chrome or Edge on Windows, macOS and Android: choose **Install app** or **Add to Home screen** in the browser menu.
+- iPhone and iPad: choose **Add to Home Screen** in Safari’s share menu.
+
+If you don’t see the option, make sure you’re using an HTTPS address.
+
+## Troubleshooting playback
+
+| Problem | Fix |
+| --- | --- |
+| No picture, or heavy stuttering | Switch modes under **Playback settings → Playback**. If it still stutters, the device may not be fast enough. Try a third-party player |
+| No sound | Switch to another audio track, or use **Enhanced** mode. Browsers usually don’t support AC3 and DTS |
+| Long loading times | The file is being read slowly. If it’s on cloud storage, check the mount and test the read speed on the host |
+| Long wait after seeking | Check that buffering is off in your reverse proxy. See [Remote access and reverse proxies](../../start/remote/#nginx) |
+| Too many simultaneous streams | The account has reached its [stream limit](../users/#permissions). An administrator can change it |
+| Garbled or out-of-sync subtitles | See [Subtitles](../subtitles/) |
+
+When you report an issue, open **Playback diagnostics** from the menu in the top right corner of the player, select **Copy without personal info** and include the result.

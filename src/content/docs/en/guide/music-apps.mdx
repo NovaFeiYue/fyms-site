@@ -1,0 +1,52 @@
+---
+title: Connecting music apps
+description: Connect Feishin, Symfonium, StreamMusic and other Subsonic apps to FYMS, see which apps have been tested, and find out why some songs don’t show up.
+---
+import Shot from '../../../../components/Shot.astro'
+
+Music apps that support Subsonic, OpenSubsonic or Navidrome connect to FYMS directly. Only part of the Navidrome API is implemented. Local songs, playlists and favorites in the app match the website.
+
+## Allow app connections
+
+Music apps can’t connect by default. As an administrator, go to **Libraries → Music → Apps & clients**, turn on **Allow music apps** and save.
+
+## Connect an app
+
+1. On the website, go to **Music → Connect music apps**.
+2. Enter a name, such as “My phone”, and select **Create password**. It’s shown only once, so copy it right away.
+3. Choose your app below to see the server type, server address and username to use.
+4. Enter them in the app. Use the password you just generated, not your sign-in password.
+
+<Shot name="doc-apps" alt="The page for connecting music apps, showing the server type, address and username for Feishin" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+Generate a separate password for each device. If you lose one, revoke its password and your other devices keep working.
+
+## Tested apps
+
+| App | Platform | Server type | Result |
+| --- | --- | --- | --- |
+| Feishin | Desktop, web | Navidrome | Tested, supports word-by-word lyrics |
+| StreamMusic (音流) | iOS, Android, desktop | Navidrome | Tested |
+| Symfonium | Android | (Open)Subsonic | Tested |
+| Tempus | Android | No choice needed | Tested |
+| Musly | Android, desktop | Subsonic | Desktop version tested |
+| Amperfy, Substreamer, Supersonic, Ultrasonic, DSub2000 | | Subsonic | Not tested |
+
+## Songs missing from search
+
+Apps search in different ways:
+
+- **On the server**: Feishin, Musly, Tempus, and StreamMusic 2.0 and later. They find every song in FYMS, including online music.
+- **On the device, after syncing the library**: Symfonium and Substreamer. They find only synced songs, so sync again in the app after you add music.
+
+To play an online song in the second kind of app, search for it on the website first and add it to one of your playlists. Wait about half a minute, then sync in the app.
+
+The server also adds some songs from charts and recommendations to the app’s library, 2000 by default. You can change the number, or turn off **Include online music**, under **Apps & clients**.
+
+## Music in Emby clients
+
+Emby clients that support music, such as Yamby, show your music libraries. Video-only clients show them too, but they’re empty when opened. To hide them, turn off **Show music** under **Apps & clients**. The website and music apps aren’t affected.
+
+### Music zones
+
+A zone combines playlists, charts and some of your local songs, and appears as a separate music library in Emby clients, for example “Kids’ songs”. Go to **Libraries → Music → Zones** and start from a template, or select **Add zone** to choose the contents yourself. Zones appear only in Emby clients.

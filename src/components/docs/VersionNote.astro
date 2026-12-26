@@ -1,8 +1,27 @@
 ---
 import { Aside } from '@astrojs/starlight/components'
+import type { Locale } from '../../i18n'
 import { config } from '../../lib'
+
 const { released, latest, image } = config
+const tag = `<code>${image}:latest</code>`
+const text: Record<Locale, { title: string; released: string; coming: string }> = {
+  'zh-CN': {
+    title: '版本说明',
+    released: `${tag} 指向最新的正式版，目前是 ${latest.version}（${latest.date}）。`,
+    coming: `本站文档对应 ${latest.version} 之后的下一个正式版。目前 ${tag} 指向 ${latest.version}（${latest.date}），安装步骤相同，但不包含音乐、插件、智能片单、网盘备份、AI、首页推荐和多语言界面等功能。`,
+  },
+  'zh-TW': {
+    title: '版本說明',
+    released: `${tag} 指向最新的正式版，目前是 ${latest.version}（${latest.date}）。`,
+    coming: `本站文件對應 ${latest.version} 之後的下一個正式版。目前 ${tag} 指向 ${latest.version}（${latest.date}），安裝步驟相同，但不包含音樂、外掛、智慧片單、雲端備份、AI、首頁推薦和多語言介面等功能。`,
+  },
+  en: {
+    title: 'About versions',
+    released: `${tag} points to the latest stable release, currently ${latest.version} (${latest.date}).`,
+    coming: `These docs cover the next stable release after ${latest.version}. ${tag} currently points to ${latest.version} (${latest.date}). Installation is the same, but that version doesn’t include music, plugins, smart lists, cloud backup, AI, home page recommendations or the English interface.`,
+  },
+}
+const one = text[Astro.locals.starlightRoute.lang as Locale]
 ---
-{released
-  ? <Aside type="note" title="版本说明"><p><code>{image}:latest</code> 指向最新的正式版，目前是 {latest.version}（{latest.date}）。</p></Aside>
-  : <Aside type="caution" title="版本说明"><p>本站文档对应 {latest.version} 之后的下一个正式版。目前 <code>{image}:latest</code> 指向 {latest.version}（{latest.date}），安装步骤相同，但不包含音乐、插件、智能片单、网盘备份、AI 和首页推荐等功能。</p></Aside>}
+<Aside type={released ? 'note' : 'caution'} title={one.title}><p set:html={released ? one.released : one.coming} /></Aside>

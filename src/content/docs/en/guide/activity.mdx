@@ -1,0 +1,55 @@
+---
+title: Monitoring and logs
+description: See playback sessions and statistics, control playback remotely, follow tasks and logs, and send notifications.
+---
+import Shot from '../../../../components/Shot.astro'
+
+The **Monitoring** section in admin shows live status, playback statistics, task progress and logs.
+
+## Live playback
+
+**Monitoring → Live** lists current playback sessions with the user, title, client and progress, along with the host’s memory use and outgoing data rate.
+
+## Remote control
+
+Administrators can pause, stop or resume other users’ playback and send messages that appear on their screen.
+
+This is off by default. Turn on remote control under **Access & security → Users**, and buttons appear next to the sessions on the **Live** page.
+
+<Shot name="doc-live" alt="The session list. Infuse can’t be controlled, while the web player can be paused, stopped and messaged" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+
+A client can be controlled only while it has a WebSocket connection to FYMS. The web player supports this. Most third-party players don’t, and the page says “This client isn’t connected, so it can’t be controlled”. If you see this for the web player too, check that your reverse proxy forwards WebSocket connections. See the [Nginx configuration](../../start/remote/#nginx).
+
+## Playback statistics
+
+| Content | Location |
+| --- | --- |
+| Plays, play time and recent playback | **Monitoring → Playback analytics → Trends** |
+| Activity by time of day, client and device | **Monitoring → Playback analytics → Times & devices** |
+| Users ranked by play time, requests and data | **Monitoring → Usage ranking** |
+| Request log and traffic trends | **Monitoring → Requests & traffic** |
+
+Play time is based on the progress clients report. Some players report less often, so the figures can be lower than the actual time.
+
+Request details are kept for 7 days and daily statistics for 90 days by default. Change this under **Access & security → Access limits → Data retention**.
+
+## Tasks and logs
+
+Scans, scraping, backups and other background work are called tasks. **Monitoring → Tasks & logs** shows their progress, history and errors.
+
+The **Logs** tab shows the last 500 entries. Complete log files are in the `logs/` folder of the data directory and are kept for 7 days.
+
+To investigate a problem, set `FYMS_FILE_LOG_LEVEL` to `debug` in `docker-compose.yml` and run `docker compose up -d --wait`. Change it back to `info` when you’re done.
+
+## Outgoing notifications
+
+FYMS can send an HTTP request to an address you choose when a title is added, playback starts, a backup fails and so on. Go to **System → Server settings → Webhook → Outgoing notifications**, enter a name and target URL, choose the events and select **Create subscription**. Then select **Test** to make sure it arrives.
+
+| Group | Events |
+| --- | --- |
+| Library | Media added, media removed |
+| User actions | Favorite status, marked as played, marked as unplayed |
+| Playback | Started, paused, resumed, stopped |
+| System | Backup failed or overdue |
+
+Requests are JSON in the same format as Emby notifications. **Sample payload** at the bottom of the page shows an example of each event.

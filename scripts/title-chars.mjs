@@ -1,41 +1,39 @@
-// 标题字体只带用到的字。构建以后运行：
+// 标题字体只带用到的字。简中、繁中各一份，英文和数字一份。构建以后运行：
 //   node scripts/title-chars.mjs          核对字体够不够，缺字时报错
-//   node scripts/title-chars.mjs --write  把用到的字写进 src/assets/fonts/display-700.txt，再用 scripts/fonts.py 重裁
+//   node scripts/title-chars.mjs --write  把用到的字写进 src/assets/fonts/*.txt，再用 scripts/fonts.py 重裁
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const list = 'src/assets/fonts/display-700.txt'
-const used = new Set()
+const file = name => `src/assets/fonts/${name}.txt`
+const used = { 'display-700': new Set(), 'display-tc-700': new Set(), 'latin-700': new Set('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,:;-+/%×—…()[]?!&’“” ') }
 const walk = dir =>
   readdirSync(dir, { withFileTypes: true }).flatMap(one =>
     one.isDirectory() ? walk(join(dir, one.name)) : one.name.endsWith('.html') ? [join(dir, one.name)] : [],
   )
+const plain = text => text.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/&#?\w+;/g, ' ')
 
-for (const file of walk('dist')) {
-  const html = readFileSync(file, 'utf8')
+for (const path of walk('dist')) {
+  const html = readFileSync(path, 'utf8')
+  const cjk = used[/<html[^>]*lang="zh-TW"/.test(html) ? 'display-tc-700' : 'display-700']
   const docs = html.includes('starlight__sidebar') || html.includes('id="_top"')
   const found = docs
     ? html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)
     : html.matchAll(/<(?:h[123]|b\b|p class="terms")[^>]*>([\s\S]*?)<\/(?:h[123]|b|p)>/g)
   for (const [, inner] of found) {
-    for (const char of inner.replace(/<[^>]+>/g, '').replace(/&#?\w+;/g, ' ')) {
-      if (char.trim()) used.add(char)
-    }
+    for (const char of plain(inner)) if (char.trim()) (char < '\u2000' || used['latin-700'].has(char) ? used['latin-700'] : cjk).add(char)
   }
 }
 
-for (const char of '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz') used.add(char)
-
-const now = [...used].sort().join('')
-if (process.argv.includes('--write')) {
-  writeFileSync(list, now + '\n')
-  console.log(`${used.size} 个字`)
-} else {
-  const have = new Set(readFileSync(list, 'utf8').trim())
-  const lack = [...used].filter(char => !have.has(char))
-  if (lack.length) {
-    console.error(`标题字体缺这些字：${lack.join('')}。运行 --write 以后重裁`)
-    process.exit(1)
+let lack = 0
+for (const [name, chars] of Object.entries(used)) {
+  if (process.argv.includes('--write')) {
+    writeFileSync(file(name), [...chars].sort().join('') + '\n')
+    console.log(`${name}：${chars.size} 个字`)
+    continue
   }
-  console.log(`标题用到 ${used.size} 个字，字体里都有`)
+  const have = new Set(readFileSync(file(name), 'utf8'))
+  const missing = [...chars].filter(char => !have.has(char))
+  if (missing.length) { lack++; console.error(`标题字体 ${name} 缺这些字：${missing.join('')}。运行 --write 以后重裁`) }
 }
+if (lack) process.exit(1)
+if (!process.argv.includes('--write')) console.log('标题用到的字，字体里都有')

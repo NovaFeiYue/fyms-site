@@ -1,5 +1,9 @@
 ---
-import { nav, to } from '../../lib'
+import { getCopy, type Locale } from '../../i18n'
+import { linkTo } from '../../lib'
+const locale = Astro.locals.starlightRoute.lang as Locale
+const { nav } = getCopy(locale).site
+const to = linkTo(locale)
 const here = Astro.url.pathname
 const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 ---

@@ -11,6 +11,6 @@ export default {
   issues: 'https://github.com/NovaFeiYue/fyms-site/issues',
   plugins: 'https://github.com/NovaFeiYue/fyms-plugins',
   image: 'renzhengfei/fyms',
-  // 首页末尾和每页页脚都用这一句，不要各写各的
-  terms: 'FYMS 免费使用。',
+  // 授权只写这四个字，不带句号
+  terms: '免费使用',
 }

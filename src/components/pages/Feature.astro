@@ -1,0 +1,88 @@
+---
+import Site from '../../layouts/Site.astro'
+import FeatureDemos from '../features/FeatureDemos.astro'
+import { FEATURE_COLORS, getCopy, joinLines } from '../../i18n'
+import { fill } from '../../i18n/format'
+import { linkTo, localeOf } from '../../lib'
+import '../../styles/feature.css'
+
+interface Props { slug?: string }
+const { slug } = Astro.props
+const locale = localeOf(Astro.url.pathname)
+const { pages, shared } = getCopy(locale).features
+const to = linkTo(locale)
+const index = pages.findIndex(page => page.slug === slug)
+const one = pages[index]
+const next = pages[(index + 1) % pages.length]
+const [accent, deep] = FEATURE_COLORS[one.slug]
+// 参数条的列数跟着条目数走
+const strip = { 3: 'pillars', 4: 'specs', 7: 'extensions' }[one.highlights.length] ?? 'specs'
+---
+<Site title={`${one.title} | FYMS`} description={one.lead}>
+<div class="feat-room" style={`--film-accent:${accent};--film-deep:${deep}`}>
+  <div class="feat-ambient" aria-hidden="true"></div>
+
+  <div class="subbar">
+    <nav class="tabs" aria-label={shared.tabs}>
+      <a href={to('features/')}>{shared.all}</a>
+      {pages.map(tab => (
+        <a href={to(`features/${tab.slug}/`)} aria-current={tab.slug === one.slug ? 'page' : undefined}>{tab.name}</a>
+      ))}
+    </nav>
+  </div>
+
+  <section class="feat-intro feat-intro-detail">
+    <h1>{one.h1.map(line => <span>{line}</span>)}</h1>
+    <div class="feat-intro-side">
+      <p>{one.lead}</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class:list={['strip', `strip-${strip}`]}>
+      {one.highlights.map(([label, text]) => (
+        <div class="strip-item">
+          <strong class="strip-label">{label}</strong>
+          <span>{text}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <FeatureDemos slug={one.slug} locale={locale} />
+
+  <section class="wrap facts">
+    <h2>{shared.facts}</h2>
+    <dl>
+      {one.facts.map(([name, text]) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="see">
+      {shared.related}{one.more.map(([name, path], i) => (
+        <>{i > 0 && shared.comma}<a href={to(path)}>{name}</a></>
+      ))}
+    </p>
+  </section>
+
+  <section class="closing-band">
+    <div class="wrap closing-grid">
+      <div class="closing-cta">
+        <p>{shared.closing}</p>
+        <div class="closing-btns">
+          <a class="key" href={to('start/install/')}>{shared.install}</a>
+          <a class="ghost" href={to('start/first-run/')}>{shared.setup}</a>
+        </div>
+      </div>
+      <a class="next-card" href={to(`features/${next.slug}/`)}>
+        <span class="next-kicker">{fill(shared.next, { name: next.name })}</span>
+        <b>{joinLines(next.h1, locale)}</b>
+        <span class="next-go">{shared.go}</span>
+      </a>
+    </div>
+  </section>
+</div>
+</Site>

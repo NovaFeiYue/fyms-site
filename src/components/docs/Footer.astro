@@ -1,11 +1,15 @@
 ---
+import LangHint from '../LangHint.astro'
 import Default from '@astrojs/starlight/components/Footer.astro'
+import { getCopy, type Locale } from '../../i18n'
 import { config } from '../../lib'
+const { site } = getCopy(Astro.locals.starlightRoute.lang as Locale)
 ---
 <Default />
+<LangHint />
 <div class="doc-foot">
-  <p>文档有误或不清楚？<a href={config.issues}>提交问题</a></p>
-  <p>{config.terms}</p>
+  <p>{site.docWrong} <a href={config.issues}>{site.docReport}</a></p>
+  <p>{site.about} · {site.free}</p>
 </div>
 <style>
   .doc-foot {

@@ -1,0 +1,38 @@
+---
+title: 外掛開發概述
+description: 外掛的組成、可用的擴充點、開發文件和範例程式碼。
+---
+import { CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+FYMS（FeiYue Media Server）的外掛使用 JavaScript 撰寫，由資訊清單檔 `plugin.json` 和程式碼檔案 `main.js` 組成，不需要安裝相依套件，也沒有建置步驟。檢查、除錯和封裝使用 FYMS 映像檔中的命令列工具，不需要啟動 FYMS 服務。
+
+本節面向外掛開發者。只想安裝外掛時，看[安裝和管理外掛](../../guide/plugins/)。
+
+## 擴充點
+
+每個外掛宣告一個或多個擴充點：
+
+| 擴充點 | 用途 |
+| --- | --- |
+| `danmaku` | 提供彈幕 |
+| `metadata` | 提供影片的中繼資料和圖片 |
+| `backup.target` | 儲存加密備份 |
+| `ai` | 連線大型語言模型 |
+| `source` | 提供線上影視內容 |
+| `music` | 提供音樂內容 |
+| `account` | 登入第三方帳號，與其他擴充點配合使用 |
+
+擴充點目前處於試驗階段，欄位可能調整。API 變化時會提升 API 版本，外掛透過資訊清單中的 `engines.host` 宣告所需的版本，已安裝的外掛不受影響。
+
+## 開發文件
+
+<CardGrid>
+  <LinkCard title="撰寫第一個外掛" href="../quickstart/" description="從範本建立外掛，除錯、檢查並封裝。" />
+  <LinkCard title="API 參考" href="../api/" description="資訊清單欄位、擴充點的參數和回傳值、可用的函式。" />
+  <LinkCard title="權限說明" href="../permissions/" description="網站存取、區域網路存取、儲存空間和金鑰。" />
+  <LinkCard title="架設外掛存放庫" href="../repository/" description="發布外掛，讓使用者直接安裝並接收更新。" />
+</CardGrid>
+
+## 範例程式碼
+
+官方外掛的原始碼、範本和型別檔在 [fyms-plugins](https://github.com/NovaFeiYue/fyms-plugins) 存放庫中，使用 MIT 授權。要把外掛收錄到官方存放庫，在該存放庫提交 PR。

@@ -1,0 +1,48 @@
+---
+title: First-time setup
+description: Add a library, turn on metadata scraping, play your first video, create users and connect a player.
+---
+import Shot from '../../../../components/Shot.astro'
+
+After [installing FYMS](../install/), sign in as the administrator, select your avatar in the top right corner and choose **Admin**. The **Get started** card on the dashboard shows what to do next and disappears when everything is done.
+
+## 1. Add a library
+
+1. Go to **Libraries → Libraries** and select **Add library**.
+2. Enter a name and choose a type: **Movies**, **TV shows** or **Mixed**. Separate libraries for movies and TV shows are identified more accurately.
+3. Under **Folders**, enter the path inside the container. If you followed the installation steps, `/srv/media/movies` on the host is `/mnt/movies` in the container. If you’re not sure, select **Browse** and pick the folder.
+4. Select **Add and scan**.
+
+<Shot name="doc-addlib" alt="The add library window, with a movie library pointing to /mnt/movies" sizes="(max-width: 40rem) 92vw, 36rem" class="figure narrow" />
+
+Scanning runs in the background, and titles appear on the home page as they’re found. For file naming, see [Folder structure](../../guide/libraries/#folder-structure).
+
+Music goes in a separate [music library](../../guide/music-library/).
+
+## 2. Turn on automatic scraping
+
+If your media folders already contain NFO files and posters, FYMS uses them and you can skip this step.
+
+Otherwise, go to **Metadata → Scraping settings**:
+
+1. Under **Sources & credentials**, enter a TMDB API key. You can get one for free at [themoviedb.org](https://www.themoviedb.org/). FYMS also works without a key, using Douban and Bangumi, whose metadata is in Chinese.
+2. Under **Basics**, set the TMDB language, turn on **Auto-scrape** and select **Save**.
+3. Go to **Metadata → Scraping board** and select **Identify all** to get posters and overviews for the titles you just scanned.
+
+See [Metadata](../../guide/metadata/) for more options.
+
+## 3. Test playback
+
+Go back to the home page, open a title and select **Play**. If it doesn’t play, see [Troubleshooting playback](../../guide/playback/#troubleshooting-playback).
+
+## 4. Create users
+
+Go to **Access & security → Users** and select **Add user**. Enter a username and password and choose a permission template. Watch progress, favorites and history are separate for each user, and so is library access.
+
+The administrator account can do everything. Use it for administration, and a regular account for watching.
+
+## 5. Connect a player
+
+Any [player that supports Emby](../../guide/clients/) on your phone, TV or computer can connect to FYMS. Choose Emby as the server type and enter the address you use to open FYMS in a browser.
+
+By default, only the host itself can reach FYMS. Set up [remote access](../remote/) before you connect from other devices.

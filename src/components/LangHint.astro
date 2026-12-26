@@ -1,0 +1,38 @@
+---
+// 第一次来，浏览器语言和页面不同，就在底部提示一次。不自动跳转
+import { LOCALES } from '../i18n'
+import { alternates, localeOf } from '../lib'
+const here = Astro.url.pathname
+const locale = localeOf(here)
+---
+{alternates(here).filter(({ id }) => id !== locale).map(({ id, href }) => {
+  const { hint, close } = LOCALES[id]
+  return (
+    <aside class="lang-hint" data-pagefind-ignore lang={id} data-lang-hint={id} hidden>
+      <a href={href} hreflang={id}>{hint}</a>
+      <button type="button" aria-label={close}>×</button>
+    </aside>
+  )
+})}
+<style>
+  .lang-hint {
+    position: fixed; z-index: 60; left: 50%; bottom: 20px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 32px); padding: 6px 8px 6px 20px;
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(24, 29, 39, 0.94); box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.6); font-size: 14.5px;
+  }
+  .lang-hint[hidden] { display: none; }
+  .lang-hint a { color: #fff; text-decoration: none; padding: 6px 0; }
+  .lang-hint a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  .lang-hint button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: #b4bdcb; font-size: 20px; line-height: 1; cursor: pointer; }
+  .lang-hint button:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+</style>
+<script>
+  import { browserLang, rememberedLang, rememberLang } from '../scripts/lang'
+  const hint = rememberedLang() ? null : document.querySelector<HTMLElement>(`[data-lang-hint="${browserLang()}"]`)
+  if (hint) {
+    hint.hidden = false
+    hint.querySelector('a')?.addEventListener('click', () => rememberLang(hint.dataset.langHint!))
+    hint.querySelector('button')?.addEventListener('click', () => { hint.hidden = true; rememberLang('closed') })
+  }
+</script>

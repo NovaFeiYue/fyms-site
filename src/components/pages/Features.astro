@@ -1,0 +1,139 @@
+---
+import Site from '../../layouts/Site.astro'
+import { albums, chapters, lyric, sundial, sundialVersions } from '../../data/demo'
+import { FEATURE_COLORS, getCopy } from '../../i18n'
+import { fill } from '../../i18n/format'
+import { linkTo, localeOf } from '../../lib'
+import '../../styles/feature.css'
+
+const locale = localeOf(Astro.url.pathname)
+const { index, pages, plugins } = getCopy(locale).features
+const to = linkTo(locale)
+const [video, music, plugin, clients, admin] = pages
+const colors = (slug: string) => `--fa:${FEATURE_COLORS[slug][0]};--fd:${FEATURE_COLORS[slug][1]}`
+---
+<Site title={index.title} description={index.description}>
+<div class="feat-room">
+  <section class="feat-intro">
+    <h1>{index.h1.map(line => <span>{line}</span>)}</h1>
+    <div class="feat-intro-side">
+      <p>{index.lead}</p>
+      <div class="feat-intro-actions">
+        <a class="key" href={to('start/install/')}>{index.install}</a>
+        <a class="ghost" href={to('guide/libraries/')}>{index.docs}</a>
+      </div>
+    </div>
+  </section>
+
+  {/* 五个功能，卡片里的画面取自各页的演示 */}
+  <section class="wrap overview-bento">
+    {/* 1. 影视（跨两列宽主卡：真实海报与章节预览条） */}
+    <a class="ov-card ov-video" href={to(`features/${video.slug}/`)} style={colors(video.slug)}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{video.name}</h2>
+          <span class="ov-enter">{index.enter}</span>
+        </div>
+        <p>{video.lead}</p>
+        <div class="ov-tags">{video.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-video" aria-hidden="true">
+        <div class="ov-v-hero">
+          {sundial.backdrop && <img src={sundial.backdrop} alt="" loading="eager" />}
+          <span class="ov-v-pill">{fill(index.versions, { n: sundialVersions.length })}</span>
+        </div>
+        <div class="ov-v-chaps">
+          {chapters.slice(0, 4).map((c, i) => (
+            <span class:list={['ov-ch', i === 1 && 'is-on']}>
+              <img src={c.still} alt="" loading="lazy" />
+              <i>{c.title[locale]}</i>
+            </span>
+          ))}
+        </div>
+      </div>
+    </a>
+
+    {/* 2. 音乐（专辑封面 + 逐字歌词微动效预览） */}
+    <a class="ov-card ov-music" href={to(`features/${music.slug}/`)} style={colors(music.slug)}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{music.name}</h2>
+          <span class="ov-enter">{index.enter}</span>
+        </div>
+        <p>{music.lead}</p>
+        <div class="ov-tags">{music.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-music" aria-hidden="true">
+        <div class="ov-m-covers">
+          {albums.slice(0, 3).map(alb => (
+            <span class="ov-m-cov">{alb.cover && <img src={alb.cover} alt="" loading="lazy" />}</span>
+          ))}
+        </div>
+        <div class="ov-m-lyric">
+          <span class="ov-m-eq"><i></i><i></i><i></i><i></i></span>
+          <div>
+            <strong>{lyric.text[locale]}</strong>
+            <span>{lyric.quality} · {index.lossless}</span>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    {/* 3. 插件（权限白名单与开关卡片） */}
+    <a class="ov-card ov-plugins" href={to(`features/${plugin.slug}/`)} style={colors(plugin.slug)}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{plugin.name}</h2>
+          <span class="ov-enter">{index.enter}</span>
+        </div>
+        <p>{plugin.lead}</p>
+        <div class="ov-tags">{plugin.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-plugins" aria-hidden="true">
+        {plugins.permissions.list.map((one, i) => <div class="ov-pl-row"><span>{one.name}</span><i class:list={['ov-sw', i < 2 && 'is-on']}></i></div>)}
+      </div>
+    </a>
+
+    {/* 4. 客户端（协议与播放器切换标签） */}
+    <a class="ov-card ov-clients" href={to(`features/${clients.slug}/`)} style={colors(clients.slug)}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{clients.name}</h2>
+          <span class="ov-enter">{index.enter}</span>
+        </div>
+        <p>{clients.lead}</p>
+        <div class="ov-tags">{clients.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-clients" aria-hidden="true">
+        <div class="ov-cl-row">
+          <span class="ov-cl-pill is-hi">Emby</span>
+          <span>Infuse · Yamby</span>
+        </div>
+        <div class="ov-cl-row">
+          <span class="ov-cl-pill">Subsonic</span>
+          <span>Feishin · Symfonium · Tempus · Musly</span>
+        </div>
+      </div>
+    </a>
+
+    {/* 5. 管理（实时会话与 age 加密备份指示） */}
+    <a class="ov-card ov-admin" href={to(`features/${admin.slug}/`)} style={colors(admin.slug)}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{admin.name}</h2>
+          <span class="ov-enter">{index.enter}</span>
+        </div>
+        <p>{admin.lead}</p>
+        <div class="ov-tags">{admin.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-admin" aria-hidden="true">
+        <div class="ov-ad-stat">
+          <div><small>{index.sessions}</small><strong>3</strong></div>
+          <div><small>{index.lastBackup}</small><strong>{index.backupTime}</strong></div>
+          <div><small>{index.held}</small><strong>{index.heldNone}</strong></div>
+        </div>
+      </div>
+    </a>
+  </section>
+</div>
+</Site>

@@ -1,0 +1,74 @@
+---
+title: Upgrading and rolling back
+description: Check for a new version, back up the database, upgrade the image, and roll back to an earlier version.
+---
+
+You upgrade FYMS by hand on the host: back up the database, pull the new image and recreate the container. The new version updates the database schema when it starts, and an older version may not be able to use the updated database. Don’t skip the backup.
+
+## Check for a new version
+
+Go to **System → Maintenance → Updates** and select **Check for updates**. The page shows your version and the latest one.
+
+Before you upgrade, read the upgrade notes for each version in the [changelog](../../changelog/).
+
+## Back up the database
+
+In the `fyms` directory, run:
+
+```bash
+docker compose exec -T db pg_dump -U postgres -Fc -C media_server > fyms-db.dump
+ls -lh fyms-db.dump
+```
+
+Make sure the file isn’t empty, and write down your current version. You’ll need it to roll back.
+
+This is a full copy of the database, for rolling back. The backups you create under **Backup & restore** contain only settings, accounts and watch history. They’re for moving to a new host and don’t replace this one. See [Choosing a backup method](../../guide/backup/#choosing-a-backup-method).
+
+## Upgrade
+
+```bash
+docker compose pull fyms
+docker compose up -d --wait fyms
+```
+
+If `image` in `docker-compose.yml` names a specific version, change it to the new version first.
+
+The new version updates the database the first time it starts. With a large library this can take several minutes, and the website is unavailable until it’s done. Don’t force the container to stop. Run `docker compose logs -f fyms` to follow the progress.
+
+When the command returns, sign in, check the version number and your libraries, and play a video.
+
+## Roll back
+
+To roll back, restore both the old image and the database from before the upgrade. You lose watch history, users and settings added since then. Media files aren’t affected.
+
+1. Stop FYMS:
+
+   ```bash
+   docker compose stop fyms
+   ```
+
+2. In `docker-compose.yml`, set `image` to the version you had before, for example:
+
+   ```yaml
+       image: renzhengfei/fyms:v1.10.0
+   ```
+
+3. Restore the database and start FYMS:
+
+   ```bash
+   docker compose exec -T db pg_restore -U postgres -d postgres --clean --if-exists --create < fyms-db.dump
+   docker compose up -d --wait fyms
+   ```
+
+When you upgrade again later, remember to change `image` back to `latest` or the new version.
+
+## Troubleshooting upgrades
+
+| Problem | Fix |
+| --- | --- |
+| `docker compose up` says `fyms` is unhealthy | The database update took longer than the health check waits, about 5 minutes. Run `docker compose logs -f fyms` and check that the update is still running. The status recovers when it finishes |
+| FYMS exits right after starting | Run `docker compose logs fyms` to find out why. If you can’t fix it, roll back as described above |
+
+## Remove old images
+
+Once the new version works, run `docker image prune` to delete images you no longer use.
