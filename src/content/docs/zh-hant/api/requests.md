@@ -15,7 +15,7 @@ Emby 相容的清單使用以下參數，回傳 `Items` 和 `TotalRecordCount`�
 | `Limit` | 最多回傳多少筆 |
 | `SortBy`、`SortOrder` | 排序欄位和方向，方向是 `Ascending` 或 `Descending` |
 | `IncludeItemTypes` | 只要哪些類型，用逗號分隔，例如 `Movie,Series` |
-| `Fields` | 另外回傳哪些欄位。只寫用得到的，請求會更快 |
+| `Fields` | 寫 `MediaSources` 時，每筆帶上版本和軌道，請求會慢一些。其餘欄位總是回傳 |
 
 下一頁的 `StartIndex` 按實際收到的筆數累加，收到空清單時結束。搜尋結果的 `TotalRecordCount` 可能是估計值，不要用它計算頁數。
 
@@ -56,4 +56,4 @@ Emby 相容的清單使用以下參數，回傳 `Items` 和 `TotalRecordCount`�
 
 ## 在瀏覽器中呼叫
 
-FYMS 允許任何網站的跨網域請求，但有三個限制：不能使用 PATCH，指令碼讀不到 `Retry-After`，裝置資訊只能寫在 `Authorization` 請求標頭裡。https 網頁不能請求 http 網址。
+FYMS 允許任何網站的跨網域請求，但裝置資訊只能寫在 `Authorization` 請求標頭裡。https 網頁不能請求 http 網址。

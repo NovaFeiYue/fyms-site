@@ -15,7 +15,7 @@ Emby-compatible lists take these parameters and return `Items` and `TotalRecordC
 | `Limit` | The most items to return |
 | `SortBy`, `SortOrder` | The sort field, and `Ascending` or `Descending` |
 | `IncludeItemTypes` | Only these types, separated by commas, such as `Movie,Series` |
-| `Fields` | Extra fields to return. Ask only for what you use; requests are faster |
+| `Fields` | Set to `MediaSources` to include versions and tracks, which takes a little longer. Other fields are always returned |
 
 For the next page, add the number of items you actually received to `StartIndex`, and stop at an empty list. In search results `TotalRecordCount` can be an estimate, so don’t calculate page counts from it.
 
@@ -56,4 +56,4 @@ A 429 comes with a `Retry-After` header in seconds. When a player gets `simultan
 
 ## Calling the API from a browser
 
-FYMS accepts cross-origin requests from any site, with three limits: PATCH doesn’t work, scripts can’t read `Retry-After`, and device details can only go in the `Authorization` header. A page served over https can’t call an http address.
+FYMS accepts cross-origin requests from any site, but device details can only go in the `Authorization` header. A page served over https can’t call an http address.

@@ -15,7 +15,7 @@ Emby 兼容的列表使用以下参数，返回 `Items` 和 `TotalRecordCount`�
 | `Limit` | 最多返回多少条 |
 | `SortBy`、`SortOrder` | 排序字段和方向，方向是 `Ascending` 或 `Descending` |
 | `IncludeItemTypes` | 只要哪些类型，用逗号分隔，例如 `Movie,Series` |
-| `Fields` | 另外返回哪些字段。只写用得到的，请求会更快 |
+| `Fields` | 写 `MediaSources` 时，每条带上版本和轨道，请求会慢一些。其余字段总是返回 |
 
 下一页的 `StartIndex` 按实际收到的条数累加，收到空列表时结束。搜索结果的 `TotalRecordCount` 可能是估计值，不要用它计算页数。
 
@@ -56,4 +56,4 @@ Emby 兼容的列表使用以下参数，返回 `Items` 和 `TotalRecordCount`�
 
 ## 在浏览器中调用
 
-FYMS 允许任何网站的跨域请求，但有三个限制：不能使用 PATCH，脚本读不到 `Retry-After`，设备信息只能写在 `Authorization` 请求头里。https 网页不能请求 http 地址。
+FYMS 允许任何网站的跨域请求，但设备信息只能写在 `Authorization` 请求头里。https 网页不能请求 http 地址。

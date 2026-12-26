@@ -24,9 +24,5 @@ export function reach(page: { protocol: string }, address: string): 'ok' | 'loca
   return PRIVATE.test(hostname) ? 'local' : 'blocked'
 }
 
-/** 这个请求要不要拦下，返回该说的那一句的名字。只允许发往用户填的服务器 */
-export function refuse(target: string, method: string, address: string): 'first' | 'noPatch' | '' {
-  if (!address || !(target + '/').startsWith(address + '/')) return 'first'
-  // FYMS 的跨域设置里没有 PATCH，浏览器会在预检时拦下
-  return method.toUpperCase() === 'PATCH' ? 'noPatch' : ''
-}
+/** 这个请求能不能发：只允许发往用户填的服务器 */
+export const sendable = (target: string, address: string) => !!address && (target + '/').startsWith(address + '/')

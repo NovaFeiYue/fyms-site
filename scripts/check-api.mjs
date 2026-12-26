@@ -1,6 +1,6 @@
 // 接口参考页的规则：地址怎么整理，请求发给谁，什么时候拦下。Node 24 直接读 .ts。文件本身也查一遍
 import { readFileSync } from 'node:fs'
-import { normalizeAddress, PLACEHOLDER, reach, refuse } from '../src/scripts/api-connect.ts'
+import { normalizeAddress, PLACEHOLDER, reach, sendable } from '../src/scripts/api-connect.ts'
 
 const bad = []
 const same = (name, got, want) => { if (got !== want) bad.push(`${name}：得到「${got}」，应该是「${want}」`) }
@@ -14,11 +14,10 @@ for (const [address, want] of [
   ['http://nas.local:8961', 'local'], ['http://nas:8961', 'local'], ['http://172.40.0.2', 'blocked'], ['http://192.0.2.5', 'blocked'], ['http://fyms.example.com', 'blocked'],
 ]) same(`https 页面到 ${address}`, reach(secure, address), want)
 same('http 页面', reach({ protocol: 'http:' }, 'http://192.0.2.5'), 'ok')
-for (const [target, method, address, want] of [
-  [`${PLACEHOLDER}/Users/Public`, 'GET', '', 'first'], ['https://novafeiyue.github.io/Users', 'GET', '', 'first'], ['https://a.example.com/x', 'GET', 'https://a.example.com', ''],
-  ['https://a.example.com.evil.example.net/x', 'GET', 'https://a.example.com', 'first'], ['https://b.example.com/x', 'POST', 'https://a.example.com', 'first'],
-  ['https://example.com/media2/x', 'GET', 'https://example.com/media', 'first'], ['https://a.example.com/x', 'PATCH', 'https://a.example.com', 'noPatch'],
-]) same(`${method} ${target}，服务器 ${address || '没填'}`, refuse(target, method, address), want)
+for (const [target, address, want] of [
+  [`${PLACEHOLDER}/Users/Public`, '', false], ['https://novafeiyue.github.io/Users', '', false], ['https://a.example.com/x', 'https://a.example.com', true],
+  ['https://a.example.com.evil.example.net/x', 'https://a.example.com', false], ['https://b.example.com/x', 'https://a.example.com', false], ['https://example.com/media2/x', 'https://example.com/media', false],
+]) same(`请求 ${target}，服务器 ${address || '没填'}`, sendable(target, address), want)
 
 const files = Object.fromEntries(['zh-CN', 'zh-TW', 'en'].map(lang => [lang, JSON.parse(readFileSync(`public/api/openapi.${lang}.json`, 'utf8'))]))
 const shape = spec => Object.entries(spec.paths).flatMap(([path, item]) => Object.entries(item).map(([method, one]) => `${method} ${path} ${one.tags[0]} ${one.operationId}`)).sort().join('\n')

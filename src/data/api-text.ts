@@ -30,7 +30,6 @@ const text = {
   mixed: { 'zh-CN': '本页是 https，浏览器会拦下发往 http 地址的请求。请改用服务器的 https 地址，或者下载 OpenAPI 文件，在本机的工具里打开。', 'zh-TW': '本頁是 https，瀏覽器會攔下傳往 http 網址的請求。請改用伺服器的 https 網址，或者下載 OpenAPI 檔案，在本機的工具裡開啟。', en: 'This page uses https, so the browser blocks requests to http addresses. Use your server’s https address, or download the OpenAPI file and open it in a tool on your computer.' },
   unreachable: { 'zh-CN': '连不上。请检查地址和端口，确认这台设备能打开它。使用反向代理时，确认代理没有去掉跨域响应头。浏览器询问是否允许访问本地网络时，选择允许。', 'zh-TW': '連不上。請檢查網址和連接埠，確認這台裝置能開啟它。使用反向代理時，確認代理沒有去掉跨網域回應標頭。瀏覽器詢問是否允許存取區域網路時，請選擇允許。', en: 'Can’t reach the server. Check the address and port, and that this device can open it. If you use a reverse proxy, make sure it keeps the CORS headers. If the browser asks to access your local network, allow it.' },
   first: { 'zh-CN': '还没有连接服务器。先在页面上方填写地址，再发送请求。', 'zh-TW': '還沒有連接伺服器。請先在頁面上方填寫網址，再傳送請求。', en: 'No server connected yet. Enter the address at the top of the page, then send the request.' },
-  noPatch: { 'zh-CN': 'PATCH 请求不能在浏览器里试用，请复制 curl 命令运行。', 'zh-TW': 'PATCH 請求不能在瀏覽器裡試用，請複製 curl 命令執行。', en: 'PATCH requests can’t be sent from the browser. Copy the curl command instead.' },
 } satisfies Record<string, Localized>
 
 export type ApiText = Record<keyof typeof text, string>

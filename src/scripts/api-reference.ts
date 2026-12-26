@@ -1,7 +1,7 @@
 // 接口参考页。Scalar 和它的样式只在这一页加载，不从外部取任何文件
 import type { ApiText } from '../data/api-text'
 import { fill } from '../i18n/format'
-import { normalizeAddress, PLACEHOLDER, reach, refuse } from './api-connect'
+import { normalizeAddress, PLACEHOLDER, reach, sendable } from './api-connect'
 
 const host = document.querySelector<HTMLElement>('[data-api-reference]')!
 const form = document.querySelector<HTMLFormElement>('[data-api-connect]')!
@@ -27,12 +27,11 @@ async function send(input: string | URL | Request, init?: RequestInit) {
   const request = input instanceof Request ? input : undefined
   const target = request?.url ?? new URL(String(input), location.href).href
   if (target === new URL(host.dataset.spec!, location.href).href) return fetch(input, init)
-  const reason = refuse(target, init?.method ?? request?.method ?? 'GET', address)
-  if (reason) {
-    say(text[reason], 'bad')
+  if (!sendable(target, address)) {
+    say(text.first, 'bad')
     form.scrollIntoView({ block: 'center' })
-    if (reason === 'first') field('address').focus({ preventScroll: true })
-    throw new Error(text[reason])
+    field('address').focus({ preventScroll: true })
+    throw new Error(text.first)
   }
   try {
     return await fetch(input, options(init))
@@ -104,7 +103,7 @@ async function start() {
       if (!info.ServerName || !info.Version) return say(text.notFyms, 'bad')
       let who = ''
       if (token) {
-        // API 密钥不属于任何用户，/Users/Me 会当成无效，先用两种都认的接口判断
+        // API 密钥不属于任何用户，不能读 /Users/Me，先用两种都认的接口判断
         const ask = (path: string) => fetch(address + path, options({ headers: { 'X-Emby-Token': token } }))
         const [allowed, me] = await Promise.all([ask('/System/Info'), ask('/Users/Me')])
         if (allowed.status === 401) return say(text.tokenBad, 'bad')
