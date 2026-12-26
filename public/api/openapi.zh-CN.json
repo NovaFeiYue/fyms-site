@@ -1737,7 +1737,7 @@
      },
      "origin": {
       "type": "string",
-      "description": "local 为本地音乐，online 为在线音乐。"
+      "description": "`local` 为本地音乐，`online` 为在线音乐。"
      },
      "source": {
       "type": "string",
@@ -1760,7 +1760,7 @@
      },
      "type": {
       "type": "string",
-      "description": "专辑类型，如 album、ep、single、live、compilation 或 soundtrack。"
+      "description": "专辑类型，如 `album`、`ep`、`single`、`live`、`compilation` 或 `soundtrack`。"
      },
      "compilation": {
       "type": "boolean",
@@ -1811,7 +1811,7 @@
      },
      "state": {
       "type": "string",
-      "description": "通常省略。missing 表示文件缺失，gone 表示下架，locked 表示只能试听或无法播放。"
+      "description": "通常省略。`missing` 表示文件缺失，`gone` 表示下架，`locked` 表示只能试听或无法播放。"
      },
      "addedAt": {
       "type": "string",
@@ -1847,7 +1847,7 @@
      },
      "origin": {
       "type": "string",
-      "description": "local 为本地音乐，online 为在线音乐。"
+      "description": "`local` 为本地音乐，`online` 为在线音乐。"
      },
      "source": {
       "type": "string",
@@ -1886,7 +1886,7 @@
      },
      "state": {
       "type": "string",
-      "description": "通常省略。missing 表示文件缺失，gone 表示下架，locked 表示只能试听或无法播放。"
+      "description": "通常省略。`missing` 表示文件缺失，`gone` 表示下架，`locked` 表示只能试听或无法播放。"
      },
      "user": {
       "$ref": "#/components/schemas/MusicUserState",
@@ -1926,7 +1926,7 @@
      },
      "filters": {
       "type": "object",
-      "description": "每个键前加 f. 后作为查询参数。",
+      "description": "每个键前加 `f.` 后作为查询参数。",
       "additionalProperties": {
        "type": "string"
       }
@@ -1960,7 +1960,7 @@
      },
      "role": {
       "type": "string",
-      "description": "分工，如 composer、lyricist 或 featured。"
+      "description": "分工，如 `composer`、`lyricist` 或 `featured`。"
      },
      "aliases": {
       "type": "array",
@@ -2035,11 +2035,11 @@
      },
      "Type": {
       "type": "string",
-      "description": "常见值有 MusicArtist、MusicGenre、MusicAlbum 和 Audio。"
+      "description": "常见值有 `MusicArtist`、`MusicGenre`、`MusicAlbum` 和 `Audio`。"
      },
      "MediaType": {
       "type": "string",
-      "description": "歌曲为 Audio。"
+      "description": "歌曲为 `Audio`。"
      },
      "IsFolder": {
       "type": "boolean",
@@ -2341,7 +2341,7 @@
     "properties": {
      "key": {
       "type": "string",
-      "description": "查询参数 f. 后面的名称。"
+      "description": "查询参数 `f.` 后面的名称。"
      },
      "label": {
       "type": "string",
@@ -2446,7 +2446,7 @@
     "properties": {
      "state": {
       "type": "string",
-      "description": "running 进行中，done 完成，failed 失败，canceled 已取消。"
+      "description": "`running` 进行中，`done` 完成，`failed` 失败，`canceled` 已取消。"
      },
      "title": {
       "type": "string",
@@ -2488,7 +2488,7 @@
    },
    "MusicItem": {
     "type": "object",
-    "description": "根据 kind 读取同名字段。chart 和 radio 取 playlist，station 取 track。",
+    "description": "根据 `kind` 读取同名字段。`chart` 和 `radio` 取 `playlist`，`station` 取 `track`。",
     "properties": {
      "kind": {
       "type": "string",
@@ -2550,7 +2550,7 @@
      },
      "next": {
       "type": "string",
-      "description": "下一页的 cursor。没有时已到末页。"
+      "description": "下一页的 `cursor`。没有时已到末页。"
      },
      "total": {
       "type": "integer",
@@ -2682,11 +2682,11 @@
     "properties": {
      "source": {
       "type": "string",
-      "description": "file、embedded、manual 或在线音乐标记。"
+      "description": "`file`、`embedded`、`manual` 或在线音乐标记。"
      },
      "timing": {
       "type": "string",
-      "description": "none 无时间，line 逐行，word 逐字。"
+      "description": "`none` 无时间，`line` 逐行，`word` 逐字。"
      },
      "instrumental": {
       "type": "boolean",
@@ -2804,7 +2804,7 @@
     "properties": {
      "id": {
       "type": "string",
-      "description": "播放时传给 MediaSourceId 的版本编号。"
+      "description": "播放时传给 `MediaSourceId` 的版本编号。"
      },
      "trackId": {
       "type": "string",
@@ -2812,7 +2812,7 @@
      },
      "origin": {
       "type": "string",
-      "description": "local 为本地音乐，online 为在线音乐。"
+      "description": "`local` 为本地音乐，`online` 为在线音乐。"
      },
      "source": {
       "type": "string",
@@ -2828,7 +2828,7 @@
      },
      "tier": {
       "type": "string",
-      "description": "音质档位，可取 low、standard、high、lossless、hires、spatial。"
+      "description": "音质档位，可取 `low`、`standard`、`high`、`lossless`、`hires`、`spatial`。"
      },
      "media": {
       "$ref": "#/components/schemas/MusicMedia",
@@ -2923,7 +2923,7 @@
      },
      "next": {
       "type": "string",
-      "description": "下一页的 cursor。没有时已到末页。"
+      "description": "下一页的 `cursor`。没有时已到末页。"
      },
      "total": {
       "type": "integer",
@@ -2956,7 +2956,7 @@
      },
      "origin": {
       "type": "string",
-      "description": "local 为本地音乐，online 为在线音乐。"
+      "description": "`local` 为本地音乐，`online` 为在线音乐。"
      },
      "source": {
       "type": "string",
@@ -3000,11 +3000,11 @@
      },
      "kind": {
       "type": "string",
-      "description": "playlist、chart 或 radio。"
+      "description": "`playlist`、`chart` 或 `radio`。"
      },
      "origin": {
       "type": "string",
-      "description": "local 为本地音乐，online 为在线音乐。"
+      "description": "`local` 为本地音乐，`online` 为在线音乐。"
      },
      "source": {
       "type": "string",
@@ -3070,7 +3070,7 @@
      },
      "state": {
       "type": "string",
-      "description": "通常省略。missing 表示文件缺失，gone 表示下架，locked 表示只能试听或无法播放。"
+      "description": "通常省略。`missing` 表示文件缺失，`gone` 表示下架，`locked` 表示只能试听或无法播放。"
      },
      "editable": {
       "type": "boolean",
@@ -3138,7 +3138,7 @@
     "properties": {
      "entryId": {
       "type": "integer",
-      "description": "歌单行编号，取自曲目列表中的 entryId。"
+      "description": "歌单行编号，取自曲目列表中的 `entryId`。"
      },
      "track": {
       "$ref": "#/components/schemas/MusicTrack",
@@ -3195,11 +3195,11 @@
     "properties": {
      "key": {
       "type": "string",
-      "description": "播放时传给 MediaSourceId 的版本编号。"
+      "description": "播放时传给 `MediaSourceId` 的版本编号。"
      },
      "tier": {
       "type": "string",
-      "description": "音质档位，可取 low、standard、high、lossless、hires、spatial。"
+      "description": "音质档位，可取 `low`、`standard`、`high`、`lossless`、`hires`、`spatial`。"
      },
      "label": {
       "type": "string",
@@ -3252,7 +3252,7 @@
      },
      "repeat": {
       "type": "string",
-      "description": "off 不循环，all 循环全部，one 单曲循环。",
+      "description": "`off` 不循环，`all` 循环全部，`one` 单曲循环。",
       "enum": [
        "off",
        "all",
@@ -3338,11 +3338,11 @@
     "properties": {
      "period": {
       "type": "string",
-      "description": "统计月份、年份或 all。"
+      "description": "统计月份、年份或 `all`。"
      },
      "from": {
       "type": "string",
-      "description": "第一天。尚无记录时 all 可能为空。"
+      "description": "第一天。尚无记录时 `all` 可能为空。"
      },
      "to": {
       "type": "string",
@@ -3361,11 +3361,11 @@
      },
      "previous": {
       "$ref": "#/components/schemas/MusicReportSum",
-      "description": "上期同期汇总。all 时省略。"
+      "description": "上期同期汇总。`all` 时省略。"
      },
      "trend": {
       "type": "array",
-      "description": "有收听的日期，all 按月汇总。",
+      "description": "有收听的日期，`all` 按月汇总。",
       "items": {
        "$ref": "#/components/schemas/MusicReportPoint"
       }
@@ -3491,7 +3491,7 @@
      },
      "layout": {
       "type": "string",
-      "description": "建议的显示方式，如 cards、tracks、circles 或 banner。"
+      "description": "建议的显示方式，如 `cards`、`tracks`、`circles` 或 `banner`。"
      },
      "items": {
       "type": "array",
@@ -3561,7 +3561,7 @@
    },
    "MusicSmartRule": {
     "type": "object",
-    "description": "一条条件或一组条件。组用 match 和 rules，组内不能再分组。",
+    "description": "一条条件或一组条件。组用 `match` 和 `rules`，组内不能再分组。",
     "properties": {
      "field": {
       "type": "string",
@@ -3585,7 +3585,7 @@
      },
      "op": {
       "type": "string",
-      "description": "genre、language、quality、source 用 in 或 notIn。artist、album 还可以用 contains 或 notContains。year、duration、rating、plays、skips 用 range。added、lastPlayed 用 within 或 before。favorite 用 yes 或 no。"
+      "description": "`genre`、`language`、`quality`、`source` 用 `in` 或 `notIn`。`artist`、`album` 还可以用 `contains` 或 `notContains`。`year`、`duration`、`rating`、`plays`、`skips` 用 `range`。`added`、`lastPlayed` 用 `within` 或 `before`。`favorite` 用 `yes` 或 `no`。"
      },
      "values": {
       "type": "array",
@@ -3593,20 +3593,20 @@
        "type": "string",
        "maxLength": 200
       },
-      "description": "文本条件填 1 至 100 个不同的值，每个最多 200 字。source 可填 local、library:<库 UUID> 或在线音乐标记。",
+      "description": "文本条件填 1 至 100 个不同的值，每个最多 200 字。`source` 可填 `local`、`library:<库 UUID>` 或在线音乐标记。",
       "maxItems": 100
      },
      "min": {
       "type": "integer",
-      "description": "range 的下限，含边界。within 和 before 必填 0 至 36500 天，before 包括从未发生过的情况。"
+      "description": "`range` 的下限，含边界。`within` 和 `before` 必填 0 至 36500 天，`before` 包括从未发生过的情况。"
      },
      "max": {
       "type": "integer",
-      "description": "range 至少填一端，含边界。两端从 0 起，年份最高 9999，时长 100000 秒，评分 5，次数 1073741824。"
+      "description": "`range` 至少填一端，含边界。两端从 0 起，年份最高 9999，时长 100000 秒，评分 5，次数 1073741824。"
      },
      "match": {
       "type": "string",
-      "description": "all 要求全部满足，any 满足任一。"
+      "description": "`all` 要求全部满足，`any` 满足任一。"
      },
      "rules": {
       "type": "array",
@@ -3623,7 +3623,7 @@
     "properties": {
      "match": {
       "type": "string",
-      "description": "all 要求全部满足，any 满足任一。",
+      "description": "`all` 要求全部满足，`any` 满足任一。",
       "enum": [
        "all",
        "any"
@@ -3640,7 +3640,7 @@
      },
      "sort": {
       "type": "string",
-      "description": "默认按加入时间降序。random 每天换一次顺序。",
+      "description": "默认按加入时间降序。`random` 每天换一次顺序。",
       "enum": [
        "random",
        "added",
@@ -3657,7 +3657,7 @@
      },
      "desc": {
       "type": "boolean",
-      "description": "显式指定 sort 后，true 为降序，默认升序。"
+      "description": "显式指定 `sort` 后，`true` 为降序，默认升序。"
      },
      "count": {
       "type": "integer",
@@ -3681,7 +3681,7 @@
     "properties": {
      "key": {
       "type": "string",
-      "description": "固定为 online。"
+      "description": "固定为 `online`。"
      },
      "id": {
       "type": "string",
@@ -3701,7 +3701,7 @@
      },
      "search": {
       "type": "array",
-      "description": "可用于搜索的 kind 值。",
+      "description": "可用于搜索的 `kind` 值。",
       "items": {
        "type": "string"
       }
@@ -3817,6 +3817,45 @@
      }
     }
    },
+   "MusicStationNow": {
+    "type": "object",
+    "description": "电台正在播放的歌曲。",
+    "properties": {
+     "title": {
+      "type": "string",
+      "description": "歌名。"
+     },
+     "artist": {
+      "type": "string",
+      "description": "歌手名。"
+     },
+     "history": {
+      "type": "array",
+      "description": "本次连接播放过的歌曲，新歌在前，不含当前歌曲。",
+      "items": {
+       "$ref": "#/components/schemas/MusicStationSong"
+      }
+     }
+    }
+   },
+   "MusicStationSong": {
+    "type": "object",
+    "description": "电台播过的歌曲。",
+    "properties": {
+     "title": {
+      "type": "string",
+      "description": "歌名。"
+     },
+     "artist": {
+      "type": "string",
+      "description": "歌手名。"
+     },
+     "at": {
+      "type": "string",
+      "description": "播放时间。"
+     }
+    }
+   },
    "MusicText": {
     "type": "object",
     "description": "翻译信息。无法翻译时用旁边的文字。",
@@ -3848,7 +3887,7 @@
      },
      "origin": {
       "type": "string",
-      "description": "local 为本地音乐，online 为在线音乐。"
+      "description": "`local` 为本地音乐，`online` 为在线音乐。"
      },
      "source": {
       "type": "string",
@@ -3926,18 +3965,18 @@
      },
      "tiers": {
       "type": "array",
-      "description": "标注的音质。能否播放以歌曲的 sources 响应为准。",
+      "description": "标注的音质。能否播放以歌曲的 `sources` 响应为准。",
       "items": {
        "type": "string"
       }
      },
      "access": {
       "type": "string",
-      "description": "播放条件，如 free、vip、paid、unavailable。留空表示未知。"
+      "description": "播放条件，如 `free`、`vip`、`paid`、`unavailable`。留空表示未知。"
      },
      "state": {
       "type": "string",
-      "description": "通常省略。missing 表示文件缺失，gone 表示下架，locked 表示只能试听或无法播放。"
+      "description": "通常省略。`missing` 表示文件缺失，`gone` 表示下架，`locked` 表示只能试听或无法播放。"
      },
      "alsoOn": {
       "type": "array",
@@ -4115,7 +4154,7 @@
      },
      "updatedAt": {
       "type": "string",
-      "description": "与 createdAt 相同。"
+      "description": "与 `createdAt` 相同。"
      },
      "artist": {
       "type": "string",
@@ -4198,7 +4237,7 @@
      },
      "explicitStatus": {
       "type": "string",
-      "description": "e 表示有露骨内容，否则为空。"
+      "description": "`e` 表示有露骨内容，否则为空。"
      },
      "id": {
       "type": "string",
@@ -4237,7 +4276,7 @@
      },
      "importedAt": {
       "type": "string",
-      "description": "与 createdAt 相同。"
+      "description": "与 `createdAt` 相同。"
      }
     }
    },
@@ -4289,7 +4328,7 @@
      },
      "updatedAt": {
       "type": "string",
-      "description": "与 createdAt 相同。"
+      "description": "与 `createdAt` 相同。"
      },
      "id": {
       "type": "string",
@@ -4329,7 +4368,7 @@
      },
      "stats": {
       "type": "object",
-      "description": "各角色的 albumCount、songCount 和 size。size 固定为 0。",
+      "description": "各角色的 `albumCount`、`songCount` 和 `size`。`size` 固定为 0。",
       "additionalProperties": {
        "type": "object",
        "additionalProperties": {
@@ -4353,7 +4392,7 @@
      },
      "missing": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      }
     }
    },
@@ -4415,11 +4454,11 @@
      },
      "subsonicSalt": {
       "type": "string",
-      "description": "请求 /rest/ 时用作 s。"
+      "description": "请求 `/rest/` 时用作 `s`。"
      },
      "subsonicToken": {
       "type": "string",
-      "description": "与上面的 s 一起用作 t，还要带 u。"
+      "description": "与上面的 `s` 一起用作 `t`，还要带 `u`。"
      }
     }
    },
@@ -4481,7 +4520,7 @@
      },
      "createdAt": {
       "type": "string",
-      "description": "与 updatedAt 相同。"
+      "description": "与 `updatedAt` 相同。"
      },
      "size": {
       "type": "integer",
@@ -4489,15 +4528,15 @@
      },
      "sync": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "rules": {
       "type": "null",
-      "description": "固定为 null。"
+      "description": "固定为 `null`。"
      },
      "evaluatedAt": {
       "type": "null",
-      "description": "固定为 null。"
+      "description": "固定为 `null`。"
      }
     }
    },
@@ -4566,7 +4605,7 @@
    },
    "NdSong": {
     "type": "object",
-    "description": "歌曲。歌单行里的 id 另有含义。",
+    "description": "歌曲。歌单行里的 `id` 另有含义。",
     "properties": {
      "rating": {
       "type": "integer",
@@ -4612,7 +4651,7 @@
      },
      "updatedAt": {
       "type": "string",
-      "description": "与 createdAt 相同。"
+      "description": "与 `createdAt` 相同。"
      },
      "artist": {
       "type": "string",
@@ -4695,7 +4734,7 @@
      },
      "explicitStatus": {
       "type": "string",
-      "description": "e 表示有露骨内容，否则为空。"
+      "description": "`e` 表示有露骨内容，否则为空。"
      },
      "title": {
       "type": "string",
@@ -4735,7 +4774,7 @@
      },
      "folderId": {
       "type": "string",
-      "description": "同 albumId。"
+      "description": "同 `albumId`。"
      },
      "hasCoverArt": {
       "type": "boolean",
@@ -4779,7 +4818,7 @@
      },
      "lyrics": {
       "type": "string",
-      "description": "JSON 字符串，解析后是含 lang、synced、line 的数组。没有歌词时为字符串 []。"
+      "description": "JSON 字符串，解析后是含 `lang`、`synced`、`line` 的数组。没有歌词时为字符串 []。"
      },
      "rgAlbumGain": {
       "anyOf": [
@@ -4827,7 +4866,7 @@
      },
      "birthTime": {
       "type": "string",
-      "description": "与 createdAt 相同。"
+      "description": "与 `createdAt` 相同。"
      }
     }
    },
@@ -4845,7 +4884,7 @@
      },
      "tagName": {
       "type": "string",
-      "description": "固定为 genre。"
+      "description": "固定为 `genre`。"
      },
      "songCount": {
       "type": "integer",
@@ -5439,7 +5478,7 @@
      },
      "coverArt": {
       "type": "string",
-      "description": "封面编号，原样传给 getCoverArt。"
+      "description": "封面编号，原样传给 `getCoverArt`。"
      },
      "starred": {
       "type": "string",
@@ -5555,7 +5594,7 @@
      },
      "coverArt": {
       "type": "string",
-      "description": "封面编号，原样传给 getCoverArt。"
+      "description": "封面编号，原样传给 `getCoverArt`。"
      },
      "starred": {
       "type": "string",
@@ -5669,7 +5708,7 @@
      },
      "coverArt": {
       "type": "string",
-      "description": "封面编号，原样传给 getCoverArt。"
+      "description": "封面编号，原样传给 `getCoverArt`。"
      },
      "starred": {
       "type": "string",
@@ -5732,7 +5771,7 @@
      },
      "coverArt": {
       "type": "string",
-      "description": "封面编号，原样传给 getCoverArt。"
+      "description": "封面编号，原样传给 `getCoverArt`。"
      },
      "starred": {
       "type": "string",
@@ -5790,7 +5829,7 @@
      },
      "coverArt": {
       "type": "string",
-      "description": "封面编号，原样传给 getCoverArt。"
+      "description": "封面编号，原样传给 `getCoverArt`。"
      },
      "starred": {
       "type": "string",
@@ -5868,7 +5907,7 @@
      },
      "isDir": {
       "type": "boolean",
-      "description": "为 true 时可用 getMusicDirectory 展开。"
+      "description": "为 `true` 时可用 `getMusicDirectory` 展开。"
      },
      "title": {
       "type": "string",
@@ -5908,7 +5947,7 @@
      },
      "isVideo": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "playCount": {
       "type": "integer",
@@ -5977,7 +6016,7 @@
     "properties": {
      "type": {
       "type": "string",
-      "description": "只读取 AudioCodec。"
+      "description": "只读取 `AudioCodec`。"
      },
      "name": {
       "type": "string",
@@ -6031,7 +6070,7 @@
      },
      "transcodeParams": {
       "type": "string",
-      "description": "原样传给 getTranscodeStream。"
+      "description": "原样传给 `getTranscodeStream`。"
      },
      "sourceStream": {
       "$ref": "#/components/schemas/SsStreamDetails",
@@ -6063,7 +6102,7 @@
      },
      "maxAudioChannels": {
       "type": "integer",
-      "description": "此处不生效，声道数限制请用 codecProfiles。"
+      "description": "此处不生效，声道数限制请用 `codecProfiles`。"
      }
     }
    },
@@ -6145,7 +6184,7 @@
      },
      "coverArt": {
       "type": "string",
-      "description": "封面编号，原样传给 getCoverArt。"
+      "description": "封面编号，原样传给 `getCoverArt`。"
      },
      "starred": {
       "type": "string",
@@ -6311,7 +6350,7 @@
     "properties": {
      "valid": {
       "type": "boolean",
-      "description": "固定为 true。"
+      "description": "固定为 `true`。"
      }
     }
    },
@@ -6321,11 +6360,11 @@
     "properties": {
      "name": {
       "type": "string",
-      "description": "audioBitrate、audioSamplerate、audioChannels 或 audioBitdepth。"
+      "description": "`audioBitrate`、`audioSamplerate`、`audioChannels` 或 `audioBitdepth`。"
      },
      "comparison": {
       "type": "string",
-      "description": "LessThanEqual、GreaterThanEqual、Equals 或 NotEquals。"
+      "description": "`LessThanEqual`、`GreaterThanEqual`、`Equals` 或 `NotEquals`。"
      },
      "values": {
       "type": "array",
@@ -6490,7 +6529,7 @@
      },
      "coverArt": {
       "type": "string",
-      "description": "封面编号，原样传给 getCoverArt。"
+      "description": "封面编号，原样传给 `getCoverArt`。"
      },
      "starred": {
       "type": "string",
@@ -6568,7 +6607,7 @@
      },
      "isDir": {
       "type": "boolean",
-      "description": "为 true 时可用 getMusicDirectory 展开。"
+      "description": "为 `true` 时可用 `getMusicDirectory` 展开。"
      },
      "title": {
       "type": "string",
@@ -6608,7 +6647,7 @@
      },
      "isVideo": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "playCount": {
       "type": "integer",
@@ -6678,7 +6717,7 @@
      },
      "state": {
       "type": "string",
-      "description": "playing 或 paused。"
+      "description": "`playing` 或 `paused`。"
      }
     }
    },
@@ -6768,7 +6807,7 @@
      },
      "coverArt": {
       "type": "string",
-      "description": "封面编号，原样传给 getCoverArt。"
+      "description": "封面编号，原样传给 `getCoverArt`。"
      },
      "changed": {
       "type": "string",
@@ -6780,11 +6819,11 @@
      },
      "created": {
       "type": "string",
-      "description": "与 changed 相同。"
+      "description": "与 `changed` 相同。"
      },
      "readonly": {
       "type": "boolean",
-      "description": "为 true 时不能编辑。"
+      "description": "为 `true` 时不能编辑。"
      },
      "entry": {
       "type": "array",
@@ -6826,7 +6865,7 @@
      },
      "coverArt": {
       "type": "string",
-      "description": "封面编号，原样传给 getCoverArt。"
+      "description": "封面编号，原样传给 `getCoverArt`。"
      },
      "changed": {
       "type": "string",
@@ -6838,11 +6877,11 @@
      },
      "created": {
       "type": "string",
-      "description": "与 changed 相同。"
+      "description": "与 `changed` 相同。"
      },
      "readonly": {
       "type": "boolean",
-      "description": "为 true 时不能编辑。"
+      "description": "为 `true` 时不能编辑。"
      }
     }
    },
@@ -6918,11 +6957,11 @@
    },
    "SsReply": {
     "type": "object",
-    "description": "先检查 status，失败时看 error.code。",
+    "description": "先检查 `status`，失败时看 `error.code`。",
     "properties": {
      "subsonic-response": {
       "$ref": "#/components/schemas/SsStatus",
-      "description": "先检查 status，失败时看 error.code。"
+      "description": "先检查 `status`，失败时看 `error.code`。"
      }
     }
    },
@@ -6948,7 +6987,7 @@
      },
      "scanType": {
       "type": "string",
-      "description": "固定为 full。"
+      "description": "固定为 `full`。"
      },
      "elapsedTime": {
       "type": "integer",
@@ -7023,7 +7062,7 @@
     "properties": {
      "status": {
       "type": "string",
-      "description": "ok 或 failed。HTTP 200 也要检查。"
+      "description": "`ok` 或 `failed`。HTTP 200 也要检查。"
      },
      "version": {
       "type": "string",
@@ -7031,7 +7070,7 @@
      },
      "type": {
       "type": "string",
-      "description": "FYMS，使用 Navidrome 登录返回的盐时为 navidrome。"
+      "description": "FYMS，使用 Navidrome 登录返回的盐时为 `navidrome`。"
      },
      "serverVersion": {
       "type": "string",
@@ -7039,7 +7078,7 @@
      },
      "openSubsonic": {
       "type": "boolean",
-      "description": "固定为 true。"
+      "description": "固定为 `true`。"
      },
      "error": {
       "$ref": "#/components/schemas/SsErrorBody",
@@ -7095,11 +7134,11 @@
      },
      "kind": {
       "type": "string",
-      "description": "main 原文、translation 翻译、pronunciation 注音。"
+      "description": "`main` 原文、`translation` 翻译、`pronunciation` 注音。"
      },
      "lang": {
       "type": "string",
-      "description": "语言代码。无法判断时为 und。"
+      "description": "语言代码。无法判断时为 `und`。"
      },
      "synced": {
       "type": "boolean",
@@ -7167,47 +7206,47 @@
      },
      "downloadRole": {
       "type": "boolean",
-      "description": "是否允许客户端下载。"
+      "description": "现在能不能下载歌曲，已经算上播放权限、后台的「音乐 App 离线下载」和网关的限制。"
      },
      "scrobblingEnabled": {
       "type": "boolean",
-      "description": "固定为 true。"
+      "description": "固定为 `true`。"
      },
      "playlistRole": {
       "type": "boolean",
-      "description": "固定为 true。"
+      "description": "固定为 `true`。"
      },
      "settingsRole": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "uploadRole": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "coverArtRole": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "commentRole": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "podcastRole": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "jukeboxRole": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "shareRole": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "videoConversionRole": {
       "type": "boolean",
-      "description": "固定为 false。"
+      "description": "固定为 `false`。"
      },
      "folder": {
       "type": "array",
@@ -7689,6 +7728,15 @@
      "enabled": {
       "type": "boolean",
       "description": "是不是启用，默认 `true`。"
+     },
+     "signed": {
+      "type": "boolean",
+      "description": "发送时带不带签名。密钥本身不会返回。"
+     },
+     "previous_secret_until": {
+      "type": "string",
+      "description": "更换密钥后，旧的签名带到什么时候。没有时不返回。",
+      "format": "date-time"
      },
      "last_status": {
       "type": "integer",
@@ -9004,7 +9052,7 @@
   },
   "/Users/{userId}/Items": {
    "get": {
-    "description": "浏览、筛选和搜索都用这个接口。要列出一个媒体库里的全部电影，写 `ParentId`、`Recursive=true` 和 `IncludeItemTypes=Movie`。什么都不写时返回媒体库列表。\n\n不写 `Limit` 会返回全部结果，媒体库大时很慢，请分页读取。两个版本合并成一部的影片只出现一次。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "浏览、筛选和搜索都用这个接口。要列出一个媒体库里的全部电影，写 `ParentId`、`Recursive=true` 和 `IncludeItemTypes=Movie`。什么都不写时返回媒体库列表。\n\n不写 `Limit` 会返回全部结果，媒体库大时很慢，请分页读取。两个版本合并成一部的影片只出现一次。没有合集。\n\n影视和歌曲要分开取：`IncludeItemTypes` 里有影视类型时不返回歌曲。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "listItems",
     "parameters": [
      {
@@ -12818,7 +12866,7 @@
   },
   "/Items/{itemId}/Download": {
    "get": {
-    "description": "核对权限后跳到播放地址。影片默认不能下载：后台要打开下载总开关，用户也要有下载权限。歌曲不受影片的开关影响。\n\n跳转的地址里带着令牌，不要写进日志。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
+    "description": "核对权限后跳到播放地址。影片默认不能下载：后台要打开下载总开关，用户也要有下载权限。歌曲不看影片的开关，由后台的「音乐 App 离线下载」决定，默认能播放就能下载，结果和歌曲的 `CanDownload` 一致。不能下载时不会跳转。\n\n跳转的地址里带着令牌，不要写进日志。跳到别的网站时，不要带上登录用的请求头。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
     "operationId": "downloadItem",
     "parameters": [
      {
@@ -13569,7 +13617,7 @@
       "name": "index",
       "in": "path",
       "required": true,
-      "description": "字幕轨道的 `Index`。",
+      "description": "字幕轨道的 `Index`，不是它在数组里的位置。",
       "schema": {
        "type": "integer"
       },
@@ -13718,7 +13766,7 @@
       "name": "index",
       "in": "path",
       "required": true,
-      "description": "字幕轨道的 `Index`。",
+      "description": "字幕轨道的 `Index`，不是它在数组里的位置。",
       "schema": {
        "type": "integer"
       },
@@ -17471,7 +17519,7 @@
   },
   "/api/music/libraries": {
    "get": {
-    "description": "用返回的 id 筛选本地歌曲。这里只列出你能访问的音乐库。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "用返回的 `id` 筛选本地歌曲。这里只列出你能访问的音乐库。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicLibraries",
     "responses": {
      "200": {
@@ -17513,7 +17561,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -17544,7 +17592,7 @@
   },
   "/api/music/tracks": {
    "get": {
-    "description": "默认按歌名排序。指定 albumId 且省略 sort 时按碟号和曲序排列。传 ids 会忽略其他参数，只返回 items，保留顺序和重复项，跳过找不到的歌曲。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "默认按歌名排序。指定 `albumId` 且省略 `sort` 时按碟号和曲序排列。传 `ids` 会忽略其他参数，只返回 `items`，保留顺序和重复项，跳过找不到的歌曲。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicTracks",
     "parameters": [
      {
@@ -17589,7 +17637,7 @@
      {
       "name": "favorite",
       "in": "query",
-      "description": "true 只取自己的收藏，需要个人登录。",
+      "description": "`true` 只取自己的收藏，需要个人登录。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -17598,7 +17646,7 @@
      {
       "name": "desc",
       "in": "query",
-      "description": "true 表示降序。",
+      "description": "`true` 表示降序。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -17634,7 +17682,7 @@
      {
       "name": "review",
       "in": "query",
-      "description": "true 只列待整理的内容，仅管理员有效。",
+      "description": "`true` 只列待整理的内容，仅管理员有效。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -17651,7 +17699,7 @@
      {
       "name": "sort",
       "in": "query",
-      "description": "按名称、加入时间等排序。plays 按播放次数，played 按最近播放时间。",
+      "description": "按名称、加入时间等排序。`plays` 按播放次数，`played` 按最近播放时间。",
       "schema": {
        "type": "string",
        "enum": [
@@ -17752,7 +17800,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -17783,7 +17831,7 @@
   },
   "/api/music/albums": {
    "get": {
-    "description": "默认按专辑名排序。用 artistId 也能找到歌手参与演唱的专辑。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "默认按专辑名排序。用 `artistId` 也能找到歌手参与演唱的专辑。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicAlbums",
     "parameters": [
      {
@@ -17828,7 +17876,7 @@
      {
       "name": "favorite",
       "in": "query",
-      "description": "true 只取自己的收藏，需要个人登录。",
+      "description": "`true` 只取自己的收藏，需要个人登录。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -17837,7 +17885,7 @@
      {
       "name": "desc",
       "in": "query",
-      "description": "true 表示降序。",
+      "description": "`true` 表示降序。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -17873,7 +17921,7 @@
      {
       "name": "review",
       "in": "query",
-      "description": "true 只列待整理的内容，仅管理员有效。",
+      "description": "`true` 只列待整理的内容，仅管理员有效。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -17882,7 +17930,7 @@
      {
       "name": "sort",
       "in": "query",
-      "description": "按名称、加入时间等排序。plays 按播放次数，played 按最近播放时间。",
+      "description": "按名称、加入时间等排序。`plays` 按播放次数，`played` 按最近播放时间。",
       "schema": {
        "type": "string",
        "enum": [
@@ -17969,7 +18017,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -18000,7 +18048,7 @@
   },
   "/api/music/artists": {
    "get": {
-    "description": "默认按名字排列专辑歌手。要找只参与单曲的歌手，传 all=true。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "默认按名字排列专辑歌手。要找只参与单曲的歌手，传 `all=true`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicArtists",
     "parameters": [
      {
@@ -18045,7 +18093,7 @@
      {
       "name": "favorite",
       "in": "query",
-      "description": "true 只取自己的收藏，需要个人登录。",
+      "description": "`true` 只取自己的收藏，需要个人登录。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -18054,7 +18102,7 @@
      {
       "name": "desc",
       "in": "query",
-      "description": "true 表示降序。",
+      "description": "`true` 表示降序。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -18063,7 +18111,7 @@
      {
       "name": "sort",
       "in": "query",
-      "description": "按名称、加入时间等排序。plays 按播放次数，played 按最近播放时间。",
+      "description": "按名称、加入时间等排序。`plays` 按播放次数，`played` 按最近播放时间。",
       "schema": {
        "type": "string",
        "enum": [
@@ -18151,7 +18199,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -18182,7 +18230,7 @@
   },
   "/api/music/genres": {
    "get": {
-    "description": "按歌曲数从多到少排列。把 name 传给歌曲列表的 genre，传非空 sort 会返回 400。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "按歌曲数从多到少排列。把 `name` 传给歌曲列表的 `genre`，传非空 `sort` 会返回 400。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicGenres",
     "parameters": [
      {
@@ -18277,7 +18325,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -18308,7 +18356,7 @@
   },
   "/api/music/tracks/{id}": {
    "get": {
-    "description": "可查本地或在线歌曲。alsoOn 只列出已经找到的其他版本，选音质请查歌曲的 sources。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "可查本地或在线歌曲。`alsoOn` 只列出已经找到的其他版本，选音质请查歌曲的 `sources`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicTrack",
     "parameters": [
      {
@@ -18376,7 +18424,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -18407,7 +18455,7 @@
   },
   "/api/music/tracks/{id}/lyrics": {
    "get": {
-    "description": "按 timing 选择纯文本、逐行或逐字显示。没有歌词时 lines 为空数组，纯音乐另看 instrumental。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "按 `timing` 选择纯文本、逐行或逐字显示。没有歌词时 `lines` 为空数组，纯音乐另看 `instrumental`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicLyrics",
     "parameters": [
      {
@@ -18463,7 +18511,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -18494,7 +18542,7 @@
   },
   "/api/music/tracks/{id}/sources": {
    "get": {
-    "description": "默认播放 items 第一项。切换音质时把 available 中的 key 传给音频接口的 MediaSourceId，歌曲编号保持不变。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "默认播放 `items` 第一项。切换音质时把 `available` 中的 `key` 传给音频接口的 `MediaSourceId`，歌曲编号保持不变。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicTrackSources",
     "parameters": [
      {
@@ -18510,7 +18558,7 @@
      {
       "name": "tier",
       "in": "query",
-      "description": "音质档位，可取 low、standard、high、lossless、hires、spatial。指定上限，无效值会忽略。",
+      "description": "音质档位，可取 `low`、`standard`、`high`、`lossless`、`hires`、`spatial`。指定上限，无效值会忽略。",
       "schema": {
        "type": "string",
        "enum": [
@@ -18526,7 +18574,7 @@
      {
       "name": "container",
       "in": "query",
-      "description": "设备支持的封装格式，用逗号分隔，如 mp3,flac。",
+      "description": "设备支持的封装格式，用逗号分隔，如 `mp3`,`flac`。",
       "schema": {
        "type": "string"
       }
@@ -18563,7 +18611,7 @@
       "$ref": "#/components/responses/Unauthorized"
      },
      "403": {
-      "description": "无权播放。code 为 need_account 时需要可用的在线音乐账号。",
+      "description": "无权播放。`code` 为 `need_account` 时需要可用的在线音乐账号。",
       "content": {
        "application/json": {
         "schema": {
@@ -18573,7 +18621,7 @@
       }
      },
      "404": {
-      "description": "编号、类型或入口不存在，或没有可播放的版本（no_source）。",
+      "description": "编号、类型或入口不存在，或没有可播放的版本（`no_source`）。",
       "content": {
        "application/json": {
         "schema": {
@@ -18586,7 +18634,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -18617,7 +18665,7 @@
   },
   "/api/music/tracks/{id}/mv": {
    "get": {
-    "description": "取 mv.id 查询清晰度。没有匹配视频或未启用在线音乐时，mv 为 null。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "取 `mv.id` 查询清晰度。没有匹配视频或未启用在线音乐时，`mv` 为 `null`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicTrackMV",
     "parameters": [
      {
@@ -18685,7 +18733,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -18716,7 +18764,7 @@
   },
   "/api/music/tracks/{id}/similar": {
    "get": {
-    "description": "以一首歌为起点生成推荐列表。没有合适的歌曲时 items 为空，不支持翻页。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "以一首歌为起点生成推荐列表。没有合适的歌曲时 `items` 为空，不支持翻页。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicSimilarSongs",
     "parameters": [
      {
@@ -18790,7 +18838,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -18821,7 +18869,7 @@
   },
   "/api/music/albums/{id}": {
    "get": {
-    "description": "本地专辑最多列 1000 首，versions 列出其他版本。在线专辑最多读取 20 页，取满 1000 首后停止翻页。曲目不全时检查 notice。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "本地专辑最多列 1000 首，`versions` 列出其他版本。在线专辑最多读取 20 页，取满 1000 首后停止翻页。曲目不全时检查 `notice`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicAlbum",
     "parameters": [
      {
@@ -18937,7 +18985,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -18968,7 +19016,7 @@
   },
   "/api/music/artists/{id}": {
    "get": {
-    "description": "最多列 50 首。本地按播放次数降序排。在线歌曲暂时取不到时仍可能返回歌手资料和 notice。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "最多列 50 首。本地按播放次数降序排。在线歌曲暂时取不到时仍可能返回歌手资料和 `notice`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicArtist",
     "parameters": [
      {
@@ -19070,7 +19118,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -19101,7 +19149,7 @@
   },
   "/api/music/artists/{id}/albums": {
    "get": {
-    "description": "本地专辑按年份从新到旧排列，cursor 为跳过的条数。在线专辑可按响应中的 filters 筛选。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "本地专辑按年份从新到旧排列，`cursor` 为跳过的条数。在线专辑可按响应中的 `filters` 筛选。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicArtistAlbums",
     "parameters": [
      {
@@ -19117,7 +19165,7 @@
      {
       "name": "cursor",
       "in": "query",
-      "description": "首屏省略，之后原样传回上次的 next。",
+      "description": "首屏省略，之后原样传回上次的 `next`。",
       "schema": {
        "type": "string"
       }
@@ -19135,7 +19183,7 @@
      {
       "name": "f.<key>",
       "in": "query",
-      "description": "把 <key> 换成 filters 里的 key，值取 options.value。最多 10 项，键和值分别不超过 40、200 字节。",
+      "description": "把 `<key>` 换成 `filters` 里的 `key`，值取 `options.value`。最多 10 项，键和值分别不超过 40、200 字节。",
       "schema": {
        "type": "string"
       }
@@ -19158,7 +19206,7 @@
           },
           "next": {
            "type": "string",
-           "description": "下一页的 cursor。没有时已到末页。"
+           "description": "下一页的 `cursor`。没有时已到末页。"
           },
           "total": {
            "type": "integer",
@@ -19237,7 +19285,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -19268,7 +19316,7 @@
   },
   "/api/music/artists/{id}/similar": {
    "get": {
-    "description": "本地结果只有一批，忽略 cursor。在线结果有 next 时可以继续取。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "本地结果只有一批，忽略 `cursor`。在线结果有 `next` 时可以继续取。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicSimilarArtists",
     "parameters": [
      {
@@ -19284,7 +19332,7 @@
      {
       "name": "cursor",
       "in": "query",
-      "description": "首屏省略，之后原样传回上次的 next。",
+      "description": "首屏省略，之后原样传回上次的 `next`。",
       "schema": {
        "type": "string"
       }
@@ -19317,7 +19365,7 @@
           },
           "next": {
            "type": "string",
-           "description": "下一页的 cursor。没有时已到末页。"
+           "description": "下一页的 `cursor`。没有时已到末页。"
           },
           "total": {
            "type": "integer",
@@ -19383,7 +19431,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -19414,7 +19462,7 @@
   },
   "/api/music/artists/{id}/mvs": {
    "get": {
-    "description": "可以传本地歌手编号。未启用在线音乐或没有视频时 items 为空。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "可以传本地歌手编号。未启用在线音乐或没有视频时 `items` 为空。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicArtistMVs",
     "parameters": [
      {
@@ -19430,7 +19478,7 @@
      {
       "name": "cursor",
       "in": "query",
-      "description": "首屏省略，之后原样传回上次的 next。",
+      "description": "首屏省略，之后原样传回上次的 `next`。",
       "schema": {
        "type": "string"
       }
@@ -19463,7 +19511,7 @@
           },
           "next": {
            "type": "string",
-           "description": "下一页的 cursor。没有时已到末页。"
+           "description": "下一页的 `cursor`。没有时已到末页。"
           },
           "total": {
            "type": "integer",
@@ -19529,7 +19577,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -19624,7 +19672,7 @@
       }
      },
      "404": {
-      "description": "编号、类型或入口不存在，或没有可播放的版本（no_source）。",
+      "description": "编号、类型或入口不存在，或没有可播放的版本（`no_source`）。",
       "content": {
        "application/json": {
         "schema": {
@@ -19637,7 +19685,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -19668,7 +19716,7 @@
   },
   "/api/music/sources": {
    "get": {
-    "description": "未启用时 items 是空数组。启用后最多有一项，按 search、browse、import 和 mv 决定显示哪些操作。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "未启用时 `items` 是空数组。启用后最多有一项，按 `search`、`browse`、`import` 和 `mv` 决定显示哪些操作。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicSources",
     "responses": {
      "200": {
@@ -19710,7 +19758,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -19741,13 +19789,13 @@
   },
   "/api/music/browse": {
    "get": {
-    "description": "从 sources 选择入口。首页按 sections 分区，普通列表读 items。未启用在线音乐或入口不可见时返回 404。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "从 `sources` 选择入口。首页按 `sections` 分区，普通列表读 `items`。未启用在线音乐或入口不可见时返回 404。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicBrowse",
     "parameters": [
      {
       "name": "source",
       "in": "query",
-      "description": "可省略。传 online 也会查询全部可用的在线音乐。",
+      "description": "可省略。传 `online` 也会查询全部可用的在线音乐。",
       "schema": {
        "type": "string"
       }
@@ -19764,7 +19812,7 @@
      {
       "name": "cursor",
       "in": "query",
-      "description": "首屏省略，之后原样传回上次的 next。",
+      "description": "首屏省略，之后原样传回上次的 `next`。",
       "schema": {
        "type": "string"
       }
@@ -19782,7 +19830,7 @@
      {
       "name": "f.<key>",
       "in": "query",
-      "description": "把 <key> 换成 filters 里的 key，值取 options.value。最多 10 项，键和值分别不超过 40、200 字节。",
+      "description": "把 `<key>` 换成 `filters` 里的 `key`，值取 `options.value`。最多 10 项，键和值分别不超过 40、200 字节。",
       "schema": {
        "type": "string"
       }
@@ -19805,7 +19853,7 @@
           },
           "next": {
            "type": "string",
-           "description": "下一页的 cursor。没有时已到末页。"
+           "description": "下一页的 `cursor`。没有时已到末页。"
           },
           "total": {
            "type": "integer",
@@ -19878,7 +19926,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -19909,7 +19957,7 @@
   },
   "/api/music/search": {
    "get": {
-    "description": "指定 kind 时按 start 翻页。省略时每类各取第一页，limit 分别生效。歌单只按名称查前 500 张可见歌单。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "指定 `kind` 时按 `start` 翻页。省略时每类各取第一页，`limit` 分别生效。歌单只按名称查前 500 张可见歌单。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicSearch",
     "parameters": [
      {
@@ -20042,7 +20090,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -20073,13 +20121,13 @@
   },
   "/api/music/search/online": {
    "get": {
-    "description": "指定 kind 时按 next 翻页。省略时返回四组数组，没有下一页。未启用在线音乐时结果为空。暂时查不到时检查 notice 或 503。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "指定 `kind` 时按 `next` 翻页。省略时返回四组数组，没有下一页。未启用在线音乐时结果为空。暂时查不到时检查 `notice` 或 503。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicSearchOnline",
     "parameters": [
      {
       "name": "source",
       "in": "query",
-      "description": "可省略。传 online 也会查询全部可用的在线音乐。",
+      "description": "可省略。传 `online` 也会查询全部可用的在线音乐。",
       "schema": {
        "type": "string"
       }
@@ -20095,7 +20143,7 @@
      {
       "name": "kind",
       "in": "query",
-      "description": "取 sources 的 search 中支持的类型。按歌词查歌用 lyric。",
+      "description": "取 `sources` 的 `search` 中支持的类型。按歌词查歌用 `lyric`。",
       "schema": {
        "type": "string"
       }
@@ -20103,7 +20151,7 @@
      {
       "name": "cursor",
       "in": "query",
-      "description": "首屏省略，之后原样传回上次的 next。",
+      "description": "首屏省略，之后原样传回上次的 `next`。",
       "schema": {
        "type": "string"
       }
@@ -20180,7 +20228,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -20211,7 +20259,7 @@
   },
   "/api/music/search/merged": {
    "get": {
-    "description": "优先列出本地歌曲，合并相同录音。在线结果最多等 3 秒，未完成的见 pending。未启用在线音乐时只查本地。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "优先列出本地歌曲，合并相同录音。在线结果最多等 3 秒，未完成的见 `pending`。未启用在线音乐时只查本地。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicSearchMerged",
     "parameters": [
      {
@@ -20292,7 +20340,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -20377,7 +20425,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -20450,7 +20498,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -20481,7 +20529,7 @@
   },
   "/api/music/for-you": {
    "get": {
-    "description": "根据收藏和收听记录找新歌。pending 为 true 时过几秒再取。推荐关闭或记录不足时返回空列表。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "根据收藏和收听记录找新歌。`pending` 为 `true` 时过几秒再取。推荐关闭或记录不足时返回空列表。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicForYou",
     "parameters": [
      {
@@ -20540,7 +20588,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -20571,7 +20619,7 @@
   },
   "/api/music/favorites": {
    "get": {
-    "description": "每次查一类。歌单包括榜单和在线电台，网络直播电台单独用 station 查询。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "每次查一类。歌单包括榜单和在线电台，网络直播电台单独用 `station` 查询。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicFavorites",
     "parameters": [
      {
@@ -20691,7 +20739,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -20720,7 +20768,7 @@
     ]
    },
    "put": {
-    "description": "一批编号可以混用歌曲、专辑、歌手、歌单、榜单和两类电台。省略 favorite 会取消收藏。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "一批编号可以混用歌曲、专辑、歌手、歌单、榜单和两类电台。省略 `favorite` 会取消收藏。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicSetFavorites",
     "requestBody": {
      "required": true,
@@ -20740,7 +20788,7 @@
          },
          "favorite": {
           "type": "boolean",
-          "description": "true 收藏，false 取消。",
+          "description": "`true` 收藏，`false` 取消。",
           "default": false
          }
         },
@@ -20807,7 +20855,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -20929,7 +20977,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -20990,7 +21038,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21027,7 +21075,7 @@
      {
       "name": "period",
       "in": "query",
-      "description": "YYYY-MM、YYYY 或 all，年份从 2000 起。默认本月。",
+      "description": "YYYY-MM、YYYY 或 `all`，年份从 2000 起。默认本月。",
       "schema": {
        "type": "string"
       }
@@ -21035,7 +21083,7 @@
      {
       "name": "by",
       "in": "query",
-      "description": "time 按时长排名，其他值按播放次数。",
+      "description": "`time` 按时长排名，其他值按播放次数。",
       "schema": {
        "type": "string"
       }
@@ -21079,7 +21127,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21110,7 +21158,7 @@
   },
   "/api/music/queue": {
    "get": {
-    "description": "未保存过时 trackIds 为空，revision 为 0。可用 tracks 的 ids 参数批量取回歌曲资料。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "未保存过时 `trackIds` 为空，`revision` 为 0。可用 `tracks` 的 `ids` 参数批量取回歌曲资料。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicQueue",
     "responses": {
      "200": {
@@ -21149,7 +21197,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21178,7 +21226,7 @@
     ]
    },
    "put": {
-    "description": "整份提交并带上 revision。冲突时 409 返回当前队列。旧版本若仅进度不同，仍返回成功并保留原进度。只改进度请用 PATCH。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "整份提交并带上 `revision`。冲突时 409 返回当前队列，只改了进度也一样；内容完全相同的重试除外。只保存进度请用 PATCH，并检查 `saved`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicSaveQueue",
     "requestBody": {
      "required": true,
@@ -21216,7 +21264,7 @@
          },
          "repeat": {
           "type": "string",
-          "description": "off 不循环，all 循环全部，one 单曲循环。",
+          "description": "`off` 不循环，`all` 循环全部，`one` 单曲循环。",
           "enum": [
            "off",
            "all",
@@ -21298,7 +21346,7 @@
       }
      },
      "409": {
-      "description": "其他设备改过队列，code 为 stale。",
+      "description": "其他设备改过队列，`code` 为 `stale`。",
       "content": {
        "application/json": {
         "schema": {
@@ -21333,7 +21381,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21364,7 +21412,7 @@
   },
   "/api/music/queue/position": {
    "patch": {
-    "description": "可以切换当前项，不增加 revision。版本过期、队列为空或下标越界时 saved 为 false。负下标或负进度返回 400。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "可以切换当前项，不增加 `revision`。版本过期、队列为空或下标越界时 `saved` 为 `false`。负下标或负进度返回 400。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicPosition",
     "requestBody": {
      "required": true,
@@ -21447,7 +21495,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21528,7 +21576,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21557,7 +21605,7 @@
     ]
    },
    "post": {
-    "description": "url 和 directoryId 至少填一个。直接填地址会先尝试连接。未起名时使用广播名称或主机名。个人电台最多 300 个。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "`url` 和 `directoryId` 至少填一个。直接填地址会先尝试连接。未起名时使用广播名称或主机名。个人电台最多 300 个。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicAddStation",
     "requestBody": {
      "required": true,
@@ -21591,7 +21639,7 @@
          },
          "shared": {
           "type": "boolean",
-          "description": "仅管理员能设为 true。保存后不能更改。",
+          "description": "仅管理员能设为 `true`。保存后不能更改。",
           "default": false
          }
         }
@@ -21647,7 +21695,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21771,7 +21819,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21800,7 +21848,7 @@
     ]
    },
    "delete": {
-    "description": "仅能删除 editable 为 true 的电台。删除共享电台会影响所有用户。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "仅能删除 `editable` 为 `true` 的电台。删除共享电台会影响所有用户。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicRemoveStation",
     "parameters": [
      {
@@ -21845,7 +21893,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21876,7 +21924,7 @@
   },
   "/api/music/stations/{id}/now": {
    "get": {
-    "description": "电台没有提供歌名时 title 为空。history 只包含本次连接期间播过的歌曲。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "电台没有提供歌名时 `title` 为空。`history` 只包含本次连接期间播过的歌曲。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicStationNow",
     "parameters": [
      {
@@ -21896,7 +21944,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/MusicStation"
+         "$ref": "#/components/schemas/MusicStationNow"
         },
         "example": {
          "title": "盐线",
@@ -21933,7 +21981,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -21964,7 +22012,7 @@
   },
   "/api/music/playlists": {
    "get": {
-    "description": "列出自己的歌单和别人共享的歌单。用 own 判断归属，用 editable 判断能否调整曲目。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "列出自己的歌单和别人共享的歌单。用 `own` 判断归属，用 `editable` 判断能否调整曲目。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicPlaylists",
     "parameters": [
      {
@@ -22050,7 +22098,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -22079,7 +22127,7 @@
     ]
    },
    "post": {
-    "description": "不传 trackIds 就建空歌单。传 rules 会创建智能歌单并忽略 trackIds。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "不传 `trackIds` 就建空歌单。传 `rules` 会创建智能歌单并忽略 `trackIds`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicCreatePlaylist",
     "requestBody": {
      "required": true,
@@ -22178,7 +22226,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -22209,7 +22257,7 @@
   },
   "/api/music/playlists/{id}": {
    "get": {
-    "description": "也可以传榜单或在线电台编号。返回歌单资料，具体曲目由 tracks 接口分页提供。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "也可以传榜单或在线电台编号。返回歌单资料，具体曲目由 `tracks` 接口分页提供。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicPlaylist",
     "parameters": [
      {
@@ -22272,7 +22320,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -22301,7 +22349,7 @@
     ]
    },
    "patch": {
-    "description": "只传要改的字段。只有智能歌单能改 rules。规则会先保存，其他修改失败时请重新读取。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "只传要改的字段。只有智能歌单能改 `rules`。规则和其他资料一起保存，成功时版本加一，失败时全部保留原值。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicEditPlaylist",
     "parameters": [
      {
@@ -22412,7 +22460,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -22495,7 +22543,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -22526,7 +22574,7 @@
   },
   "/api/music/playlists/{id}/tracks": {
    "get": {
-    "description": "本地用 start 翻页，每项含 entryId，未匹配时看 wanted 和 candidates。在线歌单、榜单和在线电台用 cursor，items 直接列歌曲。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "本地用 `start` 翻页，每项含 `entryId`，未匹配时看 `wanted` 和 `candidates`。在线歌单、榜单和在线电台用 `cursor`，`items` 直接列歌曲。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicPlaylistTracks",
     "parameters": [
      {
@@ -22562,7 +22610,7 @@
      {
       "name": "cursor",
       "in": "query",
-      "description": "首屏省略，之后原样传回上次的 next。",
+      "description": "首屏省略，之后原样传回上次的 `next`。",
       "schema": {
        "type": "string"
       }
@@ -22570,7 +22618,7 @@
      {
       "name": "f.<key>",
       "in": "query",
-      "description": "把 <key> 换成 filters 里的 key，值取 options.value。最多 10 项，键和值分别不超过 40、200 字节。",
+      "description": "把 `<key>` 换成 `filters` 里的 `key`，值取 `options.value`。最多 10 项，键和值分别不超过 40、200 字节。",
       "schema": {
        "type": "string"
       }
@@ -22662,7 +22710,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -22789,7 +22837,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -22841,7 +22889,7 @@
         "properties": {
          "entryIds": {
           "type": "array",
-          "description": "歌单行编号，取自曲目列表中的 entryId。",
+          "description": "歌单行编号，取自曲目列表中的 `entryId`。",
           "items": {
            "type": "integer"
           }
@@ -22929,7 +22977,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -22977,7 +23025,7 @@
       "name": "entryId",
       "in": "path",
       "required": true,
-      "description": "歌单行编号，取自曲目列表中的 entryId。",
+      "description": "歌单行编号，取自曲目列表中的 `entryId`。",
       "schema": {
        "type": "integer"
       },
@@ -23077,7 +23125,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -23125,7 +23173,7 @@
       "name": "entryId",
       "in": "path",
       "required": true,
-      "description": "歌单行编号，取自曲目列表中的 entryId。",
+      "description": "歌单行编号，取自曲目列表中的 `entryId`。",
       "schema": {
        "type": "integer"
       },
@@ -23211,7 +23259,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -23242,7 +23290,7 @@
   },
   "/api/music/playlists/import": {
    "post": {
-    "description": "每人同时只能运行一个导入任务，最多导入 10000 首。未启用在线音乐也可能返回任务编号，需查询 state 才能确认是否成功。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "每人同时只能运行一个导入任务，最多导入 10000 首。未启用在线音乐也可能返回任务编号，需查询 `state` 才能确认是否成功。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicImportPlaylist",
     "requestBody": {
      "required": true,
@@ -23307,7 +23355,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -23389,7 +23437,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -23471,7 +23519,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -23570,7 +23618,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -23685,7 +23733,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -23784,7 +23832,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -23849,7 +23897,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -23880,7 +23928,7 @@
   },
   "/api/music/smart/preview": {
    "post": {
-    "description": "试用规则，不保存歌单。省略 rules 表示不限条件。limit 只限制预览条数，不影响 count 和 matched。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
+    "description": "试用规则，不保存歌单。省略 `rules` 表示不限条件。`limit` 只限制预览条数，不影响 `count` 和 `matched`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。\n- **实验**：字段和行为以后可能改变。",
     "operationId": "musicPreview",
     "parameters": [
      {
@@ -23983,7 +24031,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -24117,7 +24165,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -24200,7 +24248,7 @@
       "$ref": "#/components/responses/ServerError"
      },
      "503": {
-      "description": "音乐功能暂时不可用。若有 retryAfterMs，等待相应毫秒数再试。",
+      "description": "音乐功能暂时不可用。若有 `retryAfterMs`，等待相应毫秒数再试。",
       "content": {
        "application/json": {
         "schema": {
@@ -24231,7 +24279,7 @@
   },
   "/Artists": {
    "get": {
-    "description": "默认也列只参与单曲的歌手。只看专辑歌手请用 AlbumArtists。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "默认也列只参与单曲的歌手。只看专辑歌手请用 `AlbumArtists`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicArtists",
     "parameters": [
      {
@@ -24246,7 +24294,7 @@
      {
       "name": "ArtistType",
       "in": "query",
-      "description": "AlbumArtist 只列专辑歌手，Composer 返回空列表。",
+      "description": "`AlbumArtist` 只列专辑歌手，`Composer` 返回空列表。",
       "schema": {
        "type": "string"
       }
@@ -24275,7 +24323,7 @@
      {
       "name": "EnableTotalRecordCount",
       "in": "query",
-      "description": "设为 false 时总数写成 0。",
+      "description": "设为 `false` 时总数写成 0。",
       "schema": {
        "type": "boolean",
        "default": true
@@ -24284,7 +24332,7 @@
      {
       "name": "Fields",
       "in": "query",
-      "description": "逗号分隔。歌曲可请求 MediaSources 或 MediaStreams。",
+      "description": "逗号分隔。歌曲可请求 `MediaSources` 或 `MediaStreams`。",
       "schema": {
        "type": "string"
       }
@@ -24300,7 +24348,7 @@
      {
       "name": "ParentIds",
       "in": "query",
-      "description": "没传 ParentId 时，只接受一个上级编号。",
+      "description": "没传 `ParentId` 时，只接受一个上级编号。",
       "schema": {
        "type": "string"
       }
@@ -24324,7 +24372,7 @@
      {
       "name": "Filters",
       "in": "query",
-      "description": "传 IsFavorite 也能只看收藏。",
+      "description": "传 `IsFavorite` 也能只看收藏。",
       "schema": {
        "type": "string"
       }
@@ -24332,7 +24380,7 @@
      {
       "name": "SortBy",
       "in": "query",
-      "description": "取第一个可用的排序字段，如 SortName、DateCreated、ProductionYear、PlayCount、DatePlayed 或 Random。",
+      "description": "取第一个可用的排序字段，如 `SortName`、`DateCreated`、`ProductionYear`、`PlayCount`、`DatePlayed` 或 `Random`。",
       "schema": {
        "type": "string"
       }
@@ -24356,7 +24404,7 @@
      {
       "name": "AlbumArtistIds",
       "in": "query",
-      "description": "ArtistIds 为空时依次尝试这两项。",
+      "description": "`ArtistIds` 为空时依次尝试这两项。",
       "schema": {
        "type": "string"
       }
@@ -24364,7 +24412,7 @@
      {
       "name": "ContributingArtistIds",
       "in": "query",
-      "description": "ArtistIds 为空时依次尝试这两项。",
+      "description": "`ArtistIds` 为空时依次尝试这两项。",
       "schema": {
        "type": "string"
       }
@@ -24412,7 +24460,7 @@
      {
       "name": "GenreIds",
       "in": "query",
-      "description": "未填 Genres 时取第一个流派编号。",
+      "description": "未填 `Genres` 时取第一个流派编号。",
       "schema": {
        "type": "string"
       }
@@ -24480,7 +24528,7 @@
   },
   "/Artists/AlbumArtists": {
    "get": {
-    "description": "浏览专辑时用这份名单。用 ParentId 选音乐库。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "浏览专辑时用这份名单。用 `ParentId` 选音乐库。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicAlbumArtists",
     "parameters": [
      {
@@ -24495,7 +24543,7 @@
      {
       "name": "ArtistType",
       "in": "query",
-      "description": "AlbumArtist 只列专辑歌手，Composer 返回空列表。",
+      "description": "`AlbumArtist` 只列专辑歌手，`Composer` 返回空列表。",
       "schema": {
        "type": "string"
       }
@@ -24524,7 +24572,7 @@
      {
       "name": "EnableTotalRecordCount",
       "in": "query",
-      "description": "设为 false 时总数写成 0。",
+      "description": "设为 `false` 时总数写成 0。",
       "schema": {
        "type": "boolean",
        "default": true
@@ -24533,7 +24581,7 @@
      {
       "name": "Fields",
       "in": "query",
-      "description": "逗号分隔。歌曲可请求 MediaSources 或 MediaStreams。",
+      "description": "逗号分隔。歌曲可请求 `MediaSources` 或 `MediaStreams`。",
       "schema": {
        "type": "string"
       }
@@ -24549,7 +24597,7 @@
      {
       "name": "ParentIds",
       "in": "query",
-      "description": "没传 ParentId 时，只接受一个上级编号。",
+      "description": "没传 `ParentId` 时，只接受一个上级编号。",
       "schema": {
        "type": "string"
       }
@@ -24573,7 +24621,7 @@
      {
       "name": "Filters",
       "in": "query",
-      "description": "传 IsFavorite 也能只看收藏。",
+      "description": "传 `IsFavorite` 也能只看收藏。",
       "schema": {
        "type": "string"
       }
@@ -24581,7 +24629,7 @@
      {
       "name": "SortBy",
       "in": "query",
-      "description": "取第一个可用的排序字段，如 SortName、DateCreated、ProductionYear、PlayCount、DatePlayed 或 Random。",
+      "description": "取第一个可用的排序字段，如 `SortName`、`DateCreated`、`ProductionYear`、`PlayCount`、`DatePlayed` 或 `Random`。",
       "schema": {
        "type": "string"
       }
@@ -24605,7 +24653,7 @@
      {
       "name": "AlbumArtistIds",
       "in": "query",
-      "description": "ArtistIds 为空时依次尝试这两项。",
+      "description": "`ArtistIds` 为空时依次尝试这两项。",
       "schema": {
        "type": "string"
       }
@@ -24613,7 +24661,7 @@
      {
       "name": "ContributingArtistIds",
       "in": "query",
-      "description": "ArtistIds 为空时依次尝试这两项。",
+      "description": "`ArtistIds` 为空时依次尝试这两项。",
       "schema": {
        "type": "string"
       }
@@ -24661,7 +24709,7 @@
      {
       "name": "GenreIds",
       "in": "query",
-      "description": "未填 Genres 时取第一个流派编号。",
+      "description": "未填 `Genres` 时取第一个流派编号。",
       "schema": {
        "type": "string"
       }
@@ -24729,7 +24777,7 @@
   },
   "/MusicGenres": {
    "get": {
-    "description": "用 SongCount 和 AlbumCount 显示各流派的规模。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "用 `SongCount` 和 `AlbumCount` 显示各流派的规模。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicGenres",
     "parameters": [
      {
@@ -24765,7 +24813,7 @@
      {
       "name": "EnableTotalRecordCount",
       "in": "query",
-      "description": "设为 false 时总数写成 0。",
+      "description": "设为 `false` 时总数写成 0。",
       "schema": {
        "type": "boolean",
        "default": true
@@ -24774,7 +24822,7 @@
      {
       "name": "Fields",
       "in": "query",
-      "description": "逗号分隔。歌曲可请求 MediaSources 或 MediaStreams。",
+      "description": "逗号分隔。歌曲可请求 `MediaSources` 或 `MediaStreams`。",
       "schema": {
        "type": "string"
       }
@@ -24790,7 +24838,7 @@
      {
       "name": "ParentIds",
       "in": "query",
-      "description": "没传 ParentId 时，只接受一个上级编号。",
+      "description": "没传 `ParentId` 时，只接受一个上级编号。",
       "schema": {
        "type": "string"
       }
@@ -24814,7 +24862,7 @@
      {
       "name": "Filters",
       "in": "query",
-      "description": "传 IsFavorite 也能只看收藏。",
+      "description": "传 `IsFavorite` 也能只看收藏。",
       "schema": {
        "type": "string"
       }
@@ -24822,7 +24870,7 @@
      {
       "name": "SortBy",
       "in": "query",
-      "description": "取第一个可用的排序字段，如 SortName、DateCreated、ProductionYear、PlayCount、DatePlayed 或 Random。",
+      "description": "取第一个可用的排序字段，如 `SortName`、`DateCreated`、`ProductionYear`、`PlayCount`、`DatePlayed` 或 `Random`。",
       "schema": {
        "type": "string"
       }
@@ -24846,7 +24894,7 @@
      {
       "name": "AlbumArtistIds",
       "in": "query",
-      "description": "ArtistIds 为空时依次尝试这两项。",
+      "description": "`ArtistIds` 为空时依次尝试这两项。",
       "schema": {
        "type": "string"
       }
@@ -24854,7 +24902,7 @@
      {
       "name": "ContributingArtistIds",
       "in": "query",
-      "description": "ArtistIds 为空时依次尝试这两项。",
+      "description": "`ArtistIds` 为空时依次尝试这两项。",
       "schema": {
        "type": "string"
       }
@@ -24902,7 +24950,7 @@
      {
       "name": "GenreIds",
       "in": "query",
-      "description": "未填 Genres 时取第一个流派编号。",
+      "description": "未填 `Genres` 时取第一个流派编号。",
       "schema": {
        "type": "string"
       }
@@ -24994,7 +25042,7 @@
      {
       "name": "Fields",
       "in": "query",
-      "description": "逗号分隔。歌曲可请求 MediaSources 或 MediaStreams。",
+      "description": "逗号分隔。歌曲可请求 `MediaSources` 或 `MediaStreams`。",
       "schema": {
        "type": "string"
       }
@@ -25057,7 +25105,7 @@
   },
   "/MusicGenres/{name}": {
    "get": {
-    "description": "按名称查本地流派，只检查前 1000 项。也可用列表里的 Id。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "按名称查本地流派，只检查前 1000 项。也可用列表里的 `Id`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicGenre",
     "parameters": [
      {
@@ -25145,7 +25193,7 @@
       "name": "name",
       "in": "path",
       "required": true,
-      "description": "请传歌手的 Id。",
+      "description": "请传歌手的 `Id`。",
       "schema": {
        "type": "string"
       },
@@ -25175,7 +25223,7 @@
      {
       "name": "EnableTotalRecordCount",
       "in": "query",
-      "description": "设为 false 时总数写成 0。",
+      "description": "设为 `false` 时总数写成 0。",
       "schema": {
        "type": "boolean",
        "default": true
@@ -25184,7 +25232,7 @@
      {
       "name": "Fields",
       "in": "query",
-      "description": "逗号分隔。歌曲可请求 MediaSources 或 MediaStreams。",
+      "description": "逗号分隔。歌曲可请求 `MediaSources` 或 `MediaStreams`。",
       "schema": {
        "type": "string"
       }
@@ -25240,7 +25288,7 @@
   },
   "/Artists/{name}/InstantMix": {
    "get": {
-    "description": "路径参数虽然叫 name，但传歌手名会返回 404。最多参考 50 首歌，再补相似歌曲。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "传歌手名或歌手编号。名字的写法和查询歌手详情时相同。最多参考 50 首歌，再补相似歌曲。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicArtistMix",
     "parameters": [
      {
@@ -25256,7 +25304,7 @@
       "name": "name",
       "in": "path",
       "required": true,
-      "description": "请传歌手的 Id。",
+      "description": "请传歌手的 `Id`。",
       "schema": {
        "type": "string"
       },
@@ -25276,7 +25324,7 @@
      {
       "name": "Fields",
       "in": "query",
-      "description": "逗号分隔。歌曲可请求 MediaSources 或 MediaStreams。",
+      "description": "逗号分隔。歌曲可请求 `MediaSources` 或 `MediaStreams`。",
       "schema": {
        "type": "string"
       }
@@ -25382,7 +25430,7 @@
      {
       "name": "Fields",
       "in": "query",
-      "description": "逗号分隔。歌曲可请求 MediaSources 或 MediaStreams。",
+      "description": "逗号分隔。歌曲可请求 `MediaSources` 或 `MediaStreams`。",
       "schema": {
        "type": "string"
       }
@@ -25452,7 +25500,7 @@
   },
   "/Playlists": {
    "post": {
-    "description": "必须提供 Name。省略 Ids 则创建空歌单。可用查询参数或 JSON，非空查询参数优先。JSON 最多 1 MiB。每次最多展开 500 个集合，去重后最多 10000 首。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
+    "description": "必须提供 `Name`。省略 `Ids` 则创建空歌单。可用查询参数或 JSON，非空查询参数优先。JSON 最多 1 MiB。每次最多展开 500 个集合，去重后最多 10000 首。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicCreate",
     "parameters": [
      {
@@ -25708,7 +25756,7 @@
   },
   "/Playlists/{itemId}/Items": {
    "get": {
-    "description": "按歌单顺序返回可播放的歌曲。编辑用 PlaylistItemId，播放用 Id。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "按歌单顺序返回可播放的歌曲。编辑用 `PlaylistItemId`，播放用 `Id`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicPlaylistItems",
     "parameters": [
      {
@@ -25754,7 +25802,7 @@
      {
       "name": "EnableTotalRecordCount",
       "in": "query",
-      "description": "设为 false 时总数写成 0。",
+      "description": "设为 `false` 时总数写成 0。",
       "schema": {
        "type": "boolean",
        "default": true
@@ -25763,7 +25811,7 @@
      {
       "name": "Fields",
       "in": "query",
-      "description": "逗号分隔。歌曲可请求 MediaSources 或 MediaStreams。",
+      "description": "逗号分隔。歌曲可请求 `MediaSources` 或 `MediaStreams`。",
       "schema": {
        "type": "string"
       }
@@ -25962,7 +26010,7 @@
     ]
    },
    "delete": {
-    "description": "省略编号时不移除任何歌曲。旧客户端也可 POST 到同一路径加 /Delete。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
+    "description": "省略编号时不移除任何歌曲。旧客户端也可 POST 到同一路径加 `/Delete`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicRemove",
     "parameters": [
      {
@@ -25987,7 +26035,7 @@
      {
       "name": "EntryIds",
       "in": "query",
-      "description": "多个 PlaylistItemId 用逗号分隔。",
+      "description": "多个 `PlaylistItemId` 用逗号分隔。",
       "schema": {
        "type": "string"
       }
@@ -26049,7 +26097,7 @@
   },
   "/Playlists/{itemId}/AddToPlaylistInfo": {
    "get": {
-    "description": "只检查，不改歌单。ItemCount 包含歌单里已有的歌曲。每次最多展开 500 个集合，去重后最多 10000 首。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "只检查，不改歌单。`ItemCount` 包含歌单里已有的歌曲。每次最多展开 500 个集合，去重后最多 10000 首。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicCheck",
     "parameters": [
      {
@@ -26183,7 +26231,7 @@
       "name": "entryId",
       "in": "path",
       "required": true,
-      "description": "十进制 PlaylistItemId。",
+      "description": "十进制 `PlaylistItemId`。",
       "schema": {
        "type": "string"
       }
@@ -26309,7 +26357,7 @@
   },
   "/Audio/{itemId}/Lyrics": {
    "get": {
-    "description": "这里用 Jellyfin 的歌词格式。Cues 在原文中按 UTF-16 代码单元计数，不含译文。没有歌词返回 404。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "这里用 Jellyfin 的歌词格式。`Cues` 在原文中按 UTF-16 代码单元计数，不含译文。没有歌词返回 404。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicLyrics",
     "parameters": [
      {
@@ -26393,7 +26441,7 @@
   },
   "/Audio/{itemId}/universal": {
    "get": {
-    "description": "把播放器支持的格式写在 Container。能直接播放时通常返回 302，按当前请求网址解析相对地址。Location 可能带凭据，不要记入日志。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
+    "description": "把播放器支持的格式写在 `Container`。能直接播放时通常返回 302，按当前请求网址解析相对地址。`Location` 可能带凭据，不要记入日志。跳到别的网站时，不要带上登录用的请求头。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicUniversal",
     "parameters": [
      {
@@ -26468,7 +26516,7 @@
      {
       "name": "AudioBitRate",
       "in": "query",
-      "description": "未传 MaxStreamingBitrate 时采用，单位为 bps。",
+      "description": "未传 `MaxStreamingBitrate` 时采用，单位为 bps。",
       "schema": {
        "type": "integer"
       }
@@ -26664,7 +26712,7 @@
       "description": "请求的范围超出文件。"
      },
      "429": {
-      "description": "达到请求或同时播放上限，按 Retry-After 的秒数等待。",
+      "description": "达到请求或同时播放上限，按 `Retry-After` 的秒数等待。",
       "content": {
        "application/json": {
         "schema": {
@@ -26703,7 +26751,7 @@
   },
   "/Audio/{itemId}/stream": {
    "get": {
-    "description": "可用 HEAD 查长度，用 Range 续传。预加载下一首时沿用设备编号和播放会话编号。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
+    "description": "可用 HEAD 查长度，用 `Range` 续传。预加载下一首时带同一个 `DeviceId` 和 `Preload=true`，不带 `PlaySessionId`，轮到它播放时再带上。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicStream",
     "parameters": [
      {
@@ -26778,7 +26826,7 @@
      {
       "name": "AudioBitRate",
       "in": "query",
-      "description": "未传 MaxStreamingBitrate 时采用，单位为 bps。",
+      "description": "未传 `MaxStreamingBitrate` 时采用，单位为 bps。",
       "schema": {
        "type": "integer"
       }
@@ -26965,7 +27013,7 @@
       "description": "请求的范围超出文件。"
      },
      "429": {
-      "description": "达到请求或同时播放上限，按 Retry-After 的秒数等待。",
+      "description": "达到请求或同时播放上限，按 `Retry-After` 的秒数等待。",
       "content": {
        "application/json": {
         "schema": {
@@ -27004,7 +27052,7 @@
   },
   "/Audio/{itemId}/stream.{container}": {
    "get": {
-    "description": "需要时转码。关闭转码后可能返回原格式，无法拆分的整轨返回 415。请按 Content-Type 解码。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
+    "description": "需要时转码。关闭转码后可能返回原格式，无法拆分的整轨返回 415。请按 `Content-Type` 解码。\n\n- **身份**：用户令牌。API 密钥默认不能取流，要管理员在后台打开「允许 API 密钥取流」。\n- **来源**：兼容 Emby。",
     "operationId": "embyMusicStreamAs",
     "parameters": [
      {
@@ -27021,7 +27069,7 @@
       "name": "container",
       "in": "path",
       "required": true,
-      "description": "目标格式，如 mp3、flac、aac、m4a 或 opus。",
+      "description": "目标格式，如 `mp3`、`flac`、`aac`、`m4a` 或 `opus`。",
       "schema": {
        "type": "string"
       },
@@ -27089,7 +27137,7 @@
      {
       "name": "AudioBitRate",
       "in": "query",
-      "description": "未传 MaxStreamingBitrate 时采用，单位为 bps。",
+      "description": "未传 `MaxStreamingBitrate` 时采用，单位为 bps。",
       "schema": {
        "type": "integer"
       }
@@ -27276,7 +27324,7 @@
       "description": "请求的范围超出文件。"
      },
      "429": {
-      "description": "达到请求或同时播放上限，按 Retry-After 的秒数等待。",
+      "description": "达到请求或同时播放上限，按 `Retry-After` 的秒数等待。",
       "content": {
        "application/json": {
         "schema": {
@@ -27315,7 +27363,7 @@
   },
   "/rest/getOpenSubsonicExtensions": {
    "get": {
-    "description": "连接前先查。未开放音乐 App 时返回错误 50。关闭转码后不列 transcoding 和 transcodeOffset。getVideos、getPodcasts、getNewestPodcasts、getShares、getBookmarks 和 getChatMessages 只返回空结果。点唱机、声学相似度分析和账号管理等操作返回错误 0。\n\n- **身份**：不用登录。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "连接前先查。未开放音乐 App 时返回错误 50。关闭转码后不列 `transcoding` 和 `transcodeOffset`。`getVideos`、`getPodcasts`、`getNewestPodcasts`、`getShares`、`getBookmarks` 和 `getChatMessages` 只返回空结果。点唱机、声学相似度分析和账号管理等操作返回错误 0。\n\n- **身份**：不用登录。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetOpenSubsonicExtensions",
     "parameters": [
      {
@@ -27338,7 +27386,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -27386,7 +27434,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         },
@@ -27481,7 +27529,7 @@
   },
   "/rest/ping": {
    "get": {
-    "description": "除 getOpenSubsonicExtensions 外，每次请求都要带专用密码。单独传 apiKey，或用 u 加 p，或用 u、t、s。p 可用原文或 enc: 加十六进制。t 为专用密码与 s 拼接后的 MD5 十六进制值。不要记录请求网址。\n\n直接使用 /rest/，不能加 /emby。支持 GET、HEAD、POST 和 .view 后缀，表单最多 2 MiB。getTranscodeDecision 使用 JSON。未知方法返回 HTTP 404。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "除 `getOpenSubsonicExtensions` 外，每次请求都要带专用密码。单独传 `apiKey`，或用 `u` 加 `p`，或用 `u`、`t`、`s`。`p` 可用原文或 `enc:` 加十六进制。`t` 为专用密码与 `s` 拼接后的 MD5 十六进制值。不要记录请求网址。\n\n直接使用 `/rest/`，不能加 `/emby`。支持 GET、HEAD、POST 和 `.view` 后缀，表单最多 2 MiB。`getTranscodeDecision` 使用 JSON。未知方法返回 HTTP 404。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssPing",
     "parameters": [
      {
@@ -27504,7 +27552,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -27613,7 +27661,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -27658,7 +27706,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         },
@@ -27744,7 +27792,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -27789,7 +27837,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         },
@@ -27852,7 +27900,7 @@
   },
   "/rest/getMusicFolders": {
    "get": {
-    "description": "选库时用这里的数字 id。未启用在线音乐时只列可见的本地库。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "选库时用这里的数字 `id`。未启用在线音乐时只列可见的本地库。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetMusicFolders",
     "parameters": [
      {
@@ -27875,7 +27923,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -27920,7 +27968,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -27971,13 +28019,13 @@
   },
   "/rest/getIndexes": {
    "get": {
-    "description": "取回完整索引。ifModifiedSince 不起作用。选在线音乐时还可能有 child 入口。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "取回完整索引。`ifModifiedSince` 不起作用。选在线音乐时还可能有 `child` 入口。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetIndexes",
     "parameters": [
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -28002,7 +28050,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -28047,7 +28095,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -28130,7 +28178,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -28175,7 +28223,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -28226,13 +28274,13 @@
   },
   "/rest/getGenres": {
    "get": {
-    "description": "按 value 查询该流派的歌曲或专辑。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "按 `value` 查询该流派的歌曲或专辑。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetGenres",
     "parameters": [
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -28257,7 +28305,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -28302,7 +28350,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -28359,7 +28407,7 @@
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -28384,7 +28432,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -28429,7 +28477,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -28480,7 +28528,7 @@
   },
   "/rest/getArtist": {
    "get": {
-    "description": "用 album 数组里的 id 继续查曲目。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "用 `album` 数组里的 `id` 继续查曲目。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetArtist",
     "parameters": [
      {
@@ -28512,7 +28560,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -28557,7 +28605,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -28608,7 +28656,7 @@
   },
   "/rest/getAlbum": {
    "get": {
-    "description": "song 按专辑曲序排列。播放时传歌曲自己的 id。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "`song` 按专辑曲序排列。播放时传歌曲自己的 `id`。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetAlbum",
     "parameters": [
      {
@@ -28640,7 +28688,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -28685,7 +28733,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -28736,7 +28784,7 @@
   },
   "/rest/getSong": {
    "get": {
-    "description": "返回歌曲资料和个人播放状态。封面另用 getCoverArt 读取。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "返回歌曲资料和个人播放状态。封面另用 `getCoverArt` 读取。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetSong",
     "parameters": [
      {
@@ -28768,7 +28816,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -28813,7 +28861,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         },
@@ -28881,7 +28929,7 @@
   },
   "/rest/getArtistInfo": {
    "get": {
-    "description": "用歌曲或专辑编号也能找到歌手。忽略 includeNotPresent。结果在 artistInfo。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "用歌曲或专辑编号也能找到歌手。忽略 `includeNotPresent`。结果在 `artistInfo`。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetArtistInfo",
     "parameters": [
      {
@@ -28924,7 +28972,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -28969,7 +29017,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -29020,7 +29068,7 @@
   },
   "/rest/getAlbumInfo": {
    "get": {
-    "description": "两种写法都返回 albumInfo。用歌曲编号时查所属专辑。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "两种写法都返回 `albumInfo`。用歌曲编号时查所属专辑。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetAlbumInfo",
     "parameters": [
      {
@@ -29052,7 +29100,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -29097,7 +29145,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -29191,7 +29239,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -29236,7 +29284,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -29287,7 +29335,7 @@
   },
   "/rest/getAlbumList": {
    "get": {
-    "description": "按目录返回。byYear 限 1000 到 2200 年，倒着填按年份降序。highest 和 starred 不按文件夹筛选。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "按目录返回。`byYear` 限 1000 到 2200 年，倒着填按年份降序。`highest` 和 `starred` 不按文件夹筛选。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetAlbumList",
     "parameters": [
      {
@@ -29314,7 +29362,7 @@
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -29363,7 +29411,7 @@
      {
       "name": "genre",
       "in": "query",
-      "description": "选 byGenre 时必填流派名。",
+      "description": "选 `byGenre` 时必填流派名。",
       "schema": {
        "type": "string"
       }
@@ -29388,7 +29436,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -29433,7 +29481,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -29490,7 +29538,7 @@
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -29515,7 +29563,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -29560,7 +29608,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -29626,7 +29674,7 @@
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -29714,7 +29762,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -29759,7 +29807,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -29810,7 +29858,7 @@
   },
   "/rest/getArtistInfo2": {
    "get": {
-    "description": "用歌曲或专辑编号也能找到歌手。忽略 includeNotPresent。结果在 artistInfo2。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "用歌曲或专辑编号也能找到歌手。忽略 `includeNotPresent`。结果在 `artistInfo2`。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetArtistInfo2",
     "parameters": [
      {
@@ -29853,7 +29901,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -29898,7 +29946,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -29949,7 +29997,7 @@
   },
   "/rest/getAlbumInfo2": {
    "get": {
-    "description": "两种写法都返回 albumInfo。用歌曲编号时查所属专辑。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "两种写法都返回 `albumInfo`。用歌曲编号时查所属专辑。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetAlbumInfo2",
     "parameters": [
      {
@@ -29981,7 +30029,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -30026,7 +30074,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -30120,7 +30168,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -30165,7 +30213,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -30216,7 +30264,7 @@
   },
   "/rest/getAlbumList2": {
    "get": {
-    "description": "按标签返回。byYear 限 1000 到 2200 年，倒着填按年份降序。highest 和 starred 不按文件夹筛选。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "按标签返回。`byYear` 限 1000 到 2200 年，倒着填按年份降序。`highest` 和 `starred` 不按文件夹筛选。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetAlbumList2",
     "parameters": [
      {
@@ -30243,7 +30291,7 @@
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -30292,7 +30340,7 @@
      {
       "name": "genre",
       "in": "query",
-      "description": "选 byGenre 时必填流派名。",
+      "description": "选 `byGenre` 时必填流派名。",
       "schema": {
        "type": "string"
       }
@@ -30317,7 +30365,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -30362,7 +30410,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -30419,7 +30467,7 @@
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -30444,7 +30492,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -30489,7 +30537,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -30540,7 +30588,7 @@
   },
   "/rest/search3": {
    "get": {
-    "description": "按标签返回。三类结果分别翻页。实时搜索在线音乐需至少两个字母、汉字或数字，全文不超过 100 字。未启用时只搜本地。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "按标签返回。三类结果分别翻页。实时搜索在线音乐需至少两个字母、汉字或数字，全文不超过 100 字。未启用时只搜本地。\n\n同步整个曲库时搜索词留空，一次只取一类，把另外两类的 Count 设为 0。每页取 200 项左右，直到返回空页。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssSearch3",
     "parameters": [
      {
@@ -30555,7 +30603,7 @@
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -30643,7 +30691,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -30688,7 +30736,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -30745,7 +30793,7 @@
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -30809,7 +30857,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -30854,7 +30902,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -30920,7 +30968,7 @@
      {
       "name": "musicFolderId",
       "in": "query",
-      "description": "getMusicFolders 返回的数字编号。省略或传负数表示全部。",
+      "description": "`getMusicFolders` 返回的数字编号。省略或传负数表示全部。",
       "schema": {
        "type": "integer"
       }
@@ -30966,7 +31014,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -31011,7 +31059,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -31062,7 +31110,7 @@
   },
   "/rest/getTopSongs": {
    "get": {
-    "description": "优先用 id。没有有效编号时必须传 artist，同名可能匹配到另一位歌手。本地按播放次数降序。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "优先用 `id`。没有有效编号时必须传 `artist`，同名可能匹配到另一位歌手。本地按播放次数降序。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetTopSongs",
     "parameters": [
      {
@@ -31112,7 +31160,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -31157,7 +31205,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -31208,7 +31256,7 @@
   },
   "/rest/search": {
    "get": {
-    "description": "依次取 any、title、artist、album 中第一个非空值，只搜歌曲。全部为空时没有结果。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "依次取 `any`、`title`、`artist`、`album` 中第一个非空值，只搜歌曲。全部为空时没有结果。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssSearch",
     "parameters": [
      {
@@ -31284,7 +31332,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -31329,7 +31377,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -31411,7 +31459,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -31456,7 +31504,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -31507,7 +31555,7 @@
   },
   "/rest/getPlaylist": {
    "get": {
-    "description": "也可以传榜单和在线电台编号。移除歌曲时按 entry 中的顺序计数。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "也可以传榜单和在线电台编号。移除歌曲时按 `entry` 中的顺序计数。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetPlaylist",
     "parameters": [
      {
@@ -31539,7 +31587,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -31584,7 +31632,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -31635,7 +31683,7 @@
   },
   "/rest/createPlaylist": {
    "get": {
-    "description": "新建时必须传 name。只传 playlistId 会清空曲目。传 playlistId 和 name，省略 songId 时只改名。最多 10000 首。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "新建时必须传 `name`。传 `playlistId` 但不传 `songId` 时曲目不变，带上 `name` 可以改名。传了 `songId` 才替换曲目，移除曲目用 `updatePlaylist`。最多 10000 首。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssCreatePlaylist",
     "parameters": [
      {
@@ -31687,7 +31735,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -31732,7 +31780,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -31863,7 +31911,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -31981,7 +32029,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -32123,7 +32171,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -32265,7 +32313,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -32394,7 +32442,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -32480,7 +32528,7 @@
   },
   "/rest/scrobble": {
    "get": {
-    "description": "默认按听完处理，可批量补报。submission=false 只上报第一首正在播放。要明确结束请用 reportPlayback。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "默认按听完处理，可批量补报。`submission=false` 只上报第一首正在播放。要明确结束请用 `reportPlayback`。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssScrobble",
     "parameters": [
      {
@@ -32535,7 +32583,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -32621,7 +32669,7 @@
   },
   "/rest/reportPlayback": {
    "get": {
-    "description": "playing 且位置为 0 时按开始播放处理。离开播放器时传 stopped。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "`playing` 且位置为 0 时按开始播放处理。离开播放器时传 `stopped`，否则这一路还会占用同时播放数。和 `scrobble` 选一套使用。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssReportPlayback",
     "parameters": [
      {
@@ -32687,7 +32735,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -32796,7 +32844,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -32841,7 +32889,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -32892,7 +32940,7 @@
   },
   "/rest/getPlayQueue": {
    "get": {
-    "description": "current 是歌曲编号。没有可见歌曲时省略整个队列。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "`current` 是歌曲编号。没有可见歌曲时省略整个队列。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetPlayQueue",
     "parameters": [
      {
@@ -32915,7 +32963,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -32960,7 +33008,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -33011,7 +33059,7 @@
   },
   "/rest/savePlayQueue": {
    "get": {
-    "description": "整份替换，省略 id 会清空队列。无法识别的编号会跳过，全部无法识别时报错。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "整份替换，省略 `id` 会清空队列。无法识别的编号会跳过，全部无法识别时报错。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssSavePlayQueue",
     "parameters": [
      {
@@ -33064,7 +33112,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -33150,7 +33198,7 @@
   },
   "/rest/getPlayQueueByIndex": {
    "get": {
-    "description": "用 currentIndex 区分重复的歌曲。没有可见歌曲时省略整个队列。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "用 `currentIndex` 区分重复的歌曲。没有可见歌曲时省略整个队列。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetPlayQueueByIndex",
     "parameters": [
      {
@@ -33173,7 +33221,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -33218,7 +33266,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -33269,7 +33317,7 @@
   },
   "/rest/savePlayQueueByIndex": {
    "get": {
-    "description": "整份替换，省略 id 会清空队列。无法识别的编号会跳过，全部无法识别时报错。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "整份替换，省略 `id` 会清空队列。无法识别的编号会跳过，全部无法识别时报错。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssSavePlayQueueByIndex",
     "parameters": [
      {
@@ -33323,7 +33371,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -33440,7 +33488,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -33485,7 +33533,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -33559,7 +33607,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -33604,7 +33652,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -33655,7 +33703,7 @@
   },
   "/rest/getScanStatus": {
    "get": {
-    "description": "看 scanning 判断是否仍在扫描。elapsedTime 不表示实际耗时。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "看 `scanning` 判断是否仍在扫描。`elapsedTime` 不表示实际耗时。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetScanStatus",
     "parameters": [
      {
@@ -33678,7 +33726,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -33723,7 +33771,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -33806,7 +33854,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -33851,7 +33899,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -33902,7 +33950,7 @@
   },
   "/rest/getInternetRadioStations": {
    "get": {
-    "description": "播放时直接使用 streamUrl，不要再加登录参数。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "播放时直接使用 `streamUrl`，不要再加登录参数。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetInternetRadioStations",
     "parameters": [
      {
@@ -33925,7 +33973,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -33970,7 +34018,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -34045,7 +34093,7 @@
      {
       "name": "homepageUrl",
       "in": "query",
-      "description": "电台主页。注意这里的 p 是小写。",
+      "description": "电台主页。注意这里的 `p` 是小写。",
       "schema": {
        "type": "string"
       }
@@ -34070,7 +34118,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -34156,7 +34204,7 @@
   },
   "/rest/updateInternetRadioStation": {
    "get": {
-    "description": "只改名时把列表里的 streamUrl 原样传回。仅管理员可用。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "只改名时把列表里的 `streamUrl` 原样传回。仅管理员可用。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssUpdateInternetRadioStation",
     "parameters": [
      {
@@ -34189,7 +34237,7 @@
      {
       "name": "homepageUrl",
       "in": "query",
-      "description": "电台主页。注意这里的 p 是小写。",
+      "description": "电台主页。注意这里的 `p` 是小写。",
       "schema": {
        "type": "string"
       }
@@ -34214,7 +34262,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -34332,7 +34380,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -34418,7 +34466,7 @@
   },
   "/rest/getLyrics": {
    "get": {
-    "description": "旧版用法。最多尝试三首。省略歌名或找不到歌词时 value 为空。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "旧版用法。最多尝试三首。省略歌名或找不到歌词时 `value` 为空。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetLyrics",
     "parameters": [
      {
@@ -34457,7 +34505,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -34502,7 +34550,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -34553,7 +34601,7 @@
   },
   "/rest/getLyricsBySongId": {
    "get": {
-    "description": "默认只返回原文。没有歌词时 structuredLyrics 是空数组。翻译可能缺行，按时间对齐。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "默认只返回原文。没有歌词时 `structuredLyrics` 是空数组。翻译可能缺行，按时间对齐。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetLyricsBySongId",
     "parameters": [
      {
@@ -34594,7 +34642,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -34639,7 +34687,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -34690,7 +34738,7 @@
   },
   "/rest/getCoverArt": {
    "get": {
-    "description": "优先用 coverArt。图片变化后编号也会变。缺图通常返回 404，部分 Navidrome 请求会得到占位图。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "优先用 `coverArt`。图片变化后编号也会变。缺图通常返回 404，部分 Navidrome 请求会得到占位图。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetCoverArt",
     "parameters": [
      {
@@ -34733,7 +34781,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -34757,7 +34805,7 @@
     ],
     "responses": {
      "200": {
-      "description": "成功时直接返回图片。收到协议响应时请检查 error。",
+      "description": "成功时直接返回图片。收到协议响应时请检查 `error`。",
       "content": {
        "application/json": {
         "schema": {
@@ -34836,7 +34884,7 @@
   },
   "/rest/getTranscodeDecision": {
    "post": {
-    "description": "用 POST 把播放器能力写在 JSON 里，最多 64 KiB。歌曲编号和认证参数仍放在网址中。先看 canDirectPlay，再看 canTranscode。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "用 POST 把播放器能力写在 JSON 里，最多 64 KiB。歌曲编号和认证参数仍放在网址中。先看 `canDirectPlay`，再看 `canTranscode`。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetTranscodeDecision",
     "parameters": [
      {
@@ -34868,7 +34916,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -34903,7 +34951,7 @@
          },
          "maxTranscodingAudioBitrate": {
           "type": "integer",
-          "description": "转码上限，bps。0 沿用 maxAudioBitrate。"
+          "description": "转码上限，bps。0 沿用 `maxAudioBitrate`。"
          },
          "directPlayProfiles": {
           "type": "array",
@@ -34973,7 +35021,7 @@
              }
             }
            ],
-           "description": "先检查 status，失败时看 error.code。"
+           "description": "先检查 `status`，失败时看 `error.code`。"
           }
          }
         }
@@ -35024,7 +35072,7 @@
   },
   "/rest/stream": {
    "get": {
-    "description": "默认尽量直放。指定 raw 时忽略码率和时间偏移。关闭转码时优先给原文件，无法拆分的分轨返回 415。支持 HEAD 和 Range。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "默认尽量直放。指定 `raw` 时忽略码率和时间偏移。关闭转码时优先给原文件，无法拆分的分轨返回 415。支持 HEAD 和 `Range`。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssStream",
     "parameters": [
      {
@@ -35105,7 +35153,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -35254,7 +35302,7 @@
       "description": "请求的范围超出文件。"
      },
      "429": {
-      "description": "达到请求或同时播放上限，按 Retry-After 的秒数等待。",
+      "description": "达到请求或同时播放上限，按 `Retry-After` 的秒数等待。",
       "content": {
        "application/json": {
         "schema": {
@@ -35327,7 +35375,7 @@
   },
   "/rest/download": {
    "get": {
-    "description": "按播放权限检查，不接受转码参数。客户端应遵守 getUser 的 downloadRole。支持 HEAD 和 Range。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "能不能下载由后台的「音乐 App 离线下载」决定：默认所有能播放的用户都可以，也可以跟随用户的下载权限，或者全部关闭。前面的网关也可以禁止下载。不能下载时返回 HTTP 403 和错误码 50，用 `getUser` 的 `downloadRole` 先判断。`stream` 的 `format=raw` 不受影响。\n\n不接受转码参数，支持 HEAD 和 `Range`。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssDownload",
     "parameters": [
      {
@@ -35370,7 +35418,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -35456,7 +35504,7 @@
       }
      },
      "403": {
-      "description": "未开放播放或账号无权播放。",
+      "description": "没有开放播放，没有播放权限，或者不能下载。",
       "content": {
        "application/json": {
         "schema": {
@@ -35519,7 +35567,7 @@
       "description": "请求的范围超出文件。"
      },
      "429": {
-      "description": "达到请求或同时播放上限，按 Retry-After 的秒数等待。",
+      "description": "达到请求或同时播放上限，按 `Retry-After` 的秒数等待。",
       "content": {
        "application/json": {
         "schema": {
@@ -35592,7 +35640,7 @@
   },
   "/rest/getTranscodeStream": {
    "get": {
-    "description": "先调用 getTranscodeDecision。mediaId 要与决策请求相同，偏移量用 offset。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
+    "description": "先调用 `getTranscodeDecision`。`mediaId` 要与决策请求相同，偏移量用 `offset`。\n\n- **身份**：音乐 App 的专用密码，在网页的「音乐 → 连接音乐 App」生成。\n- **来源**：兼容 OpenSubsonic。",
     "operationId": "ssGetTranscodeStream",
     "parameters": [
      {
@@ -35655,7 +35703,7 @@
      {
       "name": "f",
       "in": "query",
-      "description": "响应格式。示例使用 json。",
+      "description": "响应格式。示例使用 `json`。",
       "schema": {
        "type": "string",
        "enum": [
@@ -35804,7 +35852,7 @@
       "description": "请求的范围超出文件。"
      },
      "429": {
-      "description": "达到请求或同时播放上限，按 Retry-After 的秒数等待。",
+      "description": "达到请求或同时播放上限，按 `Retry-After` 的秒数等待。",
       "content": {
        "application/json": {
         "schema": {
@@ -35877,7 +35925,7 @@
   },
   "/auth/login": {
    "post": {
-    "description": "在网页的「音乐 → 连接音乐 App」生成专用密码。播放、封面和上报用 /rest/ 的方法。这些接口都不能加 /emby 前缀。\n\n- **身份**：不用登录。\n- **来源**：兼容 Navidrome。",
+    "description": "在网页的「音乐 → 连接音乐 App」生成专用密码。播放、封面和上报用 `/rest/` 的方法。这些接口都不能加 `/emby` 前缀。\n\n- **身份**：不用登录。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndLogin",
     "requestBody": {
      "required": true,
@@ -35972,7 +36020,7 @@
       "name": "any",
       "in": "path",
       "required": true,
-      "description": "任意后缀，例如 check。",
+      "description": "任意后缀，例如 `check`。",
       "schema": {
        "type": "string"
       },
@@ -35989,11 +36037,11 @@
          "properties": {
           "id": {
            "type": "string",
-           "description": "固定为 keepalive。"
+           "description": "固定为 `keepalive`。"
           },
           "response": {
            "type": "string",
-           "description": "固定为 ok。"
+           "description": "固定为 `ok`。"
           }
          }
         },
@@ -36072,7 +36120,7 @@
      {
       "name": "_sort",
       "in": "query",
-      "description": "只看第一项。可用 name、artist、album、year、created_at、play_count、play_date、random。未知值按名称升序。",
+      "description": "只看第一项。可用 `name`、`artist`、`album`、`year`、`created_at`、`play_count`、`play_date`、`random`。未知值按名称升序。",
       "schema": {
        "type": "string"
       }
@@ -36080,7 +36128,7 @@
      {
       "name": "_order",
       "in": "query",
-      "description": "ASC 或 DESC。_sort 里的方向优先。",
+      "description": "ASC 或 DESC。`_sort` 里的方向优先。",
       "schema": {
        "type": "string",
        "default": "ASC"
@@ -36089,7 +36137,7 @@
      {
       "name": "library_id",
       "in": "query",
-      "description": "getMusicFolders 里的数字编号，可重复传。",
+      "description": "`getMusicFolders` 里的数字编号，可重复传。",
       "schema": {
        "type": "array",
        "items": {
@@ -36124,7 +36172,7 @@
      {
       "name": "artists_id",
       "in": "query",
-      "description": "同 artist_id，取第一个有效编号。",
+      "description": "同 `artist_id`，取第一个有效编号。",
       "schema": {
        "type": "string"
       }
@@ -36132,7 +36180,7 @@
      {
       "name": "album_artist_id",
       "in": "query",
-      "description": "同 artist_id，优先于另外两种写法。",
+      "description": "同 `artist_id`，优先于另外两种写法。",
       "schema": {
        "type": "string"
       }
@@ -36140,7 +36188,7 @@
      {
       "name": "starred",
       "in": "query",
-      "description": "只列收藏。按 starred_at 降序也会选中收藏。",
+      "description": "只列收藏。按 `starred_at` 降序也会选中收藏。",
       "schema": {
        "type": "boolean"
       }
@@ -36148,7 +36196,7 @@
      {
       "name": "has_rating",
       "in": "query",
-      "description": "只列评过分的。按 rating 降序效果相同。",
+      "description": "只列评过分的。按 `rating` 降序效果相同。",
       "schema": {
        "type": "boolean"
       }
@@ -36194,7 +36242,7 @@
     ],
     "responses": {
      "200": {
-      "description": "返回数组，总数见 X-Total-Count。",
+      "description": "返回数组，总数见 `X-Total-Count`。",
       "headers": {
        "X-Total-Count": {
         "description": "符合条件的总数，包含其他页。",
@@ -36294,7 +36342,7 @@
      {
       "name": "_sort",
       "in": "query",
-      "description": "只看第一项。可用 name、artist、album、year、created_at、play_count、play_date、random。未知值按名称升序。",
+      "description": "只看第一项。可用 `name`、`artist`、`album`、`year`、`created_at`、`play_count`、`play_date`、`random`。未知值按名称升序。",
       "schema": {
        "type": "string"
       }
@@ -36302,7 +36350,7 @@
      {
       "name": "_order",
       "in": "query",
-      "description": "ASC 或 DESC。_sort 里的方向优先。",
+      "description": "ASC 或 DESC。`_sort` 里的方向优先。",
       "schema": {
        "type": "string",
        "default": "ASC"
@@ -36311,7 +36359,7 @@
      {
       "name": "library_id",
       "in": "query",
-      "description": "getMusicFolders 里的数字编号，可重复传。",
+      "description": "`getMusicFolders` 里的数字编号，可重复传。",
       "schema": {
        "type": "array",
        "items": {
@@ -36346,7 +36394,7 @@
      {
       "name": "artists_id",
       "in": "query",
-      "description": "同 artist_id，取第一个有效编号。",
+      "description": "同 `artist_id`，取第一个有效编号。",
       "schema": {
        "type": "string"
       }
@@ -36354,7 +36402,7 @@
      {
       "name": "album_artist_id",
       "in": "query",
-      "description": "同 artist_id，优先于另外两种写法。",
+      "description": "同 `artist_id`，优先于另外两种写法。",
       "schema": {
        "type": "string"
       }
@@ -36362,7 +36410,7 @@
      {
       "name": "starred",
       "in": "query",
-      "description": "只列收藏。按 starred_at 降序也会选中收藏。",
+      "description": "只列收藏。按 `starred_at` 降序也会选中收藏。",
       "schema": {
        "type": "boolean"
       }
@@ -36370,7 +36418,7 @@
      {
       "name": "has_rating",
       "in": "query",
-      "description": "只列评过分的。按 rating 降序效果相同。",
+      "description": "只列评过分的。按 `rating` 降序效果相同。",
       "schema": {
        "type": "boolean"
       }
@@ -36402,7 +36450,7 @@
     ],
     "responses": {
      "200": {
-      "description": "返回数组，总数见 X-Total-Count。",
+      "description": "返回数组，总数见 `X-Total-Count`。",
       "headers": {
        "X-Total-Count": {
         "description": "符合条件的总数，包含其他页。",
@@ -36498,7 +36546,7 @@
      {
       "name": "_sort",
       "in": "query",
-      "description": "只看第一项。可用 name、artist、album、year、created_at、play_count、play_date、random。未知值按名称升序。",
+      "description": "只看第一项。可用 `name`、`artist`、`album`、`year`、`created_at`、`play_count`、`play_date`、`random`。未知值按名称升序。",
       "schema": {
        "type": "string"
       }
@@ -36506,7 +36554,7 @@
      {
       "name": "_order",
       "in": "query",
-      "description": "ASC 或 DESC。_sort 里的方向优先。",
+      "description": "ASC 或 DESC。`_sort` 里的方向优先。",
       "schema": {
        "type": "string",
        "default": "ASC"
@@ -36515,7 +36563,7 @@
      {
       "name": "library_id",
       "in": "query",
-      "description": "getMusicFolders 里的数字编号，可重复传。",
+      "description": "`getMusicFolders` 里的数字编号，可重复传。",
       "schema": {
        "type": "array",
        "items": {
@@ -36550,7 +36598,7 @@
      {
       "name": "artists_id",
       "in": "query",
-      "description": "同 artist_id，取第一个有效编号。",
+      "description": "同 `artist_id`，取第一个有效编号。",
       "schema": {
        "type": "string"
       }
@@ -36558,7 +36606,7 @@
      {
       "name": "album_artist_id",
       "in": "query",
-      "description": "同 artist_id，优先于另外两种写法。",
+      "description": "同 `artist_id`，优先于另外两种写法。",
       "schema": {
        "type": "string"
       }
@@ -36566,7 +36614,7 @@
      {
       "name": "starred",
       "in": "query",
-      "description": "只列收藏。按 starred_at 降序也会选中收藏。",
+      "description": "只列收藏。按 `starred_at` 降序也会选中收藏。",
       "schema": {
        "type": "boolean"
       }
@@ -36574,7 +36622,7 @@
      {
       "name": "has_rating",
       "in": "query",
-      "description": "只列评过分的。按 rating 降序效果相同。",
+      "description": "只列评过分的。按 `rating` 降序效果相同。",
       "schema": {
        "type": "boolean"
       }
@@ -36598,7 +36646,7 @@
      {
       "name": "role",
       "in": "query",
-      "description": "默认只列专辑歌手。除 albumartist 外的非空值也列歌曲歌手。",
+      "description": "默认只列专辑歌手。除 `albumartist` 外的非空值也列歌曲歌手。",
       "schema": {
        "type": "string",
        "default": "albumartist"
@@ -36607,7 +36655,7 @@
     ],
     "responses": {
      "200": {
-      "description": "返回数组，总数见 X-Total-Count。",
+      "description": "返回数组，总数见 `X-Total-Count`。",
       "headers": {
        "X-Total-Count": {
         "description": "符合条件的总数，包含其他页。",
@@ -36765,7 +36813,7 @@
   },
   "/api/album/{id}": {
    "get": {
-    "description": "曲目另取，用 /api/song 的 album_id。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
+    "description": "曲目另取，用 `/api/song` 的 `album_id`。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndAlbum",
     "parameters": [
      {
@@ -36843,7 +36891,7 @@
   },
   "/api/artist/{id}": {
    "get": {
-    "description": "用返回的 id 查询这位歌手的专辑和歌曲。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
+    "description": "用返回的 `id` 查询这位歌手的专辑和歌曲。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndArtist",
     "parameters": [
      {
@@ -36921,7 +36969,7 @@
   },
   "/api/genre": {
    "get": {
-    "description": "用返回的 id 筛选曲库。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
+    "description": "用返回的 `id` 筛选曲库。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndGenres",
     "parameters": [
      {
@@ -36953,7 +37001,7 @@
     ],
     "responses": {
      "200": {
-      "description": "返回数组，总数见 X-Total-Count。",
+      "description": "返回数组，总数见 `X-Total-Count`。",
       "headers": {
        "X-Total-Count": {
         "description": "符合条件的总数，包含其他页。",
@@ -37049,7 +37097,7 @@
      {
       "name": "tag_name",
       "in": "query",
-      "description": "省略或填 genre。其他值返回空数组。",
+      "description": "省略或填 `genre`。其他值返回空数组。",
       "schema": {
        "type": "string"
       }
@@ -37057,7 +37105,7 @@
     ],
     "responses": {
      "200": {
-      "description": "返回数组，总数见 X-Total-Count。",
+      "description": "返回数组，总数见 `X-Total-Count`。",
       "headers": {
        "X-Total-Count": {
         "description": "符合条件的总数，包含其他页。",
@@ -37121,7 +37169,7 @@
   },
   "/api/radio": {
    "get": {
-    "description": "管理员添加的共享电台和自己加的电台。直接播放 streamUrl，不要再加令牌。只能读取，添加和修改用 /rest/ 的方法。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
+    "description": "管理员添加的共享电台和自己加的电台。直接播放 `streamUrl`，不要再加令牌。只能读取，添加和修改用 `/rest/` 的方法。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndRadio",
     "parameters": [
      {
@@ -37145,7 +37193,7 @@
     ],
     "responses": {
      "200": {
-      "description": "返回数组，总数见 X-Total-Count。",
+      "description": "返回数组，总数见 `X-Total-Count`。",
       "headers": {
        "X-Total-Count": {
         "description": "符合条件的总数，包含其他页。",
@@ -37221,7 +37269,7 @@
     "operationId": "ndUser",
     "responses": {
      "200": {
-      "description": "返回数组，总数见 X-Total-Count。",
+      "description": "返回数组，总数见 `X-Total-Count`。",
       "headers": {
        "X-Total-Count": {
         "description": "符合条件的总数，包含其他页。",
@@ -37317,7 +37365,7 @@
      {
       "name": "_sort",
       "in": "query",
-      "description": "只支持 name。",
+      "description": "只支持 `name`。",
       "schema": {
        "type": "string"
       }
@@ -37325,7 +37373,7 @@
      {
       "name": "_order",
       "in": "query",
-      "description": "ASC 或 DESC。_sort 里的方向优先。",
+      "description": "ASC 或 DESC。`_sort` 里的方向优先。",
       "schema": {
        "type": "string",
        "default": "ASC"
@@ -37342,7 +37390,7 @@
     ],
     "responses": {
      "200": {
-      "description": "返回数组，总数见 X-Total-Count。",
+      "description": "返回数组，总数见 `X-Total-Count`。",
       "headers": {
        "X-Total-Count": {
         "description": "符合条件的总数，包含其他页。",
@@ -37404,7 +37452,7 @@
     ]
    },
    "post": {
-    "description": "先创建空歌单，再用返回的 id 加歌。默认不共享。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
+    "description": "先创建空歌单，再用返回的 `id` 加歌。默认不共享。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndCreatePlaylist",
     "requestBody": {
      "required": true,
@@ -37792,7 +37840,7 @@
   },
   "/api/playlist/{id}/tracks": {
    "get": {
-    "description": "行号 id 从 1 开始，翻页后接着数。取流请用 mediaFileId。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
+    "description": "行号 `id` 从 1 开始，翻页后接着数。取流请用 `mediaFileId`。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndPlaylistSongs",
     "parameters": [
      {
@@ -37825,7 +37873,7 @@
     ],
     "responses": {
      "200": {
-      "description": "返回数组，总数见 X-Total-Count。",
+      "description": "返回数组，总数见 `X-Total-Count`。",
       "headers": {
        "X-Total-Count": {
         "description": "符合条件的总数，包含其他页。",
@@ -38072,7 +38120,7 @@
       "name": "id",
       "in": "path",
       "required": true,
-      "description": "路径里的 id 是歌单编号。查询参数 id 是从 1 开始的行号，可重复或用逗号分隔。",
+      "description": "路径里的 `id` 是歌单编号。查询参数 `id` 是从 1 开始的行号，可重复或用逗号分隔。",
       "schema": {
        "type": "string"
       }
@@ -38080,7 +38128,7 @@
      {
       "name": "id",
       "in": "query",
-      "description": "路径里的 id 是歌单编号。查询参数 id 是从 1 开始的行号，可重复或用逗号分隔。",
+      "description": "路径里的 `id` 是歌单编号。查询参数 `id` 是从 1 开始的行号，可重复或用逗号分隔。",
       "schema": {
        "type": "array",
        "items": {
@@ -38109,7 +38157,7 @@
              "type": "null"
             }
            ],
-           "description": "请求中的行号，没传时为 null。"
+           "description": "请求中的行号，没传时为 `null`。"
           }
          }
         },
@@ -38310,7 +38358,7 @@
   },
   "/api/queue": {
    "get": {
-    "description": "只列可见歌曲。空队列的 current 和 position 都是 0。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
+    "description": "只列可见歌曲。空队列的 `current` 和 `position` 都是 0。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndQueue",
     "responses": {
      "200": {
@@ -38365,7 +38413,7 @@
     ]
    },
    "post": {
-    "description": "POST 和 PUT 用法相同。传 ids 就替换整份队列，位置默认归零。省略 ids 时只改位置，换歌会从头播放。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
+    "description": "POST 和 PUT 用法相同。传 `ids` 就替换整份队列，位置默认归零。省略 `ids` 时只改位置，换歌会从头播放。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndSaveQueue",
     "requestBody": {
      "required": true,
@@ -38466,7 +38514,7 @@
     ]
    },
    "put": {
-    "description": "POST 和 PUT 用法相同。传 ids 就替换整份队列，位置默认归零。省略 ids 时只改位置，换歌会从头播放。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
+    "description": "POST 和 PUT 用法相同。传 `ids` 就替换整份队列，位置默认归零。省略 `ids` 时只改位置，换歌会从头播放。\n\n- **身份**：Navidrome 登录接口返回的令牌，或者音乐 App 的专用密码。\n- **来源**：兼容 Navidrome。",
     "operationId": "ndUpdateQueue",
     "requestBody": {
      "required": true,
@@ -38590,6 +38638,7 @@
            "playback.stop"
           ],
           "enabled": true,
+          "signed": true,
           "last_status": 204,
           "last_sent_at": "2026-12-26T12:03:41Z",
           "created_at": "2026-12-20T09:12:30Z",
@@ -38651,6 +38700,10 @@
          "enabled": {
           "type": "boolean",
           "description": "是不是启用，默认 `true`。"
+         },
+         "secret": {
+          "type": "string",
+          "description": "签名密钥：`whsec_` 加 24 到 64 个字节的 Base64。填写后每次发送都带签名。空的表示不签名，不写表示不变。"
          }
         },
         "required": [
@@ -38664,7 +38717,8 @@
          "library.new",
          "playback.stop"
         ],
-        "enabled": true
+        "enabled": true,
+        "secret": "whsec_<Base64>"
        }
       }
      }
@@ -38686,6 +38740,7 @@
           "playback.stop"
          ],
          "enabled": true,
+         "signed": true,
          "created_at": "2026-12-20T09:12:30Z",
          "updated_at": "2026-12-20T09:12:30Z"
         }
@@ -38693,7 +38748,7 @@
       }
      },
      "400": {
-      "description": "地址不是 `http` 或 `https`，或者写了不支持的事件。",
+      "description": "地址不是 `http` 或 `https`、事件不支持，或者密钥的写法不对。",
       "content": {
        "application/json": {
         "schema": {
@@ -38731,7 +38786,7 @@
   },
   "/Admin/Notifications/Subscriptions/{id}": {
    "put": {
-    "description": "只写要改的项，没有写的不变。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。",
+    "description": "只写要改的项，没有写的不变。\n\n更换 `secret` 后的 24 小时内，每次发送同时带新旧两个签名，接收方可以在这段时间里换好。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。",
     "operationId": "updateWebhook",
     "parameters": [
      {
@@ -38771,6 +38826,10 @@
          "enabled": {
           "type": "boolean",
           "description": "是不是启用，默认 `true`。"
+         },
+         "secret": {
+          "type": "string",
+          "description": "签名密钥：`whsec_` 加 24 到 64 个字节的 Base64。填写后每次发送都带签名。空的表示不签名，不写表示不变。"
          }
         }
        },
@@ -38797,6 +38856,7 @@
           "playback.stop"
          ],
          "enabled": false,
+         "signed": true,
          "last_status": 204,
          "last_sent_at": "2026-12-26T12:03:41Z",
          "created_at": "2026-12-20T09:12:30Z",
@@ -38806,7 +38866,7 @@
       }
      },
      "400": {
-      "description": "地址不是 `http` 或 `https`，或者写了不支持的事件。",
+      "description": "地址不是 `http` 或 `https`、事件不支持，或者密钥的写法不对。",
       "content": {
        "application/json": {
         "schema": {
@@ -40777,7 +40837,7 @@
   },
   "/Library/Scan/Progress": {
    "get": {
-    "description": "正在进行的扫描，以及每个媒体库最近一次的结果。FYMS 重启后清空。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。",
+    "description": "正在进行的扫描，以及刚结束的结果。结果只保留约 1 分钟，之后不在列表里就表示没有在扫描。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：FYMS 自有。",
     "operationId": "getScanProgress",
     "responses": {
      "200": {

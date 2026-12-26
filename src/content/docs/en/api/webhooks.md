@@ -41,10 +41,29 @@ Any 2xx status means you received it. After any other status, a timeout or a con
 
 ## Check where it came from
 
-Requests aren’t signed at the moment. Put a random string in the address, check it when a request arrives, and use HTTPS:
+While editing a subscription, click Generate, copy the signing secret to your receiver, then save. Every delivery then carries three headers:
 
-```text
-https://hooks.example.com/fyms?key=<at least 32 random characters>
+| Header | Content |
+| --- | --- |
+| `webhook-id` | The notification’s ID. It stays the same across retries, so use it to skip duplicates |
+| `webhook-timestamp` | When it was sent, in Unix seconds |
+| `webhook-signature` | `v1,` followed by a signature. There may be several, separated by spaces; matching one is enough |
+
+The signature is an HMAC-SHA256 of `id.timestamp.body`, keyed with the part after `whsec_` decoded from Base64. This is the [Standard Webhooks](https://www.standardwebhooks.com) format, so you can use its libraries for many languages, or check it yourself:
+
+```python
+import base64, hashlib, hmac, time
+
+def verified(secret: str, headers, body: bytes) -> bool:
+    sent_at = headers["webhook-timestamp"]
+    if abs(time.time() - int(sent_at)) > 300:
+        return False
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    signed = f"{headers['webhook-id']}.{sent_at}.".encode() + body
+    want = "v1," + base64.b64encode(hmac.new(key, signed, hashlib.sha256).digest()).decode()
+    return any(hmac.compare_digest(want, one) for one in headers["webhook-signature"].split())
 ```
 
-Administrators who can list subscriptions can see this address. If it leaks, replace the string and update the subscription.
+Use the raw bytes of the request as `body`; don’t parse the JSON and serialize it again.
+
+For 24 hours after you change the secret, deliveries carry signatures from both the old and the new one, which gives you time to update the receiver. Subscriptions without a secret don’t send these headers.

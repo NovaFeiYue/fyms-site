@@ -41,10 +41,29 @@ description: 訂閱事件，請求的內容和格式，重試規則，以及怎�
 
 ## 確認來源
 
-目前請求裡沒有簽章。在網址裡放一段隨機文字，收到請求時核對它，並使用 HTTPS：
+編輯訂閱時按一下「產生」，把簽章金鑰複製到接收程式，再儲存。之後每次傳送都帶三個請求標頭：
 
-```text
-https://hooks.example.com/fyms?key=<32 位以上的隨機文字>
+| 請求標頭 | 內容 |
+| --- | --- |
+| `webhook-id` | 這則通知的編號，重試時不變，可以用來排除重複 |
+| `webhook-timestamp` | 傳送時間，Unix 秒 |
+| `webhook-signature` | `v1,` 加簽章，可能有幾個，用空格分隔，符合一個就算 |
+
+簽章是對 `編號.時間.請求內容` 計算的 HMAC-SHA256，金鑰是 `whsec_` 後面的部分依 Base64 解碼。格式遵循 [Standard Webhooks](https://www.standardwebhooks.com)，可以直接使用它提供的各語言的函式庫，也可以自己核對：
+
+```python
+import base64, hashlib, hmac, time
+
+def verified(secret: str, headers, body: bytes) -> bool:
+    sent_at = headers["webhook-timestamp"]
+    if abs(time.time() - int(sent_at)) > 300:
+        return False
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    signed = f"{headers['webhook-id']}.{sent_at}.".encode() + body
+    want = "v1," + base64.b64encode(hmac.new(key, signed, hashlib.sha256).digest()).decode()
+    return any(hmac.compare_digest(want, one) for one in headers["webhook-signature"].split())
 ```
 
-能讀取訂閱清單的管理員可以看到這個網址。文字外洩後，更換並變更訂閱。
+`body` 要用收到的原始位元組，不能先解析再轉回 JSON。
+
+更換金鑰後的 24 小時內，每次傳送同時帶新舊兩個簽章，在這段時間裡把接收程式換成新金鑰即可。沒有設定金鑰的訂閱不帶這些請求標頭。

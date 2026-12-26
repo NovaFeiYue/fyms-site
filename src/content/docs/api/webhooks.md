@@ -41,10 +41,29 @@ description: 订阅事件，请求的内容和格式，重试规则，以及怎�
 
 ## 确认来源
 
-目前请求里没有签名。在地址里放一段随机文字，收到请求时核对它，并使用 HTTPS：
+编辑订阅时点「生成」，把签名密钥复制到接收程序，再保存。之后每次发送都带三个请求头：
 
-```text
-https://hooks.example.com/fyms?key=<32 位以上的随机文字>
+| 请求头 | 内容 |
+| --- | --- |
+| `webhook-id` | 这条通知的编号，重试时不变，可以用来去重 |
+| `webhook-timestamp` | 发送时间，Unix 秒 |
+| `webhook-signature` | `v1,` 加签名，可能有几个，用空格分隔，符合一个就算 |
+
+签名是对 `编号.时间.请求内容` 计算的 HMAC-SHA256，密钥是 `whsec_` 后面的部分按 Base64 解码。格式遵循 [Standard Webhooks](https://www.standardwebhooks.com)，可以直接使用它提供的各语言的库，也可以自己核对：
+
+```python
+import base64, hashlib, hmac, time
+
+def verified(secret: str, headers, body: bytes) -> bool:
+    sent_at = headers["webhook-timestamp"]
+    if abs(time.time() - int(sent_at)) > 300:
+        return False
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    signed = f"{headers['webhook-id']}.{sent_at}.".encode() + body
+    want = "v1," + base64.b64encode(hmac.new(key, signed, hashlib.sha256).digest()).decode()
+    return any(hmac.compare_digest(want, one) for one in headers["webhook-signature"].split())
 ```
 
-能读取订阅列表的管理员可以看到这个地址。文字泄露后，更换并修改订阅。
+`body` 要用收到的原始字节，不能先解析再转回 JSON。
+
+更换密钥后的 24 小时内，每次发送同时带新旧两个签名，在这段时间里把接收程序换成新密钥即可。没有设置密钥的订阅不带这些请求头。
