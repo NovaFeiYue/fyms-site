@@ -6,7 +6,7 @@
  * - 支持滚动条拖拽回正、锚点、浏览器后退/刷新恢复、右侧液态玻璃圆点、Ctrl+F/读屏可达、不阻拦 Ctrl+滚轮缩放
  */
 
-export {}
+import { warmScenes } from './home-images'
 
 interface WallFilmData {
   id: string
@@ -376,12 +376,6 @@ function initHeroStage(payload: HomeV3Payload) {
     })
   }
 
-  // 轮播只预取下一部。指针提前移入或键盘聚焦时，优先加载选中的影片。
-  picks.forEach((button, idx) => {
-    button.addEventListener('pointerenter', () => hydrateSlot(idx))
-    button.addEventListener('focus', () => hydrateSlot(idx))
-  })
-
   const syncWallCenterWithFilm = (newFilmId: string) => {
     const centerTile = document.querySelector<HTMLElement>('[data-wall-center-tile]')
     const newFilm = wallFilmMap.get(newFilmId)
@@ -449,6 +443,7 @@ function initHeroStage(payload: HomeV3Payload) {
       nowMeta.innerHTML = `${film.year}<span class="meta-sep">·</span>${film.durationMin} ${payload.minUnit}<span class="meta-sep">·</span>${film.genres.join(' / ')}`
     }
     if (heroMorphImg && film.poster) {
+      heroMorphImg.parentElement!.dataset.filmId = film.id
       heroMorphImg.src = film.poster
       if (film.posterFocus) {
         heroMorphImg.style.objectPosition = `${film.posterFocus[0] * 100}% ${film.posterFocus[1] * 100}%`
@@ -525,7 +520,6 @@ function initHeroStage(payload: HomeV3Payload) {
       if (!paused && document.visibilityState === 'visible') {
         const elapsed = now - lastSwitchAt
         if (lens) lens.style.setProperty('--hero-timer', clamp(elapsed / DURATION).toFixed(3))
-        if (elapsed >= DURATION / 2) hydrateSlot((activeIdx + 1) % picks.length)
         if (elapsed >= DURATION) {
           applyFilm((activeIdx + 1) % picks.length, true)
         }
@@ -2024,6 +2018,7 @@ function initMusicStage(payload: HomeV3Payload) {
       const alb = payload.albums[idx]
       if (!alb || idx === albumIdx) return
       albumIdx = idx
+      root.dataset.album = String(idx)
       albumBtns.forEach((b, i) => {
         b.classList.toggle('is-active', i === idx)
         b.setAttribute('aria-pressed', i === idx ? 'true' : 'false')
@@ -2221,14 +2216,7 @@ function boot() {
   initHandoffClock(payload)
   initEndingAndNav(payload)
 
-  // 首屏绘制完成后空闲预解码后续各幕大图，防止直达锚点或高分屏切屏时出现短暂未解码黑底
-  window.setTimeout(() => {
-    document.querySelectorAll<HTMLImageElement>(
-      '[data-act-player] img, [data-act-music] img, [data-act-handoff] img, [data-act-ending] img',
-    ).forEach(img => {
-      if (img.decode) img.decode().catch(() => {})
-    })
-  }, 320)
+  void warmScenes()
 }
 
 if (document.readyState === 'loading') {

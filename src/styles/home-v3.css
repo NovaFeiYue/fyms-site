@@ -629,9 +629,22 @@ html:not(.js) .v3-scene-dots {
 
 /* 这些幕叠在同一视口里，等导演切到相邻场景再让浏览器加载原图。 */
 @media (prefers-reduced-motion: no-preference) {
+  .js .cinema-wall-backdrop:has(+ .wall-stage:not([data-ready])) { --wall-tex: none; }
   .js [data-scene-idx]:not([data-ready]) img[loading="lazy"],
   .js .wall-stage:not([data-ready]) ~ .hero-screen .hero-poster-morph img { display: none; }
 }
+
+/* 小图始终在原图下方，跟随换片、海报对调和专辑切换。 */
+.wall-tile-poster, .smart-poster-art, .hero-poster-morph,
+.music-cover-stage, .album-dot, .music-bg-wrap,
+.player-stage, .handoff-film-bg, .handoff-fullscreen-video, .phone-video-slot {
+  background-position: center;
+  background-size: cover;
+}
+
+.wall-tile-poster, .hero-poster-morph { background-image: var(--poster-preview); }
+.album-dot, .music-cover-stage { background-image: var(--cover-preview); }
+.theater-bg-dark { background-size: 100% 100%; }
 
 /* 暗室放映墙基底纹理（wall.webp + 柔和片色漫射，绝不是死黑底） */
 .cinema-wall-backdrop {
@@ -1193,7 +1206,8 @@ html:not(.js) .v3-scene-dots {
   aspect-ratio: 2 / 3;
   border-radius: 14px;
   overflow: hidden;
-  background: var(--item-deep, #121722);
+  background-color: var(--item-deep, #121722);
+  background-image: var(--poster-preview);
   box-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.82);
   transition: transform 320ms var(--v3-spring);
 }
@@ -1722,7 +1736,7 @@ html:not(.js) .v3-scene-dots {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #0b1118;
+  background-color: #0b1118;
 }
 
 .player-still {
@@ -2109,7 +2123,8 @@ html:not(.js) .v3-scene-dots {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: var(--m-deep);
+  background-color: var(--m-deep);
+  background-image: var(--cover-preview);
 }
 
 .music-bg-cover {
@@ -2702,7 +2717,7 @@ html:not(.js) .v3-scene-dots {
   aspect-ratio: 16 / 9.8;
   border-radius: 14px;
   overflow: hidden;
-  background: #0d141d;
+  background-color: #0d141d;
 }
 
 .phone-video-slot img {
