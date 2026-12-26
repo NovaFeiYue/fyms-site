@@ -27,7 +27,7 @@ npm run dev
 | `src/i18n/` | 功能页、页头页脚的文字，每种语言一个目录 |
 | `src/data/` | 演示画面用的虚构影片、专辑和歌词 |
 | `src/content/docs/` | 文档。简体中文直接放在这里，繁体中文在 `zh-hant/`，英文在 `en/` |
-| `src/assets/shots/` | 截图，按「名字-深浅-设备」命名 |
+| `src/assets/shots/` | 截图，按「名字-深浅-设备」命名，繁中和英文在最后加 `-zh-hant`、`-en` |
 | `public/docker-compose.yml`、`public/init-db.sh` | 安装时下载的两个文件，和 FYMS 发布时用的一致 |
 | `scripts/` | 检查、同步插件文档、裁标题字体 |
 
