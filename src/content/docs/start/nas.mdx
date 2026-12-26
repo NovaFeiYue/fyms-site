@@ -82,7 +82,7 @@ import { to } from '../../../lib'
 ## 安装问题排查
 
 - **端口被占用。** 出现 `address already in use` 或 `port is already allocated` 时，检查其他容器的主机端口。把映射改成 `18961:8961`，重新部署，访问地址也改用 18961。
-- **目录没有权限。** 容器健康也可能写不进日志。在 `fyms` 容器终端运行 `id` 和 `ls -ld /app/data /mnt /mnt/movies`，核对账号和目录。在 NAS 上修正权限后，确认 `data/logs` 下有新日志，重新扫描。
+- **目录不存在或没有权限。** 出现 `bind source path does not exist` 时，在 NAS 上核对并补齐 `data` 和 `media` 指向的目录。容器健康也可能写不进日志。在 `fyms` 容器终端运行 `id` 和 `ls -ld /app/data /mnt /mnt/movies`，核对账号和目录。在 NAS 上修正权限后，确认 `data/logs` 下有新日志，重新扫描。
 - **数据库无法启动。** 先看 `db` 日志和存储剩余空间。出现 `password authentication failed` 时，恢复初次建库时的 `db_password` 再部署。改配置不会重设已有数据库的密码。数据库还在初始化时等它完成，再启动 `fyms`。
-- **旧 CPU 或内存不足。** 用 `uname -m` 核对架构，`x86_64` 和 `aarch64` 对应两种镜像，32 位机型不能使用。播放卡顿先用支持原格式的播放器。模板已把数据库共享缓存设为 128 MB、每次排序的内存设为 4 MB、连接池上限设为 10。出现 `OOMKilled` 时先减少同时扫描的目录，把 `IMAGE_MEMORY_CACHE_MB` 从 `32` 调到 `0`，重新部署后观察内存。
+- **旧 CPU 或内存不足。** 用 `uname -m` 核对架构，`x86_64` 和 `aarch64` 对应两种镜像，32 位机型不能使用。播放卡顿先用支持原格式的播放器。模板已把数据库共享缓存设为 128 MB、每次排序的内存设为 4 MB、连接池上限设为 10。出现 `OOMKilled` 时，检查容器的内存上限和 NAS 的可用内存。调高过低的上限，减少同时扫描的目录，把 `IMAGE_MEMORY_CACHE_MB` 从 `32` 调到 `0`，重新部署后观察内存。
 - **反向代理返回 502 或 HTTPS 证书错误。** 从代理所在环境访问 `http://NAS地址:8961/System/Ping`，应返回 HTTP 200。代理在另一个容器时，`127.0.0.1` 指向代理自身。核对上游使用 HTTP 和实际映射端口，再核对证书域名、有效期和 WebSocket 转发。公网只开放 HTTPS，配置见[远程访问](../remote/)。
