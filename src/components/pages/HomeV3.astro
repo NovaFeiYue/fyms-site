@@ -57,9 +57,15 @@ const musicAlbums = lyricAlbumIds.map(id => {
 })
 const firstAlbum = musicAlbums[0]
 
-// 第三幕智能片单：仅包含 11 部电影（不含剧集），默认按年份新到旧展示全部 11 部
+// 第三幕智能片单：包含全部 16 部电影（不含剧集），默认按年份新到旧展示全部 16 部
 const smartInitialFilms = [...films].sort((a, b) => b.year - a.year)
 const initialMatchedCount = smartInitialFilms.length
+
+// 为 5 列共 16 张海报分配严格唯一的顺序索引（0..15）
+const wallColumnOffsets = wallColumns.reduce<number[]>((acc, col, i) => {
+  acc.push(i === 0 ? 0 : acc[i - 1] + wallColumns[i - 1].length)
+  return acc
+}, [])
 
 const installCommand = `mkdir -p fyms/deploy && cd fyms
 curl -fsSLO ${config.origin}${file('docker-compose.yml')}
@@ -220,14 +226,14 @@ const clientPayload = {
       <div class="cinema-sticky" data-cinema-sticky>
         <div class="cinema-wall-backdrop" aria-hidden="true"></div>
 
-        {/* ===== 幕 2 基底：对称 5 列（2+2+3+2+2 = 11 部严格去重）弧形 2:3 竖版海报墙 ===== */}
+        {/* ===== 幕 2 基底：铺满屏幕外的对称 5 列（3+3+4+3+3 = 16 部严格去重）弧形 2:3 竖版海报墙 ===== */}
         <section class="wall-stage" data-scene-idx="1" data-wall-stage aria-label={home.aria.wall}>
           {wallColumns.map((colIds, colIdx) => (
             <div class="wall-col" data-wall-col={colIdx} data-col={colIdx}>
               {colIds.map((id, rowIdx) => {
                 const film = filmMap.get(id) ?? firstFilm
                 const isCenter = colIdx === 2 && rowIdx === 1
-                const flatIdx = colIdx * 3 + rowIdx
+                const flatIdx = wallColumnOffsets[colIdx] + rowIdx
                 return (
                   <div
                     class:list={['wall-tile', isCenter && 'is-center-tile']}

@@ -77,6 +77,41 @@
    "kind": { "zh-CN": "机器人", "zh-TW": "機器人", "en": "Robotics" },
    "synopsis": { "zh-CN": "园丁机器人报废那天，头顶冒出一株从未见过的幼苗。", "zh-TW": "園丁機器人報廢那天，頭頂冒出一株從未見過的幼苗。", "en": "A retired garden bot sprouts a seedling." }
   },
+  "arcade": {
+   "year": 2019,
+   "minutes": 112,
+   "title": { "zh-CN": "骑楼收雨时", "zh-TW": "騎樓收雨時", "en": "When the Arcade Catches Rain" },
+   "kind": { "zh-CN": "老城爱情", "zh-TW": "老城愛情", "en": "Period Romance" },
+   "synopsis": { "zh-CN": "花店搬走前的最后一场雨，把一对旧情人困在了骑楼下。", "zh-TW": "花店搬走前的最後一場雨，把一對舊情人困在了騎樓下。", "en": "Old flames shelter under one arcade." }
+  },
+  "snowline": {
+   "year": 2024,
+   "minutes": 103,
+   "title": { "zh-CN": "帐篷以北的雪", "zh-TW": "帳篷以北的雪", "en": "Snow North of the Tent" },
+   "kind": { "zh-CN": "登山", "zh-TW": "登山", "en": "Mountaineering" },
+   "synopsis": { "zh-CN": "风雪封山，两名向导必须决定是否放弃最后一次登顶。", "zh-TW": "風雪封山，兩名嚮導必須決定是否放棄最後一次登頂。", "en": "A storm tests two guides on summit day." }
+  },
+  "mesa": {
+   "year": 2018,
+   "minutes": 119,
+   "title": { "zh-CN": "赤台牧铃", "zh-TW": "赤臺牧鈴", "en": "Bells of Red Mesa" },
+   "kind": { "zh-CN": "西部", "zh-TW": "西部", "en": "Western" },
+   "synopsis": { "zh-CN": "牧场主循着一串失散多年的铜铃声，穿过旱季的峡谷。", "zh-TW": "牧場主循著一串失散多年的銅鈴聲，穿過旱季的峽谷。", "en": "A rancher follows bells into a canyon." }
+  },
+  "brass": {
+   "year": 2025,
+   "minutes": 106,
+   "title": { "zh-CN": "屋顶试唱夜", "zh-TW": "屋頂試唱夜", "en": "The Rooftop Audition" },
+   "kind": { "zh-CN": "音乐片", "zh-TW": "音樂片", "en": "Musical" },
+   "synopsis": { "zh-CN": "剧团丢了排练室，送货员把自家屋顶借给了他们。", "zh-TW": "劇團丟了排練室，送貨員把自家屋頂借給了他們。", "en": "A courier lends a troupe his rooftop." }
+  },
+  "strata": {
+   "year": 2026,
+   "minutes": 128,
+   "title": { "zh-CN": "螺城悬海", "zh-TW": "螺城懸海", "en": "Citadel of the Floating Shell" },
+   "kind": { "zh-CN": "奇幻", "zh-TW": "奇幻", "en": "Fantasy" },
+   "synopsis": { "zh-CN": "悬在海上的螺城开始下沉，修桥人发现了壳里的潮汐。", "zh-TW": "懸在海上的螺城開始下沉，修橋人發現了殼裡的潮汐。", "en": "A hidden tide pulls a sky city down." }
+  },
   "tidehouse": {
    "year": 2025,
    "minutes": 46,

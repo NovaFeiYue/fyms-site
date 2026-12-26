@@ -1573,7 +1573,7 @@ function initSmartPlaylist() {
       return Number(a.dataset.order ?? '0') - Number(b.dataset.order ?? '0')
     })
 
-    field.dataset.density = matched.length <= 4 ? 'few' : matched.length <= 8 ? 'mid' : 'full'
+    field.dataset.density = matched.length <= 4 ? 'few' : matched.length <= 6 ? 'compact' : matched.length <= 12 ? 'mid' : 'full'
 
     matched.forEach(card => {
       card.style.opacity = ''

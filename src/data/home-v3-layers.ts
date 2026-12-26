@@ -185,6 +185,39 @@ const filmVisualMeta: Record<FilmId, FilmVisualMeta> = {
     filterTags: ['scifi', 'animation'],
     genres: { 'zh-CN': ['科幻', '动画'], 'zh-TW': ['科幻', '動畫'], en: ['Sci-Fi', 'Animation'] },
   },
+  arcade: {
+    accent: '#E78934', bgDeep: '#114244', toneSecondary: '#5A2A24',
+    rawFile: 'When.the.Arcade.Catches.Rain.2019.1080p.mkv', posterFocus: [0.39, 0.46],
+    filterTags: ['drama'],
+    genres: { 'zh-CN': ['爱情', '剧情'], 'zh-TW': ['愛情', '劇情'], en: ['Romance', 'Drama'] },
+  },
+  snowline: {
+    accent: '#FFB8A0', bgDeep: '#062A53', toneSecondary: '#1265B9',
+    rawFile: 'Snow.North.of.the.Tent.2024.4K.mkv',
+    hasNfo: true, posterFocus: [0.52, 0.34],
+    filterTags: ['documentary'],
+    genres: { 'zh-CN': ['登山', '纪录片'], 'zh-TW': ['登山', '紀錄片'], en: ['Mountaineering', 'Documentary'] },
+  },
+  mesa: {
+    accent: '#D94B0F', bgDeep: '#341423', toneSecondary: '#7A2A12',
+    rawFile: 'Bells.of.Red.Mesa.2018.BluRay.mkv', posterFocus: [0.44, 0.28],
+    filterTags: ['drama'],
+    genres: { 'zh-CN': ['西部', '剧情'], 'zh-TW': ['西部', '劇情'], en: ['Western', 'Drama'] },
+  },
+  brass: {
+    accent: '#FF388E', bgDeep: '#0B1D4D', toneSecondary: '#065ADB',
+    rawFile: 'The.Rooftop.Audition.2025.2160p.mkv',
+    multiVersion: true, posterFocus: [0.46, 0.24],
+    filterTags: ['drama'],
+    genres: { 'zh-CN': ['音乐', '剧情'], 'zh-TW': ['音樂', '劇情'], en: ['Musical', 'Drama'] },
+  },
+  strata: {
+    accent: '#E7B452', bgDeep: '#032038', toneSecondary: '#077A78',
+    rawFile: 'Citadel.of.the.Floating.Shell.2026.4K.HDR.mkv',
+    hasNfo: true, posterFocus: [0.59, 0.35],
+    filterTags: ['animation'],
+    genres: { 'zh-CN': ['动画', '奇幻'], 'zh-TW': ['動畫', '奇幻'], en: ['Animation', 'Fantasy'] },
+  },
   tidehouse: {
     accent: '#E4829C', bgDeep: '#141E40', toneSecondary: '#253773',
     rawFile: 'Tidehouse.Night.Logs.S01E01.mkv', posterFocus: [0.55, 0.33],
@@ -193,10 +226,11 @@ const filmVisualMeta: Record<FilmId, FilmVisualMeta> = {
   },
 }
 
-// 电影智能片单与海报墙严格只包含 11 部电影（不含剧集《潮灯值夜簿》）
+// 电影智能片单与海报墙严格包含全部 16 部电影（不含剧集《潮灯值夜簿》）
 const filmOrder: FilmId[] = [
   'sundial', 'gyre', 'velvet', 'quince', 'bamboo',
   'aphelion', 'reed', 'switchback', 'steam', 'lamplight', 'sprout',
+  'arcade', 'snowline', 'mesa', 'brass', 'strata',
 ]
 
 export interface HomeFilm {
@@ -247,13 +281,13 @@ export function getHomeFilms(locale: Locale): HomeFilm[] {
   })
 }
 
-// 对称 5 列（2 + 2 + 3 + 2 + 2 = 11 部），全部严格唯一不重复；第 3 列正中为当前首屏放映影片
+// 铺满屏幕外的对称 5 列（3 + 3 + 4 + 3 + 3 = 16 部电影），全部严格唯一不重复；第 3 列第 2 张为首屏放映影片
 export const wallColumns: FilmId[][] = [
-  ['aphelion', 'quince'],
-  ['gyre', 'steam'],
-  ['velvet', 'sundial', 'bamboo'],
-  ['reed', 'lamplight'],
-  ['switchback', 'sprout'],
+  ['aphelion', 'quince', 'arcade'],
+  ['gyre', 'steam', 'snowline'],
+  ['velvet', 'sundial', 'bamboo', 'strata'],
+  ['reed', 'lamplight', 'brass'],
+  ['switchback', 'sprout', 'mesa'],
 ]
 
 export const playerChapterStills = [

@@ -13,21 +13,21 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
   ))}
 </div>
 <style>
-  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
+  .links { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; }
   a {
     position: relative;
-    color: var(--sl-color-gray-3);
+    color: var(--sl-color-gray-2);
     text-decoration: none;
-    font-size: 14.5px;
+    font-size: 14px;
     white-space: nowrap;
-    padding: 6px 0;
-    transition: color var(--dur-fast) var(--ease);
+    padding: 6px 12px;
+    border-radius: 999px;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
-  a:hover { color: var(--sl-color-white); }
-  a[aria-current] { color: var(--sl-color-white); font-weight: 500; }
-  a[aria-current]::after {
-    content: "";
-    position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
-    background: var(--dot); border-radius: 1px;
+  a:hover { color: var(--sl-color-white); background: rgba(127, 139, 160, 0.14); }
+  a[aria-current] {
+    color: var(--sl-color-white);
+    font-weight: 600;
+    background: rgba(127, 139, 160, 0.18);
   }
 </style>
