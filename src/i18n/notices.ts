@@ -1,7 +1,11 @@
+import config from '../../site.config.mjs'
 import type { Locale } from './index'
 
-export const noticeDates = { terms: '2026-12-26', privacy: '2026-12-26' }
+const { name, group } = config.gateway
 
+export const noticeDates = { terms: '2026-12-27', privacy: '2026-12-27' }
+
+/** 段落里可以写 [文字](网址) */
 type Notice = { title: string; description: string; sections: [string, string[]][] }
 export const notices: Record<Locale, { terms: Notice; privacy: Notice; feedback: string; updated: string }> = {
   'zh-CN': {
@@ -11,6 +15,7 @@ export const notices: Record<Locale, { terms: Notice; privacy: Notice; feedback:
       description: 'FYMS 免费使用。了解添加媒体、插件和外部服务时要确认的权限、升级前的备份建议，以及在哪里查看第三方许可。',
       sections: [
         ['使用 FYMS', ['FYMS（FeiYue Media Server）免费使用。']],
+        [`使用${name['zh-CN']}`, [`使用${name['zh-CN']}需要激活码，请到 [Telegram 群](${group}) 获取。`]],
         ['媒体、插件和外部服务', ['由你决定添加哪些媒体、安装哪些插件、连接哪些外部服务。请确认你有权使用它们。']],
         ['升级前备份', ['FYMS 按现状提供。升级前请备份数据。']],
         ['第三方许可', ['FYMS 包含第三方组件，各组件适用各自的许可证。清单见管理后台的「关于 → 第三方许可」。']],
@@ -55,6 +60,7 @@ export const notices: Record<Locale, { terms: Notice; privacy: Notice; feedback:
       description: 'FYMS 免費使用。瞭解新增媒體、外掛和外部服務時要確認的使用權限、升級前的備份建議，以及在哪裡查看第三方授權。',
       sections: [
         ['使用 FYMS', ['FYMS（FeiYue Media Server）免費使用。']],
+        [`使用${name['zh-TW']}`, [`使用${name['zh-TW']}需要啟用碼，請到 [Telegram 群組](${group}) 取得。`]],
         ['媒體、外掛和外部服務', ['由你決定要新增哪些媒體、安裝哪些外掛、連接哪些外部服務。請確認你有權使用這些內容和服務。']],
         ['升級前備份', ['FYMS 依現況提供。升級前請先備份資料。']],
         ['第三方授權', ['FYMS 包含第三方元件，各元件適用各自的授權條款。你可以在管理後台的「關於 → 第三方授權」查看清單。']],
@@ -99,6 +105,7 @@ export const notices: Record<Locale, { terms: Notice; privacy: Notice; feedback:
       description: 'FYMS is free to use. Read about permissions for media and plugins, backups before upgrades and where to find third-party licenses.',
       sections: [
         ['Using FYMS', ['FYMS (FeiYue Media Server) is free to use.']],
+        [`Using ${name.en}`, [`${name.en} requires an activation code. Ask for one in the [Telegram group](${group}).`]],
         ['Media, plugins and external services', ['You choose which media to add, which plugins to install and which services to connect. Make sure you have permission to use them.']],
         ['Before you upgrade', ['FYMS is provided as is. Back up your data before upgrading.']],
         ['Third-party licenses', ['Each third-party component in FYMS is covered by its own license. For the list, go to About → Third-party licenses in the admin dashboard.']],

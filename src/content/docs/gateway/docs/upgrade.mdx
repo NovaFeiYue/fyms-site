@@ -52,7 +52,7 @@ docker compose logs --tail 50 gateway
 
 ### 更换镜像地址
 
-网关的镜像地址现在是 `%gateway-image%`。旧地址 `%gateway-old-image%` 继续更新，不更换也能正常升级。想要更换时，只修改 `docker-compose.yml` 中的 `image` 一行，然后运行上面的命令。
+网关的镜像地址现在是 `%gateway-image%`。旧地址 `%gateway-old-image%` 中已经发布的版本仍可使用，建议升级时换成新地址：只修改 `docker-compose.yml` 中的 `image` 一行，保留其他配置和数据挂载，然后运行上面的命令。
 
 ### 从 2.0.1 或更早的版本升级
 

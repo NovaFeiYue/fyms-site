@@ -3182,6 +3182,11 @@ html:not(.js) .v3-scene-dots {
   }
 }
 
+@media (min-width: 901px) and (max-width: 950px) {
+  :root:lang(en) .v3-nav { gap: 14px; }
+  :root:lang(en) .v3-nav-links { gap: 9px; }
+}
+
 @media (max-width: 900px) {
   .v3-nav-links-shell {
     display: none;

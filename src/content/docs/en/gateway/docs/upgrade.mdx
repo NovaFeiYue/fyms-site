@@ -52,7 +52,7 @@ After the upgrade, check that:
 
 ### Change the image address
 
-The gateway’s image is now `%gateway-image%`. The old address, `%gateway-old-image%`, still gets updates, so you can keep it and upgrade as usual. To switch, change only the `image` line in `docker-compose.yml`, then run the commands above.
+The gateway’s image is now `%gateway-image%`. Versions already published at the old address, `%gateway-old-image%`, still work, but we suggest switching when you upgrade. Change only the `image` line in `docker-compose.yml`, keep the rest of the configuration and the data mounts, then run the commands above.
 
 ### Upgrading from 2.0.1 or earlier
 

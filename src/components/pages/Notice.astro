@@ -17,7 +17,7 @@ const { title, description, sections } = copy[Astro.props.page]
     {sections.map(([heading, paragraphs]) => (
       <section>
         <h2>{heading}</h2>
-        {paragraphs.map(text => <p>{text}</p>)}
+        {paragraphs.map(text => <p>{text.split(/(\[[^\]]+\]\([^)]+\))/).map(part => { const link = part.match(/^\[(.+)\]\((.+)\)$/); return link ? <a href={link[2]}>{link[1]}</a> : part })}</p>)}
       </section>
     ))}
     <a href={config.issues}>{copy.feedback} ↗</a>
@@ -30,5 +30,6 @@ const { title, description, sections } = copy[Astro.props.page]
   .notice h2 { margin: 2em 0 .7em; font-size: var(--text-h3); }
   .notice p { color: #c7cdd7; margin-bottom: 1em; line-height: 1.85; }
   .notice .updated { margin-top: .7em; color: #a4adbb; font-size: var(--text-sm); }
-  .notice a { display: inline-block; margin-top: 1em; text-decoration: underline; text-underline-offset: .3em; }
+  .notice > a { display: inline-block; margin-top: 1em; }
+  .notice a { text-decoration: underline; text-underline-offset: .3em; }
 </style>

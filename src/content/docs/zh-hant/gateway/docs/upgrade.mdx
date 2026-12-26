@@ -52,7 +52,7 @@ docker compose logs --tail 50 gateway
 
 ### 更換映像檔位址
 
-閘道的映像檔位址現在是 `%gateway-image%`。舊位址 `%gateway-old-image%` 繼續更新，不更換也能正常升級。想要更換時，只修改 `docker-compose.yml` 中的 `image` 一行，然後執行上面的指令。
+閘道的映像檔位址現在是 `%gateway-image%`。舊位址 `%gateway-old-image%` 中已經發布的版本仍可使用，建議升級時換成新位址：只修改 `docker-compose.yml` 中的 `image` 一行，保留其他設定和資料掛載，然後執行上面的指令。
 
 ### 從 2.0.1 或更早的版本升級
 

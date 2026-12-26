@@ -8,7 +8,7 @@ To upgrade, see [Upgrading and backups](../upgrade/). Files are on the [download
 
 ## 2.1.0
 
-Released December 26, 2026
+Released December 27, 2026
 
 ### New
 
@@ -16,7 +16,7 @@ Released December 26, 2026
 - **Two-factor authentication**: signing in can require a code from an authenticator app, and actions such as viewing a key ask you to confirm who you are.
 - **Audit log**: records every change, sign-in and refused action, and keeps them for 365 days.
 - **Command line**: create accounts, reset passwords and lift lockouts.
-- **Bandwidth limits**: limit the speed of video going through the gateway for each user. You can observe first and enforce later, and there’s a page with live speeds.
+- **Bandwidth limits**: limit the speed of video going through the gateway for each user. You can observe first and enforce later, and there’s a page with live speeds. On the same Emby source, all of a user’s devices share the bandwidth. You can use the tiers set in FYMS, or adjust them by source or user. Traffic statistics only include data that really passes through the gateway. See [Bandwidth limits](../bandwidth/).
 - **Music apps**: with FYMS as the upstream, OpenSubsonic clients can use direct links, stream limits, bandwidth limits and sign-in failure protection too.
 - **Checks with FYMS**: before returning a direct link, the gateway checks the account, media access and stream limit with FYMS.
 - You can set an IP allowlist for the admin interface.
@@ -26,7 +26,7 @@ Released December 26, 2026
 ### Improved
 
 - The admin interface and test notifications use the name and logo of %gateway%. Existing settings and authenticator setups keep working.
-- The image address is now `%gateway-image%`. The old one still gets updates. See [Change the image address](../upgrade/#change-the-image-address).
+- The image address is now `%gateway-image%`. Versions already published at the old address still work. When you upgrade, we suggest changing only the image address and keeping your configuration and data mounts. See [Change the image address](../upgrade/#change-the-image-address).
 - The account menu has a new item, ⟦第三方许可⟧.
 - `nightly` is only compared with the latest `nightly`, and stable releases are no longer offered as updates.
 - The port is checked before an Emby source is saved. If it’s taken, you’re told, and the running settings aren’t affected.
@@ -47,6 +47,10 @@ Released December 26, 2026
 
 - You can’t sign in to the admin interface without an account. If you had set an admin password, sign in with the username `admin` and that password after the upgrade. If you hadn’t, [create an administrator](../install/#install) on the command line.
 - After the upgrade, check ⟦可信代理白名单⟧ and the keys of your notification channels, and fill in any that are missing.
+- The gateway upgrades its database the first time it starts. Before you upgrade, stop the gateway and save `docker-compose.yml`, `.env` and the whole data folder. With PostgreSQL, also export the database with `pg_dump`. See [Back up](../upgrade/#back-up).
+- To roll back, stop the gateway, go back to the image or program you had, restore the database, data folder and configuration from the same backup, and start it again. Changes made since the upgrade are lost. See [Roll back](../upgrade/#roll-back).
+- Old download links still point to the old versions. Get new versions from the [new download page](%gateway-releases%). After the upgrade, the gateway checks for updates there too.
+- The gateway requires an activation code. Ask for one in the [Telegram group](%gateway-group%).
 
 ## 2.0.1
 
