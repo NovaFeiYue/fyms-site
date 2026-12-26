@@ -7,7 +7,7 @@ const list = 'src/assets/fonts/song-700.txt', used = new Set()
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(one => one.isDirectory() ? walk(join(dir, one.name)) : one.name.endsWith('.html') ? [join(dir, one.name)] : [])
 for (const file of walk('dist')) {
   const html = readFileSync(file, 'utf8'), docs = html.includes('starlight__sidebar') || html.includes('id="_top"')
-  const found = docs ? html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g) : html.matchAll(/<(?:h[123]|b|p class="terms")[^>]*>([\s\S]*?)<\/(?:h[123]|b|p)>/g)
+  const found = docs ? html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g) : html.matchAll(/<(?:h[123]|b\b|p class="terms")[^>]*>([\s\S]*?)<\/(?:h[123]|b|p)>/g)
   for (const [, inner] of found) for (const char of inner.replace(/<[^>]+>/g, '').replace(/&#?\w+;/g, ' ')) if (char.trim()) used.add(char)
 }
 for (const char of '0123456789') used.add(char)

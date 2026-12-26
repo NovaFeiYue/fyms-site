@@ -4,5 +4,25 @@ import { to } from '../lib'
 import '../styles/feature.css'
 ---
 <Site title="没有这一页 | FYMS" description="这个地址下没有内容。">
-<section class="intro"><h1><span>这一页，</span><span>没有这部片</span></h1><p>地址可能写错了，或者内容换了地方。<br /><a href={to()}>回首页</a>，或者去<a href={to('guide/libraries/')}>文档</a>里搜一下。</p></section>
+<section class="notfound">
+  <div class="nf-grid">
+    <div>
+      <span class="nf-code">404</span>
+      <h1><span>这一页，</span><span>没有这部片</span></h1>
+    </div>
+    <div class="nf-side">
+      <p>地址可能写错了，或者内容换了地方。可以回首页看看，或者直接去文档里搜一下。</p>
+      <div class="nf-btns">
+        <a class="key" href={to()}>回首页</a>
+        <a class="ghost" href={to('start/install/')}>开始安装</a>
+      </div>
+    </div>
+  </div>
+  <nav class="nf-links" aria-label="常用入口">
+    <a href={to('features/')}>全部功能 →</a>
+    <a href={to('guide/libraries/')}>使用文档 →</a>
+    <a href={to('plugins/overview/')}>插件开发 →</a>
+    <a href={to('faq/')}>常见问题 →</a>
+  </nav>
+</section>
 </Site>

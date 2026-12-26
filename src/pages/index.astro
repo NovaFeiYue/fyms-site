@@ -7,7 +7,8 @@ import { config, to } from '../lib'
 import { glows, look, shot } from '../shots'
 import '../styles/home.css'
 
-const desk = '(max-width: 640px) 1px, min(1180px, 92vw, calc(160vh - 420px))', phone = '(max-width: 640px) min(calc(100vw - 88px), calc(46vh - 123px)), 1px'
+const desk = '(max-width: 640px) 1px, min(1180px, 92vw, calc(160vh - 380px))'
+const phone = '(max-width: 640px) min(calc(100vw - 72px), calc(46vh - 100px)), 1px'
 const light = await Promise.all(scenes.map(one => glows(one.shot)))
 // 第一张提前取。只取当前设备和深浅用得上的那一张
 const first = async (tone: string, device: 'desk' | 'phone') => {
@@ -16,51 +17,85 @@ const first = async (tone: string, device: 'desk' | 'phone') => {
   return { srcset: image.srcSet.attribute, type: 'image/webp', sizes: device === 'phone' ? phone : desk, media: `(${device === 'phone' ? 'max-width: 640px' : 'min-width: 641px'}) and (prefers-color-scheme: ${tone})` }
 }
 const preload = await Promise.all([first('dark', 'desk'), first('light', 'desk'), first('dark', 'phone'), first('light', 'phone')])
-const command = `mkdir -p fyms/deploy && cd fyms
+const command1 = `mkdir -p fyms/deploy && cd fyms
 curl -fsSLO ${config.origin}${to('docker-compose.yml')}
 curl -fsSL -o deploy/init-db.sh ${config.origin}${to('init-db.sh')}`
+const command3 = `sudo install -d -o 1000 -g 1000 -m 750 data
+docker compose up -d --wait`
 ---
 <Site title="FYMS：装在自己机器上的媒体服务器" description="电影、剧集和音乐放在一起，用浏览器看，也能接上兼容 Emby 的播放器。用 Docker 装在自己的机器上，免费使用。" preload={preload}>
 <section class="open">
   <h1><span>自己的片库，</span><span>自己放映。</span></h1>
-  <div><p>FYMS 是装在自己机器上的媒体服务器。电影、剧集和音乐放在一起，用浏览器看，也能接上兼容 Emby 的播放器。</p><div class="go"><a class="key" href={to('start/install/')}>开始安装</a><a class="quiet" href="#reel">先看看样子</a></div></div>
+  <div class="open-side">
+    <p>FYMS 是装在自己机器上的媒体服务器。电影、剧集和音乐放在一起，用浏览器看，也能接上兼容 Emby 的播放器。</p>
+    <div class="go"><a class="key" href={to('start/install/')}>开始安装</a><a class="quiet" href="#reel">先看看样子</a></div>
+  </div>
 </section>
-<section class="reel" id="reel" aria-label="界面">
+<section class="reel" id="reel" aria-label="界面放映">
   <div class="stage">
     <div class="room">
-      <div class="spill" aria-hidden="true">{light.map((tones, i) => tones.map(one => <i class={one.only} data-i={i} style={`background-image:url(${one.url})`} />))}</div>
-      <div class="screen">{scenes.map((one, i) => <div class:list={['scene', !i && 'on']}><Shot name={one.shot} alt={one.alt} sizes={desk} class="desk-only" /><Shot name={one.shot} alt={one.alt} device="phone" sizes={phone} class="phone-only" /><p class="under"><b>{one.t}</b><span>{one.s}</span></p></div>)}</div>
+      <div class="spill" aria-hidden="true">{light.map((tones, i) => tones.map(one => <i class:list={[one.only, !i && 'on']} data-i={i} style={`background-image:url(${one.url})`} />))}</div>
+      <div class="screen">{scenes.map((one, i) => <div class:list={['scene', !i && 'on']}><Shot name={one.shot} alt={one.alt} sizes={desk} class="desk-only" eager={!i} /><Shot name={one.shot} alt={one.alt} device="phone" sizes={phone} class="phone-only" eager={!i} /><p class="under"><b>{one.t}</b><span>{one.s}</span></p></div>)}</div>
     </div>
     <div class="subs">{scenes.map((one, i) => <p class:list={[!i && 'on']}><b>{one.t}</b><span>{one.s}</span></p>)}</div>
-    <nav class="scrub" aria-label="看哪一段">{scenes.map(one => <a href="#reel" aria-label={`${one.n}：${one.t}`}>{one.n}</a>)}</nav>
+    <div class="scrub-wrap">
+      <div class="reel-meta" aria-hidden="true"><span class="reel-idx">01 / 0{scenes.length}</span><span class="reel-sep">·</span><span class="reel-name">{scenes[0].n}</span></div>
+      <nav class="scrub" aria-label="看哪一段">{scenes.map((one, i) => <a href="#reel" class:list={[!i && 'on']} aria-current={!i ? 'true' : undefined} aria-label={`${one.n}：${one.t}`}>{one.n}</a>)}</nav>
+    </div>
   </div>
   <div class="marks" aria-hidden="true">{scenes.map(() => <i />)}</div>
 </section>
 <section class="wrap carry">
-  <div class="txt"><h2><span class="w">手上的播放器，</span><span class="w">接着用</span></h2><p>FYMS 兼容 Emby 客户端，填上地址和账号就能连。听歌可以另接支持 Subsonic 的音乐 App。在哪台设备上看到一半，换一台从那里继续。</p>
-  <dl class="apps"><div><dt>看片</dt><dd>Infuse、Yamby 等能连 Emby 的播放器</dd></div><div><dt>听歌</dt><dd>Feishin、音流、Symfonium、Tempus、Musly</dd></div><div><dt>不装 App</dt><dd>手机、平板、电脑的浏览器，能添加到主屏幕</dd></div></dl>
-  <a class="quiet more" href={to('features/clients/')}>看看能接哪些</a></div>
-  <div class="hands"><Shot name="home" device="phone" alt="手机上的首页，正在推荐影片" sizes="(max-width: 900px) 44vw, 290px" class="shot phone" /><Shot name="now" device="phone" alt="手机上的正在播放，歌词逐字变亮，下面是中文翻译" sizes="(max-width: 900px) 44vw, 290px" class="shot phone" /></div>
+  <div class="txt">
+    <h2><span class="w">手上的播放器，</span><span class="w">接着用</span></h2>
+    <p>FYMS 兼容 Emby 客户端，填上地址和账号就能连。听歌可以另接支持 Subsonic 的音乐 App。在哪台设备上看到一半，换一台从那里继续。</p>
+    <dl class="apps">
+      <div><dt>看片</dt><dd>Infuse、Yamby 等能连 Emby 的播放器</dd></div>
+      <div><dt>听歌</dt><dd>Feishin、音流、Symfonium、Tempus、Musly</dd></div>
+      <div><dt>不装 App</dt><dd>手机、平板、电脑的浏览器，能添加到主屏幕</dd></div>
+    </dl>
+    <a class="quiet more" href={to('features/clients/')}>看看能接哪些</a>
+  </div>
+  <div class="hands">
+    <Shot name="home" device="phone" alt="手机上的首页，正在推荐影片" sizes="(max-width: 900px) 44vw, 290px" class="shot phone" />
+    <Shot name="now" device="phone" alt="手机上的正在播放，歌词逐字变亮，下面是中文翻译" sizes="(max-width: 900px) 44vw, 290px" class="shot phone" />
+  </div>
 </section>
 <section class="setup" id="setup"><div class="wrap">
-  <div class="txt"><h2>四步装好</h2><p>要一台能跑 Docker 的机器，x86 和 ARM 都有镜像。数据库和缓存一起装好，不用另外准备。</p><p>媒体目录只读挂载，FYMS 读得到，改不了。</p><a class="key" href={to('start/install/')}>照着装</a></div>
+  <div class="txt">
+    <h2>四步装好</h2>
+    <p>要一台能跑 Docker 的机器，x86 和 ARM 都有镜像。数据库和缓存一起装好，不用另外准备。</p>
+    <p>媒体目录只读挂载，FYMS 读得到，改不了。</p>
+    <a class="key" href={to('start/install/')}>照着装</a>
+  </div>
   <ol>
-    <li><div><h3>下载两个文件</h3><pre tabindex="0"><code>{command}</code></pre></div></li>
+    <li><div><h3>下载两个文件</h3><div class="cmd"><pre tabindex="0"><code>{command1}</code></pre><button class="copy" type="button" aria-label="复制下载命令">复制</button></div></div></li>
     <li><div><h3>写上影片放在哪，生成密码</h3><p>改 <code>docker-compose.yml</code> 里的一行，再把随机密码写进 <code>.env</code>。命令都在<a href={to('start/install/')}>安装页</a>，复制就行。</p></div></li>
-    <li><div><h3>启动</h3><pre tabindex="0"><code>{'sudo install -d -o 1000 -g 1000 -m 750 data\ndocker compose up -d --wait'}</code></pre></div></li>
-    <li><div><h3>创建管理员</h3><p>打开 http://localhost:8961，填上 <code>.env</code> 里的安装令牌。进去以后，「开始使用」会带你添加媒体库。</p></div></li>
+    <li><div><h3>启动</h3><div class="cmd"><pre tabindex="0"><code>{command3}</code></pre><button class="copy" type="button" aria-label="复制启动命令">复制</button></div></div></li>
+    <li><div><h3>创建管理员</h3><p>打开 <code>http://localhost:8961</code>，填上 <code>.env</code> 里的安装令牌。进去以后，「开始使用」会带你添加媒体库。</p></div></li>
   </ol>
 </div></section>
-<section class="roll"><div class="wrap"><h2>全部阵容</h2>
-  {cast.map(([name, path, rows]) => <><h3><a href={to(path)}>{name}</a></h3><dl>{rows.map(([role, who]) => <><dt>{role}</dt><dd>{who}</dd></>)}</dl></>)}
-  <p class="terms">{config.terms}</p>
-  <p class="src">画面里的影片来自 Blender Studio 的开放电影和 Nina Paley 的 Sita Sings the Blues，音乐来自 Josh Woodward、Kevin MacLeod 和 Kimiko Ishizaka，按各自的许可使用。<a href={to('credits/')}>完整的出处</a></p>
+<section class="roll"><div class="wrap">
+  <h2>全部阵容</h2>
+  {cast.map(([name, path, rows]) => <>
+    <h3><a href={to(path)}>{name}</a></h3>
+    <dl>{rows.map(([role, who]) => <><dt>{role}</dt><dd>{who}</dd></>)}</dl>
+  </>)}
+  <div class="closing">
+    <p class="terms">{config.terms}</p>
+    <p class="src">画面里的影片来自 Blender Studio 的开放电影和 Nina Paley 的 Sita Sings the Blues，音乐来自 Josh Woodward、Kevin MacLeod 和 Kimiko Ishizaka，按各自的许可使用。<a href={to('credits/')}>完整的出处</a></p>
+  </div>
 </div></section>
 </Site>
 <script>
   const all = <T extends HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)]
   const marks = all('.marks i'), scenes = all('.scene'), subs = all('.subs p'), links = all('.scrub a'), lights = all('.reel .spill i')
+  const idxEl = document.querySelector<HTMLElement>('.reel-idx'), nameEl = document.querySelector<HTMLElement>('.reel-name')
   let now = -1, asked = 0
+  const jump = (i: number) => {
+    const target = Math.max(0, Math.min(marks.length - 1, i))
+    scrollTo({ top: marks[target].getBoundingClientRect().top + scrollY + marks[target].offsetHeight * (target ? .12 : 0) })
+  }
   function draw() {
     asked = 0
     const y = scrollY + 2
@@ -72,18 +107,39 @@ curl -fsSL -o deploy/init-db.sh ${config.origin}${to('init-db.sh')}`
     })
     if (next === now) return
     now = next
-    // 下一张先取好，滚过去时不用等
+    // 下一张提前加载，滚动切换时无停顿
     for (const image of scenes[now + 1]?.querySelectorAll('img') ?? []) if (image.offsetWidth) image.loading = 'eager'
     for (const group of [scenes, subs, links]) group.forEach((one, i) => one.classList.toggle('on', i === now))
     links.forEach((link, i) => i === now ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'))
     lights.forEach(one => one.classList.toggle('on', Number(one.dataset.i) === now))
+    if (idxEl) idxEl.textContent = `0${now + 1} / 0${scenes.length}`
+    if (nameEl) nameEl.textContent = links[now].textContent?.trim() || ''
   }
   const ask = () => { asked ||= requestAnimationFrame(draw) }
   addEventListener('scroll', ask, { passive: true })
   addEventListener('resize', ask)
   draw()
-  links.forEach((link, i) => link.onclick = event => {
-    event.preventDefault()
-    scrollTo({ top: marks[i].getBoundingClientRect().top + scrollY + marks[i].offsetHeight * (i ? .12 : 0) })
+  links.forEach((link, i) => {
+    link.onclick = event => { event.preventDefault(); jump(i) }
+    link.onkeydown = event => {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault()
+        const next = (i + (event.key === 'ArrowRight' ? 1 : -1) + links.length) % links.length
+        links[next].focus()
+        jump(next)
+      }
+    }
+  })
+  // 四步装好代码块一键复制
+  all<HTMLButtonElement>('.setup .copy').forEach(btn => {
+    btn.onclick = async () => {
+      const code = btn.previousElementSibling?.textContent?.trim() || ''
+      try {
+        await navigator.clipboard.writeText(code)
+        btn.textContent = '已复制'
+        btn.dataset.ok = '1'
+        setTimeout(() => { btn.textContent = '复制'; delete btn.dataset.ok }, 1600)
+      } catch {}
+    }
   })
 </script>

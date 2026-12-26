@@ -30,7 +30,7 @@ export default defineConfig({
         { tag: 'meta', attrs: { property: 'og:image', content: url('share.png') } },
         { tag: 'meta', attrs: { property: 'og:image:alt', content: 'FYMS：自己的片库，自己放映' } },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#111417', media: '(prefers-color-scheme: dark)' } },
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#dfe5e8', media: '(prefers-color-scheme: light)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#f3f2ee', media: '(prefers-color-scheme: light)' } },
       ],
       disable404Route: true,
       routeMiddleware: './src/route.ts',

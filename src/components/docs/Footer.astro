@@ -1,7 +1,22 @@
 ---
 import Default from '@astrojs/starlight/components/Footer.astro'
-import { config } from '../../lib'
+import { config, to } from '../../lib'
 ---
 <Default />
-<p class="feedback">写得不对或看不懂？<a href={config.issues}>告诉我们</a></p>
-<style>.feedback { margin-top: 2rem; font-size: 15px; color: var(--sl-color-gray-3); } a { color: var(--sl-color-text-accent); text-underline-offset: .25em; }</style>
+<div class="doc-foot">
+  <p>写得不对或看不懂？<a href={config.issues}>告诉我们</a></p>
+  <p class="doc-terms">{config.terms}<a href={to('credits/')}>许可和素材出处</a></p>
+</div>
+<style>
+  .doc-foot {
+    margin-top: 2.4rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+    font-size: 14px; color: var(--sl-color-gray-3);
+  }
+  .doc-foot p { margin: 0; }
+  .doc-foot a { color: var(--sl-color-text-accent); text-underline-offset: .25em; }
+  .doc-terms a { margin-left: 10px; color: var(--sl-color-gray-3); }
+  .doc-terms a:hover { color: var(--sl-color-white); }
+</style>

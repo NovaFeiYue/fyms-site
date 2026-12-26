@@ -1,23 +1,116 @@
-/* 全站共用的颜色和字体。首页、功能页和文档都从这里取。 */
+/*
+ * FYMS 设计规范与全站令牌（首页、功能页、404、文档站统一引用）
+ *
+ * 1. 色彩体系
+ *    - 深色主题「暗室放映」：哑光炭黑墙面 (#111417 / #0b0d0f) + 暖骨白主字 (#efede8)，
+ *      低反差发丝线 (#272d32) 与 1px 光学边框，让真实界面截图成为主角。
+ *    - 浅色主题「画廊暖纸」：温润暖石纸底 (#f3f2ee / #e7e6e0) + 深墨主字 (#15191c)，
+ *      搭配纯白卡片 (#faf9f6) 与 1px 光学边框，兼顾深色观影截图与浅色后台界面的对比度。
+ *    - 品牌强调色：唯一主色为标志中的播放点朱红 (--dot: #e2492f)，仅用于播放进度的当前位、
+ *      功能子导航下划线、文档侧栏当前页标记与危险提示；链接色在深浅色下均满足 WCAG AA (>= 6:1)。
+ *
+ * 2. 字体与层级
+ *    - 展示标题 (--song)：思源宋体 700 子集，用于 H1/H2 与片尾授权声明，沉稳克制。
+ *    - 正文界面 (--sans)：系统无衬线栈，零额外字体请求，正文 17px / 1.8 行高（窄屏 16px）。
+ *    - 代码等宽 (--mono)：命令、变量名、配置片段。
+ *
+ * 3. 间距、栅格与圆角
+ *    - 页边距 --pad: clamp(20px, 4.4vw, 64px)；主内容最宽 1312px，首页首屏最宽 1440px。
+ *    - 圆角克制分级：按钮/标签 6px，桌面截图/代码块/卡片 10px，面板/弹窗 14px，手机截图 26px。
+ *
+ * 4. 阴影与动效
+ *    - 仅用多层柔和投影表达屏幕与弹窗的物理高度，不加发光边框与多余渐变。
+ *    - 动效统一用 --ease 与三档时长 (0.18s / 0.32s / 0.62s)，并在 prefers-reduced-motion 下归零。
+ */
+
 @font-face { font-family: 'FYMS Song'; font-weight: 700; font-display: swap; src: url('../assets/fonts/song-700.woff2') format('woff2'); }
 @font-face { font-family: 'FYMS Word'; font-weight: 800; font-display: swap; src: url('../assets/fonts/word-800.woff2') format('woff2'); }
-/* 自带字体没到时先用系统宋体，把它调到差不多高，换上去时不跳 */
+/* 自带字体未到达前使用度量对齐的系统宋体，避免切换时排版跳动 */
 @font-face { font-family: 'Song Fallback'; src: local('Songti SC'), local('STSong'), local('SimSun'), local('Noto Serif CJK SC'); ascent-override: 115%; descent-override: 29%; line-gap-override: 0%; }
+
 :root {
+  /* 字体 */
   --song: 'FYMS Song', 'Song Fallback', 'Noto Serif SC', 'Source Han Serif SC', serif;
   --sans: -apple-system, 'Segoe UI', Inter, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
   --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
+
+  /* 字号层级 */
+  --text-hero: clamp(44px, 6.8vw, 102px);
+  --text-display: clamp(38px, 5.6vw, 84px);
+  --text-h2: clamp(28px, 3.8vw, 52px);
+  --text-h3: clamp(22px, 2.5vw, 34px);
+  --text-body: 17px;
+  --text-sm: 15px;
+  --text-xs: 13.5px;
+
+  /* 布局与间距 */
   --pad: clamp(20px, 4.4vw, 64px);
-  --ease: cubic-bezier(.3, .7, .2, 1);
+  --max-w: 1312px;
+  --max-wide: 1440px;
+  --nav-h: 64px;
+  --space-section: clamp(72px, 11vh, 136px);
+
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-phone: 26px;
+  --radius-pill: 999px;
+
+  /* 动效 */
+  --ease: cubic-bezier(.25, .8, .25, 1);
+  --dur-fast: .18s;
+  --dur-base: .32s;
+  --dur-slow: .62s;
+
+  /* 品牌红点 */
   --dot: #e2492f;
 }
+
 :root, [data-theme='dark'] {
   color-scheme: dark;
-  --wall: #111417; --wall2: #0b0d0f; --ink: #eceae6; --soft: #a3a8ab; --line: #2a3034; --panel: #191d20;
-  --key: #eceae6; --keyink: #111417; --link: #ff917a; --spill: .85; --shadow: 0 40px 90px -30px #000c;
+  --wall: #111417;
+  --wall2: #0b0d0f;
+  --panel: #171b1f;
+  --panel-hi: #1f252b;
+  --bar-bg: rgba(17, 20, 23, .84);
+  --ink: #efede8;
+  --soft: #a4aaae;
+  --muted: #848c91;
+  --line: #272d32;
+  --line-strong: #3a434a;
+  --frame-border: rgba(255, 255, 255, .09);
+  --key: #efede8;
+  --keyink: #111417;
+  --link: #ff947d;
+  --link-hover: #ffb4a3;
+  --accent-soft: rgba(226, 73, 47, .15);
+  --spill: .82;
+  --shadow-sm: 0 4px 16px -4px rgba(0, 0, 0, .48);
+  --shadow: 0 36px 88px -28px rgba(0, 0, 0, .82);
+  --shadow-phone: 0 28px 64px -22px rgba(0, 0, 0, .78);
 }
+
 [data-theme='light'] {
   color-scheme: light;
-  --wall: #dfe5e8; --wall2: #d2dade; --ink: #14191c; --soft: #4b565c; --line: #bfcacf; --panel: #eef2f4;
-  --key: #14191c; --keyink: #f3f6f7; --link: #a52c16; --spill: .5; --shadow: 0 40px 80px -34px #2a3a4480;
+  --wall: #f3f2ee;
+  --wall2: #e7e6e0;
+  --panel: #faf9f6;
+  --panel-hi: #ffffff;
+  --bar-bg: rgba(243, 242, 238, .86);
+  --ink: #15191c;
+  --soft: #4c555b;
+  --muted: #5d666d;
+  --line: #d6d5ce;
+  --line-strong: #b3b5ae;
+  --frame-border: rgba(21, 25, 28, .10);
+  --key: #15191c;
+  --keyink: #f7f6f2;
+  --link: #a62c16;
+  --link-hover: #83200e;
+  --accent-soft: rgba(226, 73, 47, .10);
+  --spill: .42;
+  --shadow-sm: 0 4px 14px -4px rgba(21, 25, 28, .10);
+  --shadow: 0 32px 76px -28px rgba(21, 25, 28, .22);
+  --shadow-phone: 0 24px 56px -20px rgba(21, 25, 28, .20);
 }

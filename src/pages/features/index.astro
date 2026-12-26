@@ -6,6 +6,37 @@ import { to } from '../../lib'
 import '../../styles/feature.css'
 ---
 <Site title="功能：影视、音乐、插件、客户端和后台 | FYMS" description="FYMS 能做什么：看片、听歌、装插件、连接兼容 Emby 的播放器，和管理账号、备份、统计。">
-<section class="intro"><h1><span>看、听、管，</span><span>都在一处</span></h1></section>
-<div class="wrap index">{features.map(one => <a href={to(`features/${one.slug}/`)}><div class="text"><h2>{one.name}</h2><p>{one.lead}</p></div><Shot name={one.blocks[0].shots[0].name} alt="" sizes="(max-width: 900px) 92vw, 760px" class="shot" /></a>)}</div>
+<section class="intro">
+  <h1><span>看、听、管，</span><span>都在一处</span></h1>
+  <div class="intro-side">
+    <p>五个方面，装在同一套服务器里。不需要拼凑好几个工具，也不用为看片和听歌维护两套账号。</p>
+    <div class="intro-actions">
+      <a class="key" href={to('start/install/')}>开始安装</a>
+      <a class="quiet" href={to('guide/libraries/')}>看使用文档</a>
+    </div>
+  </div>
+</section>
+<div class="wrap index">
+  {features.map((one, idx) => (
+    <a class="index-row" href={to(`features/${one.slug}/`)}>
+      <div class="text">
+        <span class="row-num">{one.index}</span>
+        <h2>{one.name}</h2>
+        <p>{one.lead}</p>
+        <div class="row-tags">{one.tags.map(tag => <span>{tag}</span>)}</div>
+        <span class="row-go">看看细节 <span aria-hidden="true">→</span></span>
+      </div>
+      {one.preview.mode === 'phones' ? (
+        <div class="preview-phones">
+          <Shot name={one.preview.names[0]} device="phone" alt="" sizes="(max-width: 900px) 42vw, 240px" class="shot phone" eager={idx === 0} />
+          <Shot name={one.preview.names[1]} device="phone" alt="" sizes="(max-width: 900px) 42vw, 240px" class="shot phone" />
+        </div>
+      ) : (
+        <div class="preview-frame">
+          <Shot name={one.preview.name} alt="" sizes="(max-width: 900px) 92vw, 760px" class="shot" eager={idx === 0} />
+        </div>
+      )}
+    </a>
+  ))}
+</div>
 </Site>

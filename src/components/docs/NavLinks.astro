@@ -1,9 +1,29 @@
 ---
 import { nav, to } from '../../lib'
+const here = Astro.url.pathname
+const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 ---
-<div class="links">{nav.map(([name, path]) => <a href={to(path)}>{name}</a>)}</div>
+<div class="links">
+  {nav.map(([name, path]) => (
+    <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>
+  ))}
+</div>
 <style>
-  .links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-  a { color: var(--sl-color-gray-3); text-decoration: none; font-size: 15px; white-space: nowrap; line-height: 2; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
+  a {
+    position: relative;
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+    font-size: 14.5px;
+    white-space: nowrap;
+    padding: 6px 0;
+    transition: color var(--dur-fast) var(--ease);
+  }
   a:hover { color: var(--sl-color-white); }
+  a[aria-current] { color: var(--sl-color-white); font-weight: 500; }
+  a[aria-current]::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: var(--dot); border-radius: 1px;
+  }
 </style>
