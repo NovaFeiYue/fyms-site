@@ -15,18 +15,18 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/quickstart.md
 定义一个命令别名，后续步骤都会用到：
 
 ```bash
-fp() { docker run --rm -it --user "$(id -u):$(id -g)" --network host -v "$PWD:/work" -w /work renzhengfei/fyms:sha-13bc59a plugin "$@"; }
+fp() { docker run --rm -it --user "$(id -u):$(id -g)" --network host -v "$PWD:/work" -w /work novafeiyue/fyms:sha-c8dc967@sha256:cef7f3e3c90b2451de2777af5032c3e2e0d605afc76ebd2845b5632a8a04226b plugin "$@"; }
 ```
 
 在 Windows 的 PowerShell 中使用：
 
 ```powershell
-function fp { docker run --rm -it -v "${PWD}:/work" -w /work renzhengfei/fyms:sha-13bc59a plugin @args }
+function fp { docker run --rm -it -v "${PWD}:/work" -w /work novafeiyue/fyms:sha-c8dc967@sha256:cef7f3e3c90b2451de2777af5032c3e2e0d605afc76ebd2845b5632a8a04226b plugin @args }
 ```
 
 运行 `fp help`，输出「用法：fyms plugin」表示设置成功。
 
-这里使用固定的镜像标签，因为 1.9.0 及更早的正式版没有 `plugin` 命令。插件仓库的自动检查也使用这个镜像，配置在 `.github/config.sh` 中。
+示例和仓库的自动检查用的是同一个镜像，配置在 `.github/config.sh` 里。`@sha256:` 后面是多平台镜像的摘要，即使标签指向了新版本，拉取的仍是这里指定的版本。
 
 ## 1. 复制模板
 

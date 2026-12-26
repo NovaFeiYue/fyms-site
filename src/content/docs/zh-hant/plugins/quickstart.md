@@ -15,18 +15,18 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/quickstart.md
 定義一個指令別名，後續步驟都會用到：
 
 ```bash
-fp() { docker run --rm -it --user "$(id -u):$(id -g)" --network host -v "$PWD:/work" -w /work renzhengfei/fyms:sha-13bc59a plugin "$@"; }
+fp() { docker run --rm -it --user "$(id -u):$(id -g)" --network host -v "$PWD:/work" -w /work novafeiyue/fyms:sha-c8dc967@sha256:cef7f3e3c90b2451de2777af5032c3e2e0d605afc76ebd2845b5632a8a04226b plugin "$@"; }
 ```
 
 在 Windows 的 PowerShell 中使用：
 
 ```powershell
-function fp { docker run --rm -it -v "${PWD}:/work" -w /work renzhengfei/fyms:sha-13bc59a plugin @args }
+function fp { docker run --rm -it -v "${PWD}:/work" -w /work novafeiyue/fyms:sha-c8dc967@sha256:cef7f3e3c90b2451de2777af5032c3e2e0d605afc76ebd2845b5632a8a04226b plugin @args }
 ```
 
 執行 `fp help`，輸出「用法：fyms plugin」表示設定成功。
 
-這裡使用固定的映像檔標籤，因為 1.9.0 及更早的正式版沒有 `plugin` 指令。外掛存放庫的自動檢查也使用這個映像檔，設定在 `.github/config.sh` 中。
+這些範例和外掛存放庫的自動檢查使用相同的映像檔，設定在 `.github/config.sh` 中。`@sha256:` 後面是多平台映像檔的摘要，即使標籤指向新版本，下載的仍是這裡指定的版本。
 
 ## 1. 複製範本
 

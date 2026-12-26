@@ -15,18 +15,18 @@ A plugin consists of a manifest, `plugin.json`, and a code file, `main.js`. Both
 Define an alias that the rest of this page uses:
 
 ```bash
-fp() { docker run --rm -it --user "$(id -u):$(id -g)" --network host -v "$PWD:/work" -w /work renzhengfei/fyms:sha-13bc59a plugin "$@"; }
+fp() { docker run --rm -it --user "$(id -u):$(id -g)" --network host -v "$PWD:/work" -w /work novafeiyue/fyms:sha-c8dc967@sha256:cef7f3e3c90b2451de2777af5032c3e2e0d605afc76ebd2845b5632a8a04226b plugin "$@"; }
 ```
 
 In PowerShell on Windows:
 
 ```powershell
-function fp { docker run --rm -it -v "${PWD}:/work" -w /work renzhengfei/fyms:sha-13bc59a plugin @args }
+function fp { docker run --rm -it -v "${PWD}:/work" -w /work novafeiyue/fyms:sha-c8dc967@sha256:cef7f3e3c90b2451de2777af5032c3e2e0d605afc76ebd2845b5632a8a04226b plugin @args }
 ```
 
 Run `fp help`. If it prints usage information for `fyms plugin`, you’re ready. The tool’s output is currently in Chinese only.
 
-This uses a fixed image tag because stable releases up to 1.9.0 don’t have the `plugin` command. The automated checks in the plugin repository use the same image, set in `.github/config.sh`.
+These examples use the same image as the automated checks in the plugin repository, configured in `.github/config.sh`. The multi-platform image digest after `@sha256:` pins this version even if the tag later points to a newer one.
 
 ## 1. Copy a template
 
