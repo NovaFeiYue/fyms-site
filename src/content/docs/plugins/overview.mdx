@@ -1,36 +1,38 @@
 ---
-title: 插件开发
-description: 插件能做什么，从哪里开始写，写好以后怎么给别人用。
+title: 插件开发概述
+description: 插件的组成、可用的扩展点、开发文档和示例代码。
 ---
 import { CardGrid, LinkCard } from '@astrojs/starlight/components'
 
-插件是一个文件夹，里面有清单 `plugin.json` 和代码 `main.js`，写普通的 JavaScript。没有构建步骤，也不用安装依赖。检查、试跑和打包都用 FYMS 的镜像，不用启动 FYMS。
+插件使用 JavaScript 编写，由清单文件 `plugin.json` 和代码文件 `main.js` 组成，不需要安装依赖，也没有构建步骤。检查、调试和打包使用 FYMS 镜像中的命令行工具，不需要启动 FYMS 服务。
 
-## 能接在哪里
+本节面向插件开发者。只想安装插件时，看[安装和管理插件](../../guide/plugins/)。
 
-| 扩展点 | 用来做什么 |
+## 扩展点
+
+每个插件声明一个或多个扩展点：
+
+| 扩展点 | 用途 |
 | --- | --- |
-| `danmaku` | 找弹幕 |
-| `metadata` | 找影片的资料和海报 |
-| `backup.target` | 存放加密备份 |
-| `ai` | 接大模型 |
-| `source` | 在线影视内容 |
-| `music` | 音乐来源 |
-| `account` | 让管理员登录一个账号，配合上面几种用 |
+| `danmaku` | 提供弹幕 |
+| `metadata` | 提供影片的元数据和图片 |
+| `backup.target` | 存储加密备份 |
+| `ai` | 连接大语言模型 |
+| `source` | 提供在线影视内容 |
+| `music` | 提供音乐内容 |
+| `account` | 登录第三方账号，与其他扩展点配合使用 |
 
-接口还在试验阶段，字段可能会改。改了会在清单的 `engines.host` 要求的版本上体现，已经装好的插件不受影响。
+扩展点目前处于试验阶段，字段可能调整。接口变化时会提升接口版本，插件通过清单中的 `engines.host` 声明所需的版本，已安装的插件不受影响。
 
-## 从这里开始
+## 开发文档
 
 <CardGrid>
-  <LinkCard title="十分钟写一个插件" href="../quickstart/" description="从模板开始，写好、试跑、打包。" />
-  <LinkCard title="接口参考" href="../api/" description="每个扩展点的参数、返回和能用的函数。" />
-  <LinkCard title="权限说明" href="../permissions/" description="能访问什么，密钥怎么存。" />
-  <LinkCard title="建自己的插件仓库" href="../repository/" description="让别人在插件页里直接安装。" />
+  <LinkCard title="编写第一个插件" href="../quickstart/" description="从模板创建插件，调试、检查并打包。" />
+  <LinkCard title="接口参考" href="../api/" description="清单字段、扩展点的参数和返回值、可用的函数。" />
+  <LinkCard title="权限说明" href="../permissions/" description="网站访问、内网访问、存储空间和密钥。" />
+  <LinkCard title="搭建插件仓库" href="../repository/" description="发布插件，让用户直接安装并接收更新。" />
 </CardGrid>
 
-## 现成的例子
+## 示例代码
 
-官方插件的源码、模板和类型文件都在 [fyms-plugins](https://github.com/NovaFeiYue/fyms-plugins)，MIT 许可证，可以照着改。想把插件放进官方仓库，提一个 PR 就行。
-
-只想安装插件的，看[使用插件](../../guide/plugins/)。
+官方插件的源码、模板和类型文件在 [fyms-plugins](https://github.com/NovaFeiYue/fyms-plugins) 仓库中，使用 MIT 许可证。要把插件收录到官方仓库，在该仓库提交 PR。

@@ -1,25 +1,34 @@
 ---
 title: 安装
-description: 用 Docker Compose 装好 FYMS，从下载文件到创建管理员。
+description: 使用 Docker Compose 部署 FYMS：系统要求、安装步骤、常用命令和安装问题排查。
 ---
 import { Steps, Aside } from '@astrojs/starlight/components'
+import Shot from '../../../components/Shot.astro'
 import VersionNote from '../../../components/docs/VersionNote.astro'
 
-要一台能跑 Docker 的 Linux 机器，x86 和 ARM 都有镜像。FYMS 用到的 PostgreSQL 和 Redis 会一起装好。
+FYMS 以 Docker 镜像发布，数据存放在 PostgreSQL 中，缓存使用 Redis。按本页的步骤操作后，会在一台 Linux 主机上启动这三个容器，并创建管理员账号。
 
 <VersionNote />
 
-## 要先有的东西
+## 系统要求
 
-- Docker 和 Compose v2。运行 `docker compose version`，能看到版本号就行。
-- `curl` 和 `openssl`，多数系统自带。
-- 一个放影片和音乐的文件夹。下面用 `/srv/media` 举例，换成你自己的。
+| 项目 | 要求 |
+| --- | --- |
+| 操作系统 | Linux，x86-64 或 ARM64 |
+| Docker | Docker Engine 和 Compose v2，运行 `docker compose version` 能显示版本号 |
+| 命令行工具 | `curl`、`openssl` |
+| 端口 | 8961，被占用时可以改用其他端口 |
+| 媒体目录 | 存放影片或音乐的文件夹，允许 UID 为 1000 的用户读取 |
 
-## 开始装
+FYMS 不转码视频，对处理器要求不高。默认配置为 PostgreSQL 分配了 512 MB 共享缓存，小内存主机应在 `docker-compose.yml` 中调小 `shared_buffers`。
+
+下面的命令以 `/srv/media` 作为媒体目录，执行时换成你自己的路径。
+
+## 安装步骤
 
 <Steps>
 
-1. **下载两个文件**
+1. **下载配置文件**
 
    ```bash
    mkdir -p fyms/deploy && cd fyms
@@ -27,15 +36,19 @@ import VersionNote from '../../../components/docs/VersionNote.astro'
    curl -fsSL -o deploy/init-db.sh https://novafeiyue.github.io/fyms-site/init-db.sh
    ```
 
-   后面的命令都在 `fyms` 这个目录里运行。
+   后续命令都在 `fyms` 目录中执行。
 
-2. **写上影片放在哪**
+2. **挂载媒体目录**
+
+   `docker-compose.yml` 默认把主机的 `/mnt` 挂载到容器内的 `/mnt`。把左边改成你的媒体目录：
 
    ```bash
    sed -i 's#- /mnt:/mnt:ro#- /srv/media:/mnt:ro#' docker-compose.yml
    ```
 
-   这一行把你的 `/srv/media` 放进容器，在 FYMS 里看到的是 `/mnt`。最后的 `ro` 表示只读，FYMS 改不了、也删不掉里面的文件。
+   修改后，主机的 `/srv/media/movies` 在容器内是 `/mnt/movies`，以后添加媒体库时填写的是容器内的路径。`:ro` 表示只读挂载，FYMS 无法修改或删除其中的文件。
+
+   有多个目录时，按[挂载多个媒体目录](../../guide/reference/#挂载多个媒体目录)中的方法添加。
 
 3. **生成密码**
 
@@ -50,49 +63,87 @@ import VersionNote from '../../../components/docs/VersionNote.astro'
    )
    ```
 
-   四个随机密码写进 `.env`，只有你自己能读。已经有 `.env` 时会报错停下，不会盖掉原来的。
+   这段命令生成四个随机值并写入 `.env`，该文件只有当前用户可以读取。如果 `.env` 已经存在，命令会报错退出，不会覆盖原有内容。
 
-4. **启动**
+   | 变量 | 用途 |
+   | --- | --- |
+   | `FYMS_POSTGRES_PASSWORD` | PostgreSQL 超级用户的密码，只用于初始化数据库 |
+   | `FYMS_DB_PASSWORD` | FYMS 连接数据库的密码 |
+   | `FYMS_REDIS_PASSWORD` | Redis 密码 |
+   | `FYMS_SETUP_TOKEN` | 安装令牌，创建第一个管理员时填写 |
+
+4. **启动容器**
 
    ```bash
    sudo install -d -o 1000 -g 1000 -m 750 data
    docker compose up -d --wait
    ```
 
-   第一行建好数据目录，并交给容器里的用户。第二行第一次要下载镜像，等它自己返回，看到三个容器都是 `Healthy` 就好了。
+   第一条命令创建数据目录，并把所有者设为 UID 1000，容器内的 FYMS 以这个用户运行。第二条命令下载镜像、初始化数据库并启动服务，在健康检查通过之后才会返回。首次运行需要几分钟，时间主要花在下载镜像上。
+
+   运行 `docker compose ps`，三个容器的状态都是 `healthy` 即启动成功。
 
 5. **创建管理员**
 
-   取出安装令牌：
+   查看安装令牌：
 
    ```bash
    grep FYMS_SETUP_TOKEN .env
    ```
 
-   在这台机器的浏览器里打开 `http://localhost:8961`，填上等号后面的那一串，再起一个用户名和密码。密码至少 12 位。
+   在这台主机的浏览器中打开 `http://localhost:8961`，填写安装令牌（等号后面的部分）、用户名和密码，点击「创建管理员」。密码至少 12 位，最长 72 字节。
+
+   <Shot name="doc-setup" alt="创建管理员页面，包括安装令牌、用户名和密码三项" sizes="(max-width: 40rem) 92vw, 36rem" class="figure narrow" />
 
 </Steps>
 
-<Aside type="tip" title="FYMS 装在另一台机器上">
-默认只有本机能打开，免得还没建管理员就被别人抢先。在自己的电脑上运行下面这行，保持窗口开着，就能在自己的浏览器里打开 `http://localhost:8961`：
+### 从其他电脑访问安装页面
+
+8961 端口默认只监听 `127.0.0.1`，其他设备无法访问。这样，在管理员创建之前，安装页面不会暴露到网络上。
+
+如果 FYMS 安装在没有桌面环境的服务器上，在自己的电脑上建立 SSH 隧道：
 
 ```bash
 ssh -L 8961:127.0.0.1:8961 用户名@服务器地址
 ```
 
-想长期从别的设备访问，看[从别的设备访问](../remote/)。
+保持这个窗口打开，然后在自己电脑的浏览器中访问 `http://localhost:8961`。创建管理员之后，再按[远程访问](../remote/)开放局域网或公网访问。
+
+安装完成后，继续[首次设置](../first-run/)，添加第一个媒体库。
+
+## 目录和数据卷
+
+| 位置 | 内容 |
+| --- | --- |
+| `docker-compose.yml` | 容器配置 |
+| `.env` | 数据库密码、Redis 密码和安装令牌 |
+| `data/` | 日志、缓存、下载的图片、本地备份，以及用于加密插件密钥的 `plugin-secret.key` |
+| 数据卷 `pgdata` | PostgreSQL 数据库 |
+| 数据卷 `redisdata` | Redis 数据 |
+
+## 常用命令
+
+| 操作 | 命令 |
+| --- | --- |
+| 查看容器状态 | `docker compose ps` |
+| 查看日志 | `docker compose logs -f fyms` |
+| 停止 | `docker compose stop` |
+| 重启 FYMS | `docker compose restart fyms` |
+| 应用对 `docker-compose.yml` 的修改 | `docker compose up -d --wait` |
+
+<Aside type="caution">
+`docker compose down` 会删除容器，但保留数据卷。加上 `-v` 会同时删除数据库，账号、设置和观看记录都会丢失。
 </Aside>
 
-接下来[添加媒体库](../first-run/)，放第一部片。
+## 安装问题排查
 
-## 装不上时
-
-| 看到什么 | 怎么办 |
+| 现象 | 原因和处理 |
 | --- | --- |
-| `Set FYMS_DB_PASSWORD` | 没有 `.env`，或不在 `fyms` 目录里。回到第 3 步 |
-| `container fyms-postgres is unhealthy` | 机器慢，数据库第一次准备超过了等待时间。过半分钟再运行一次 `docker compose up -d --wait` |
-| `port is already allocated` | 8961 被占了。把 `docker-compose.yml` 里 `127.0.0.1:8961:8961` 左边的 `8961` 改成别的端口 |
-| `fyms` 一直不是 `Healthy` | 运行 `docker compose logs fyms`。常见的是 `data` 目录写不进去，重做第 4 步的第一行 |
-| 创建管理员时说没有配置令牌 | `.env` 里没有 `FYMS_SETUP_TOKEN`，补上以后运行 `docker compose up -d` |
+| 报错中包含 `required variable … is missing a value` | 当前目录下没有 `.env`。确认位于 `fyms` 目录，并已完成第 3 步 |
+| `container fyms-postgres is unhealthy` | 数据库没有在约 1 分半钟内启动。运行 `docker compose logs db` 查看原因。如果只是主机较慢，等初始化完成后重新运行 `docker compose up -d --wait` |
+| `address already in use` 或 `port is already allocated` | 8961 端口已被占用。把 `docker-compose.yml` 中 `127.0.0.1:8961:8961` 左侧的 `8961` 改成其他端口，访问地址也要相应修改 |
+| `fyms` 容器一直不是 `healthy` | 运行 `docker compose logs fyms` 查看原因，常见的是无法连接数据库或 Redis |
+| 日志中出现 `data/logs: permission denied` | `data` 目录没有写入权限。容器仍能启动，但日志、图片和备份无法保存。重新执行第 4 步的第一条命令，然后运行 `docker compose restart fyms` |
+| 创建管理员时提示没有配置安装令牌 | `.env` 中缺少 `FYMS_SETUP_TOKEN`，或长度不足 32 位。补上后运行 `docker compose up -d` |
 
-还不行的话，带上 `docker compose logs fyms` 的内容[提一个问题](https://github.com/NovaFeiYue/fyms-site/issues)。发之前看一眼，别把密码贴上去。
+如果仍然无法解决，在 [GitHub Issues](https://github.com/NovaFeiYue/fyms-site/issues) 提交问题，并附上 `docker compose logs fyms` 的输出。提交前删除其中的密码、域名和 IP 地址。

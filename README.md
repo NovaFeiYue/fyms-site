@@ -2,7 +2,7 @@
 
 [FYMS](https://novafeiyue.github.io/fyms-site/) 是装在自己机器上的媒体服务器。电影、剧集和音乐放在一起，兼容 Emby 客户端。
 
-**FYMS 免费使用，不开源，没有收费功能。** 这个仓库只放官网和文档，不含 FYMS 的源码。
+FYMS 免费使用。这个仓库存放官网和文档。
 
 - 安装和使用：[novafeiyue.github.io/fyms-site](https://novafeiyue.github.io/fyms-site/)
 - 遇到问题、有建议：[提一个 Issue](https://github.com/NovaFeiYue/fyms-site/issues)
@@ -10,7 +10,7 @@
 
 ## 改文档
 
-正文在 `src/content/docs/`，是 Markdown。改完提 PR 就行。
+正文在 `src/content/docs/`，是 Markdown。写法见 [docs/docs-style.md](docs/docs-style.md)，改完提 PR 就行。
 
 想先在本机看效果，要 Node.js 24：
 
@@ -33,7 +33,3 @@ npm run dev
 插件开发里的四篇以 [fyms-plugins](https://github.com/NovaFeiYue/fyms-plugins) 的 `docs/` 为准，用 `node scripts/sync-plugin-docs.mjs` 同步，不要在这里直接改。标题里用了新的字，先运行 `node scripts/title-chars.mjs --write`，再用 `scripts/fonts.py` 重裁字体。
 
 **发布新的正式版时**：在 `site.config.mjs` 里改 `latest`，把 `released` 改成 `true`，在 `src/content/docs/changelog.md` 最上面加一段。
-
-## 许可
-
-截图里的影片、音乐，和网站用到的字体，各有自己的许可，见[许可和素材出处](https://novafeiyue.github.io/fyms-site/credits/)。没有写明许可的内容，版权归 FYMS 所有。

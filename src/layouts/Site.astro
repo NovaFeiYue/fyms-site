@@ -3,10 +3,17 @@ import '../styles/tokens.css'
 import '../styles/site.css'
 import Logo from '../components/Logo.astro'
 import { config, nav, to } from '../lib'
-interface Props { title: string; description: string; preload?: { srcset: string; sizes: string; media: string; type: string }[] }
+
+interface Props {
+  title: string
+  description: string
+  preload?: { srcset: string; sizes: string; media: string; type: string }[]
+}
+
 const { title, description, preload = [] } = Astro.props
 const here = Astro.url.pathname
-const page = here.includes("404") ? `${config.origin}${to()}` : new URL(here, config.origin).href, image = `${config.origin}${to('share.png')}`
+const page = here.includes('404') ? `${config.origin}${to()}` : new URL(here, config.origin).href
+const image = `${config.origin}${to('share.png')}`
 const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 ---
 <!doctype html>
@@ -19,23 +26,41 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 {!config.released && <meta name="robots" content="noindex, nofollow">}
 <link rel="canonical" href={page}>
 <link rel="icon" href={to('favicon.svg')} type="image/svg+xml">
-<meta property="og:type" content="website"><meta property="og:site_name" content="FYMS"><meta property="og:locale" content="zh_CN">
-<meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:url" content={page}><meta property="og:image" content={image}><meta property="og:image:alt" content="FYMS：自己的片库，自己放映">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FYMS">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={page}>
+<meta property="og:image" content={image}>
+<meta property="og:image:alt" content="FYMS：自己的片库 自己放映">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#111417" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
-{/* 没有脚本时一直是深色，和文档页一样 */}
-<script is:inline>(()=>{const r=document.documentElement;r.classList.add('js');let t='';try{t=localStorage.getItem('starlight-theme')||''}catch{}r.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'})()</script>
+<meta name="theme-color" content="#0b0d11">
+<script is:inline>document.documentElement.classList.add('js')</script>
 {preload.map(one => <link rel="preload" as="image" imagesrcset={one.srcset} imagesizes={one.sizes} media={one.media} type={one.type} fetchpriority="high">)}
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
-<header class="bar">
-  <a class="mark" href={to()} aria-label="FYMS 首页"><Logo />FYMS</a>
-  <nav aria-label="主导航">{nav.map(([name, path]) => <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>)}</nav>
-  <div class="end">
-    <button class="tog" type="button" aria-label="切换深色和浅色" title="切换深色和浅色"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.2" /><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor" /></svg></button>
-    <details class="menu"><summary aria-label="菜单"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary><div>{nav.map(([name, path]) => <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>)}<a href={to('faq/')}>常见问题</a></div></details>
-    <a class="key" href={to('start/install/')}>开始安装</a>
+<header class="bar" data-bar>
+  <div class="bar-in">
+    <a class="mark" href={to()} aria-label="FYMS 首页"><Logo />FYMS</a>
+    <nav aria-label="主导航">
+      {nav.map(([name, path]) => <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>)}
+    </nav>
+    <div class="end">
+      <details class="menu">
+        <summary aria-label="菜单">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <div>
+          {nav.map(([name, path]) => <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>)}
+          <a href={to('faq/')}>常见问题</a>
+        </div>
+      </details>
+      <a class="key" href={to('start/install/')}>开始安装</a>
+    </div>
   </div>
 </header>
 <main id="main"><slot /></main>
@@ -49,22 +74,29 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
       <a href={to('plugins/overview/')}>插件开发</a>
       <a href={to('changelog/')}>更新日志</a>
       <a href={to('faq/')}>常见问题</a>
-      <a href={to('credits/')}>许可和素材出处</a>
       <a href={config.issues}>反馈问题</a>
     </nav>
     <p class="foot-note">{config.terms}与 Emby 没有关联。</p>
   </div>
 </footer>
 <script>
-  const root = document.documentElement
-  document.querySelector<HTMLButtonElement>('.tog')!.onclick = () => {
-    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
-    root.dataset.theme = theme
-    try { localStorage.setItem('starlight-theme', theme) } catch {}
+  const menu = document.querySelector<HTMLDetailsElement>('.menu')
+  if (menu) {
+    addEventListener('click', event => { if (!menu.contains(event.target as Node)) menu.open = false })
+    addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false
+        menu.querySelector('summary')?.focus()
+      }
+    })
   }
-  const menu = document.querySelector<HTMLDetailsElement>('.menu')!
-  addEventListener('click', event => { if (!menu.contains(event.target as Node)) menu.open = false })
-  addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus() } })
+  // 顶栏滚出首屏后加深底色，增强可读性
+  const bar = document.querySelector<HTMLElement>('[data-bar]')
+  if (bar) {
+    const syncBar = () => bar.classList.toggle('scrolled', scrollY > 18)
+    addEventListener('scroll', syncBar, { passive: true })
+    syncBar()
+  }
 </script>
 </body>
 </html>

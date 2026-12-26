@@ -1,42 +1,137 @@
 ---
 import Site from '../../layouts/Site.astro'
-import Shot from '../../components/Shot.astro'
 import { features } from '../../data/features'
+import { albums, allSundialChapters, films } from '../../data/art'
 import { to } from '../../lib'
 import '../../styles/feature.css'
+
+const [video, music, plugins, clients, admin] = features
+const sundial = films[0]
 ---
-<Site title="功能：影视、音乐、插件、客户端和后台 | FYMS" description="FYMS 能做什么：看片、听歌、装插件、连接兼容 Emby 的播放器，和管理账号、备份、统计。">
-<section class="intro">
-  <h1><span>看、听、管，</span><span>都在一处</span></h1>
-  <div class="intro-side">
-    <p>五个方面，装在同一套服务器里。不需要拼凑好几个工具，也不用为看片和听歌维护两套账号。</p>
-    <div class="intro-actions">
-      <a class="key" href={to('start/install/')}>开始安装</a>
-      <a class="quiet" href={to('guide/libraries/')}>看使用文档</a>
-    </div>
-  </div>
-</section>
-<div class="wrap index">
-  {features.map((one, idx) => (
-    <a class="index-row" href={to(`features/${one.slug}/`)}>
-      <div class="text">
-        <span class="row-num">{one.index}</span>
-        <h2>{one.name}</h2>
-        <p>{one.lead}</p>
-        <div class="row-tags">{one.tags.map(tag => <span>{tag}</span>)}</div>
-        <span class="row-go">看看细节 <span aria-hidden="true">→</span></span>
+<Site title="功能总览：影视、音乐、插件、客户端与后台管理 | FYMS" description="查看 FYMS 的五个功能模块：影视管理与播放、无损音乐与歌词、插件权限隔离、第三方客户端兼容与后台管理。">
+<div class="feat-room">
+  <section class="feat-intro">
+    <h1><span>影视音乐与后台管理</span><span>部署在同一套服务</span></h1>
+    <div class="feat-intro-side">
+      <p>五个模块运行在同一台主机和同一个账号体系下，无需拼凑多个工具，也可以按需通过插件扩展能力。</p>
+      <div class="feat-intro-actions">
+        <a class="key" href={to('start/install/')}>开始安装</a>
+        <a class="ghost" href={to('guide/libraries/')}>媒体库与目录结构</a>
       </div>
-      {one.preview.mode === 'phones' ? (
-        <div class="preview-phones">
-          <Shot name={one.preview.names[0]} device="phone" alt="" sizes="(max-width: 900px) 42vw, 240px" class="shot phone" eager={idx === 0} />
-          <Shot name={one.preview.names[1]} device="phone" alt="" sizes="(max-width: 900px) 42vw, 240px" class="shot phone" />
+    </div>
+  </section>
+
+  {/* 非重复式不对称功能画廊：每一项附带独立的真实微交互/动态预览 */}
+  <section class="wrap overview-bento">
+    {/* 1. 影视（跨两列宽主卡：真实海报与章节预览条） */}
+    <a class="ov-card ov-video" href={to(`features/${video.slug}/`)} style={`--fa:${video.accent};--fd:${video.accentDeep}`}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{video.name}</h2>
+          <span class="ov-enter">进入详情</span>
         </div>
-      ) : (
-        <div class="preview-frame">
-          <Shot name={one.preview.name} alt="" sizes="(max-width: 900px) 92vw, 760px" class="shot" eager={idx === 0} />
+        <p>{video.lead}</p>
+        <div class="ov-tags">{video.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-video" aria-hidden="true">
+        <div class="ov-v-hero">
+          {sundial.backdrop && <img src={sundial.backdrop} alt="" loading="eager" />}
+          <span class="ov-v-pill">4K HDR · 多版本</span>
         </div>
-      )}
+        <div class="ov-v-chaps">
+          {allSundialChapters.slice(0, 4).map((c, i) => (
+            <span class:list={['ov-ch', i === 1 && 'is-on']}>
+              {c.still && <img src={c.still} alt="" loading="lazy" />}
+              <i>{c.title}</i>
+            </span>
+          ))}
+        </div>
+      </div>
     </a>
-  ))}
+
+    {/* 2. 音乐（专辑封面 + 逐字歌词微动效预览） */}
+    <a class="ov-card ov-music" href={to(`features/${music.slug}/`)} style={`--fa:${music.accent};--fd:${music.accentDeep}`}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{music.name}</h2>
+          <span class="ov-enter">进入详情</span>
+        </div>
+        <p>{music.lead}</p>
+        <div class="ov-tags">{music.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-music" aria-hidden="true">
+        <div class="ov-m-covers">
+          {albums.slice(0, 3).map(alb => (
+            <span class="ov-m-cov">{alb.cover && <img src={alb.cover} alt="" loading="lazy" />}</span>
+          ))}
+        </div>
+        <div class="ov-m-lyric">
+          <span class="ov-m-eq"><i></i><i></i><i></i><i></i></span>
+          <div>
+            <strong>一瓶汽水替我占座</strong>
+            <span>FLAC 24bit / 96kHz · CUE 分轨</span>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    {/* 3. 插件（权限白名单与开关卡片） */}
+    <a class="ov-card ov-plugins" href={to(`features/${plugins.slug}/`)} style={`--fa:${plugins.accent};--fd:${plugins.accentDeep}`}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{plugins.name}</h2>
+          <span class="ov-enter">进入详情</span>
+        </div>
+        <p>{plugins.lead}</p>
+        <div class="ov-tags">{plugins.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-plugins" aria-hidden="true">
+        <div class="ov-pl-row"><span>弹幕源 · danmaku</span><i class="ov-sw is-on"></i></div>
+        <div class="ov-pl-row"><span>WebDAV · backup.target</span><i class="ov-sw is-on"></i></div>
+        <div class="ov-pl-row"><span>AI 接口 · ai</span><i class="ov-sw"></i></div>
+      </div>
+    </a>
+
+    {/* 4. 客户端（协议与播放器切换标签） */}
+    <a class="ov-card ov-clients" href={to(`features/${clients.slug}/`)} style={`--fa:${clients.accent};--fd:${clients.accentDeep}`}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{clients.name}</h2>
+          <span class="ov-enter">进入详情</span>
+        </div>
+        <p>{clients.lead}</p>
+        <div class="ov-tags">{clients.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-clients" aria-hidden="true">
+        <div class="ov-cl-row">
+          <span class="ov-cl-pill is-hi">Emby 协议</span>
+          <span>Infuse · Yamby · 官方网页端</span>
+        </div>
+        <div class="ov-cl-row">
+          <span class="ov-cl-pill">Subsonic</span>
+          <span>Feishin · 音流 · Symfonium · Musly</span>
+        </div>
+      </div>
+    </a>
+
+    {/* 5. 管理（实时会话与 age 加密备份指示） */}
+    <a class="ov-card ov-admin" href={to(`features/${admin.slug}/`)} style={`--fa:${admin.accent};--fd:${admin.accentDeep}`}>
+      <div class="ov-body">
+        <div class="ov-meta">
+          <h2>{admin.name}</h2>
+          <span class="ov-enter">进入详情</span>
+        </div>
+        <p>{admin.lead}</p>
+        <div class="ov-tags">{admin.tags.map(t => <span>{t}</span>)}</div>
+      </div>
+      <div class="ov-visual ov-vis-admin" aria-hidden="true">
+        <div class="ov-ad-stat">
+          <div><small>活跃会话</small><strong>3 路直出</strong></div>
+          <div><small>网盘备份</small><strong>age 已加密</strong></div>
+          <div><small>挂载保护</small><strong>已启用</strong></div>
+        </div>
+      </div>
+    </a>
+  </section>
 </div>
 </Site>

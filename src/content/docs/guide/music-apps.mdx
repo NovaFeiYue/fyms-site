@@ -1,45 +1,52 @@
 ---
-title: 听歌 App
-description: 用手机和电脑上的音乐 App 连接 FYMS。
+title: 连接音乐 App
+description: 用 Feishin、音流、Symfonium 等 Subsonic 客户端连接 FYMS，已测试的 App，以及搜索不到歌曲的处理方法。
 ---
 import Shot from '../../../components/Shot.astro'
 
+支持 Subsonic、OpenSubsonic 或 Navidrome 的音乐 App 能够直接连接 FYMS。Navidrome 的接口只实现了一部分。App 中的本地歌曲、歌单和收藏与网页保持一致。
 
-支持 Subsonic 或 Navidrome 的音乐 App 都可以连，本地的歌、歌单、收藏和网页是同一份。
+## 开启 App 连接
 
-## 先打开
+音乐 App 的连接默认关闭。管理员打开「媒体库 → 音乐 → App 与客户端」，启用「允许音乐 App 连接」并保存。
 
-管理员到「媒体库 → 音乐 → App 与客户端」，打开「允许音乐 App 连接」。默认是关着的。
+## 连接步骤
 
-## 连接
+1. 在网页中打开「音乐 → 连接音乐 App」。
+2. 填写名称，例如「我的手机」，点击「生成密码」。密码只显示一次，生成后立即复制。
+3. 在下方选择使用的 App，页面会显示服务器类型、服务器地址和用户名。
+4. 在 App 中按显示的内容填写，密码使用刚才生成的密码，不要使用登录密码。
 
-1. 在网页打开「音乐 → 连接音乐 App」，起个名字，点「生成密码」。密码只显示一次。
-2. 在同一页选你的 App，照着把服务器类型、地址、用户名填进去。
-3. 密码填刚才生成的那个，**不是登录密码**。
+<Shot name="doc-apps" alt="连接音乐 App 页面，选中 Feishin 后列出服务器类型、服务器地址和用户名" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
 
-一台设备生成一个密码，手机丢了只作废那一个。
+建议为每台设备生成单独的密码。设备丢失时，作废对应的密码即可，不影响其他设备。
 
-<Shot name="apps" alt="连接音乐 App 的页面，选好 App 就列出每一项填什么" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+## 已测试的 App
 
-## 用哪个 App
+| App | 平台 | 服务器类型 | 测试情况 |
+| --- | --- | --- | --- |
+| Feishin | 电脑、网页 | Navidrome | 已测试，支持逐字歌词 |
+| 音流 | iOS、Android、电脑 | Navidrome | 已测试 |
+| Symfonium | Android | (Open)Subsonic | 已测试 |
+| Tempus | Android | 无需选择 | 已测试 |
+| Musly | Android、电脑 | Subsonic | 已测试电脑版 |
+| Amperfy、Substreamer、Supersonic、Ultrasonic、DSub2000 | | Subsonic | 未测试 |
 
-| App | 在哪用 | 试到什么程度 |
-| --- | --- | --- |
-| Feishin | 电脑、网页 | 实际用过，歌词能逐字亮 |
-| 音流 | 手机、电脑 | 实际用过 |
-| Symfonium | 安卓 | 实际用过 |
-| Tempus | 安卓 | 实际用过 |
-| Musly | 手机、电脑 | 电脑版实际用过 |
-| Substreamer、Amperfy、Ultrasonic、DSub2000、Supersonic | | 没有在 App 里试过 |
+## App 中搜索不到歌曲
 
-## 搜不到想听的
+不同 App 的搜索方式不同：
 
-App 分两种。Feishin、Musly、Tempus 每次搜索都问服务器，FYMS 里有的都搜得到。Symfonium、Substreamer 先把曲库存到手机里，只搜得到存下来的，新加的歌要在 App 里同步一次才有。
+- **每次搜索都请求服务器**：Feishin、Musly、Tempus，以及音流 2.0 以上版本。能搜索到 FYMS 中的全部歌曲，包括在线音乐源。
+- **先把曲库同步到设备**：Symfonium 和 Substreamer。只能搜索到已同步的歌曲，新增歌曲后要在 App 中重新同步。
 
-接了在线来源、App 里又搜不到的歌，先在网页上搜，加到自己的任意一张歌单里，等半分钟，再到 App 里同步。
+使用第二类 App 播放在线音乐源中的歌曲时，先在网页中搜索，把它添加到自己的任意一个歌单，等待约半分钟，再到 App 中同步。
 
-## 在看片的播放器里听
+服务器还会向 App 的曲库中加入一部分排行榜和推荐歌曲，默认 2000 首。数量在「App 与客户端」中调整，也可以在那里关闭「App 的曲库里也放在线音乐」。
 
-Yamby 这类兼容 Emby 又能听歌的，也能看到音乐库。只会看片的，点进去是空的，不影响看片。觉得多余，在「App 与客户端」里关掉「显示音乐」。
+## 在 Emby 客户端中播放音乐
 
-想在里面多几个入口，可以建「分区」：把几张歌单、榜单和本地的歌凑在一起，起个名字，例如「儿歌」，在 Emby 播放器里就是一个单独的音乐库。
+支持音乐的 Emby 客户端（例如 Yamby）会直接显示音乐库。只支持影片的客户端也会显示音乐库，但打开后内容为空。不想显示时，在「App 与客户端」中关闭「显示音乐」，网页和音乐 App 不受影响。
+
+### 音乐分区
+
+分区把几个歌单、排行榜和一部分本地歌曲组合在一起，在 Emby 客户端中显示为单独的音乐库，例如「儿歌」。在「媒体库 → 音乐 → 分区」中，点击现成的模板快速创建，或点击「新建分区」自行选择内容。分区只在 Emby 客户端中显示。

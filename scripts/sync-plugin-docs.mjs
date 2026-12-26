@@ -4,10 +4,10 @@ import { writeFileSync } from 'node:fs'
 import config from '../site.config.mjs'
 const ref = process.argv[2] ?? 'main', raw = `https://raw.githubusercontent.com/NovaFeiYue/fyms-plugins/${ref}/docs/`
 const pages = {
-  quickstart: ['十分钟写一个插件', '从模板开始，写好、试跑、打包一个插件。'],
-  api: ['接口参考', '清单、设置项、各个扩展点的参数和返回，以及能用的函数。'],
-  permissions: ['权限说明', '插件能访问什么、不能访问什么，密钥怎么存。'],
-  repository: ['建自己的插件仓库', '生成索引，放到网上，让别人在插件页里直接安装。'],
+  quickstart: ['编写第一个插件', '从模板创建一个弹幕插件，修改清单，在本地调试，然后检查、打包和安装。'],
+  api: ['接口参考', '插件清单、设置项、各扩展点的方法和返回值、可用的函数，以及运行时限制。'],
+  permissions: ['权限说明', '插件可以访问的网站、内网、存储空间和密钥，以及升级时的权限变更。'],
+  repository: ['搭建插件仓库', '生成仓库索引并发布到静态网站，让用户在插件页面直接安装和更新插件。'],
 }
 for (const [name, [title, description]] of Object.entries(pages)) {
   const answer = await fetch(`${raw}${name}.md`)

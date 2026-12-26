@@ -1,0 +1,650 @@
+---
+import { albums, allSundialChapters, films, seriesEpisodeThumb } from '../../data/art'
+import { to } from '../../lib'
+
+interface Props {
+  slug: 'video' | 'music' | 'plugins' | 'clients' | 'admin'
+}
+
+const { slug } = Astro.props
+const sundial = films[0]
+const featuredAlbums = albums.slice(0, 6)
+---
+
+{/* =========================================================
+    影视页专属演示：1. 多版本选择  2. 字幕预览与时间轴校准  3. 6 章真实章节列表
+    ========================================================= */}
+{slug === 'video' && (
+  <div class="fdemo-stack">
+    {/* 演示 1：多版本选择 */}
+    <section class="wrap fdemo-block">
+      <div class="fdemo-head">
+        <div>
+          <h2>同一部影片的多版本合并</h2>
+          <p>同一目录下的 4K 原盘与 1080p 压制版会自动合并为一条影片记录，播放前按网络和设备直接切换版本，无需重复维护海报与简介。</p>
+        </div>
+        <a class="quiet" href={to('guide/libraries/')}>媒体库与目录结构</a>
+      </div>
+
+      <div class="fwin v-detail-win" data-version-demo>
+        <div class="v-detail-bg" style={sundial.backdrop ? `background-image:url(${sundial.backdrop})` : undefined} aria-hidden="true"></div>
+        <div class="v-detail-grid">
+          <div class="v-poster">
+            {sundial.poster && <img src={sundial.poster} alt={sundial.title['zh-CN']} loading="lazy" />}
+            <span>{sundial.title['zh-CN']}</span>
+          </div>
+          <div class="v-detail-body">
+            <div class="v-meta-top">
+              <span class="fbadge">电影</span>
+              <span>2025 · 126 分钟 · 科幻 / 悬疑</span>
+            </div>
+            <h3>{sundial.title['zh-CN']}</h3>
+            <p class="v-syn">{sundial.synopsis['zh-CN']}</p>
+
+            <div class="v-ver-label">选择播放版本</div>
+            <div class="v-ver-tabs" role="tablist" aria-label="切换影片版本">
+              <button type="button" role="tab" class="v-ver-btn is-active" data-ver-pick="0" aria-selected="true">
+                <strong>4K HDR REMUX</strong>
+                <span>28.4 GB · HEVC</span>
+              </button>
+              <button type="button" role="tab" class="v-ver-btn" data-ver-pick="1" aria-selected="false">
+                <strong>1080p WEB-DL</strong>
+                <span>6.2 GB · H.264</span>
+              </button>
+              <button type="button" role="tab" class="v-ver-btn" data-ver-pick="2" aria-selected="false">
+                <strong>1080p 省流版</strong>
+                <span>2.4 GB · HEVC</span>
+              </button>
+            </div>
+
+            <div class="v-spec-grid" data-ver-specs>
+              <div><small>视频编码</small><strong data-v-codec>HEVC Main 10 · HDR10</strong></div>
+              <div><small>平均码率</small><strong data-v-bitrate>32.1 Mbps · 原画直出</strong></div>
+              <div><small>音轨</small><strong data-v-audio>TrueHD 7.1 Atmos / 简体中字</strong></div>
+              <div><small>文件路径</small><code data-v-file>/mnt/movies/盐湖校音日 (2025)/Salt.Lake.Tuning.Day.2160p.REMUX.mkv</code></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 演示 2：字幕编码转换与时间轴校准 */}
+    <section class="wrap fdemo-block fdemo-split">
+      <div class="fdemo-copy">
+        <h2>字幕预览与时间轴校准</h2>
+        <p>外挂与内封字幕均会自动识别，GBK 和 UTF-16 编码会在发送前自动转换为 UTF-8 避免乱码。遇到字幕和口型对不上时，可在播放器中以 0.1 秒精度现场偏移并立即预览。</p>
+        <ul class="fdemo-bullets">
+          <li>支持 SRT、ASS、VTT、SUP 等常见字幕格式</li>
+          <li>调节偏移时同步显示前后三句对白的时间点</li>
+          <li>校准值按影片记住，下次续播沿用当前偏移</li>
+        </ul>
+        <a class="quiet" href={to('guide/subtitles/')}>字幕</a>
+      </div>
+
+      <div class="fwin sub-cal-win" data-subcal-demo>
+        <div class="sub-cal-top">
+          <div class="sub-cal-title">
+            <strong>字幕预览 · Chinese (SRT)</strong>
+            <span class="sub-meta-pills"><i>SRT</i><i>UTF-8</i><i>chi</i><i>103 条</i></span>
+          </div>
+          <span class="fbadge fbadge-green">GBK → UTF-8 已转换</span>
+        </div>
+
+        <div class="sub-stats-bar">
+          <div><small>首条</small><span>01:03.200</span></div>
+          <div><small>末条</small><span>2:02:09.399</span></div>
+          <div><small>影片时长</small><span>2:06:00</span></div>
+          <div><small>覆盖</small><span>97%</span></div>
+          <div><small>平均时长</small><span>3.2s</span></div>
+        </div>
+
+        <div class="sub-preview-box">
+          <span class="sub-scene-time">时间轴校准 · 点偏移微调并对照对白时间</span>
+          <div class="sub-cue-list" data-sub-cues>
+            <div class="sub-cue is-dim"><code data-cue-t="0">00:18:20.4</code><span>湖面的盐又长高了一指。</span></div>
+            <div class="sub-cue is-now"><code data-cue-t="1">00:18:24.2</code><span>你听，是同一段求救声。</span></div>
+            <div class="sub-cue is-dim"><code data-cue-t="2">00:18:28.8</code><span>这不是回声，回声不会先开口。</span></div>
+          </div>
+          <div class="sub-sync-meter">
+            <span>校准偏移</span>
+            <span class="sync-track"><i class="sync-target"></i><i class="sync-marker" data-sub-marker style="left:50%"></i></span>
+            <strong data-sub-status>已对齐（0.0 s）</strong>
+          </div>
+        </div>
+
+        <div class="sub-cal-controls">
+          <button type="button" class="fbtn-step" data-sub-delta="-0.5">-0.5s</button>
+          <button type="button" class="fbtn-step" data-sub-delta="-0.1">-0.1s</button>
+          <input type="range" min="-2" max="2" step="0.1" value="0" aria-label="字幕时间轴偏移（秒）" data-sub-range />
+          <button type="button" class="fbtn-step" data-sub-delta="0.1">+0.1s</button>
+          <button type="button" class="fbtn-step" data-sub-delta="0.5">+0.5s</button>
+          <button type="button" class="fbtn-reset" data-sub-reset>归零</button>
+        </div>
+      </div>
+    </section>
+
+    {/* 演示 3：6 章真实章节列表与跳片头 */}
+    <section class="wrap fdemo-block">
+      <div class="fdemo-head">
+        <div>
+          <h2>章节缩略图与片头跳过</h2>
+          <p>读取视频内嵌章节信息并在播放器侧栏列出每一章的起始时间，点击直接跳转；标记片头片尾区间后支持自动跳过。</p>
+        </div>
+        <a class="quiet" href={to('guide/playback/')}>播放</a>
+      </div>
+
+      <div class="fwin chap-win" data-chapter-demo>
+        <div class="chap-stage">
+          {allSundialChapters.map((ch, idx) => (
+            ch.still && <img class:list={['chap-hero-img', idx === 0 && 'is-active']} data-ch-img={idx} src={ch.still} alt={`${ch.title}剧照`} loading="lazy" />
+          ))}
+          <div class="chap-stage-scrim" aria-hidden="true"></div>
+          <div class="chap-stage-caption">
+            <span class="fbadge" data-ch-num>第 01 章</span>
+            <strong data-ch-title>{allSundialChapters[0].title}</strong>
+            <span data-ch-time>{allSundialChapters[0].time} · {allSundialChapters[0].dur}</span>
+          </div>
+        </div>
+
+        <div class="chap-list" role="tablist" aria-label="选择章节">
+          <div class="chap-drawer-head">
+            <strong>章节 · {allSundialChapters.length}</strong>
+            <span aria-hidden="true">×</span>
+          </div>
+          {allSundialChapters.map((ch, idx) => (
+            <button type="button" role="tab" class:list={['chap-item', idx === 0 && 'is-active']} data-ch-pick={idx} aria-selected={idx === 0 ? 'true' : 'false'}>
+              <span class="chap-thumb">
+                {ch.still && <img src={ch.still} alt="" loading="lazy" />}
+              </span>
+              <span class="chap-meta">
+                <strong>{ch.num} · {ch.title}</strong>
+                <span>{ch.time} · {ch.dur}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+)}
+
+{/* =========================================================
+    音乐页专属演示：1. 本地曲库与无损/CUE分轨  2. 规则歌单  3. 网络电台与年度统计
+    ========================================================= */}
+{slug === 'music' && (
+  <div class="fdemo-stack">
+    {/* 演示 1：曲库、音质与 CUE 分轨 */}
+    <section class="wrap fdemo-block">
+      <div class="fdemo-head">
+        <div>
+          <h2>无损音频与 CUE 自动分轨</h2>
+          <p>支持 FLAC、APE、WAV、DSD 等常见格式，保留采样率与位深信息。单文件整轨专辑附带 CUE 文件时，扫描后自动拆分为独立曲目。</p>
+        </div>
+        <a class="quiet" href={to('guide/music-library/')}>本地音乐库</a>
+      </div>
+
+      <div class="fwin music-lib-win" data-mlib-demo>
+        <div class="mlib-albums" role="tablist" aria-label="选择专辑查看音质与曲目">
+          {featuredAlbums.map((alb, idx) => (
+            <button type="button" role="tab" class:list={['mlib-alb', idx === 0 && 'is-active']} data-mlib-pick={idx} aria-selected={idx === 0 ? 'true' : 'false'}>
+              <span class="mlib-cover">
+                {alb.cover && <img src={alb.cover} alt={alb.title} loading="lazy" />}
+              </span>
+              <strong>{alb.title}</strong>
+              <span>{alb.artist}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="mlib-detail">
+          <div class="mlib-detail-head">
+            <div>
+              <h3 data-mlib-title>{featuredAlbums[0].title}</h3>
+              <p data-mlib-sub>{featuredAlbums[0].artist} · {featuredAlbums[0].year}</p>
+            </div>
+            <div class="mlib-badges">
+              <span class="fbadge fbadge-green" data-mlib-fmt>FLAC · 24bit / 96kHz</span>
+              <span class="fbadge" data-mlib-cue>独立音轨</span>
+            </div>
+          </div>
+          <ol class="mlib-tracks" data-mlib-tracks>
+            <li><span>01</span><strong>汽水等夜车</strong><em>03:38</em></li>
+            <li><span>02</span><strong>末班站台的霓虹</strong><em>04:05</em></li>
+            <li><span>03</span><strong>雨刷与车窗</strong><em>03:51</em></li>
+            <li><span>04</span><strong>清晨第一班车</strong><em>04:22</em></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    {/* 演示 2：按规则生成智能歌单 */}
+    <section class="wrap fdemo-block fdemo-split">
+      <div class="fdemo-copy">
+        <h2>按规则自动选歌</h2>
+        <p>除了手动创建歌单，还可以按格式、年代、风格或播放次数设置规则。曲库新增歌曲后，符合条件的曲目会自动加入歌单。</p>
+        <ul class="fdemo-bullets">
+          <li>支持按无损格式、发行年份、收藏状态与最近播放组合筛选</li>
+          <li>可与 Subsonic 客户端同步显示，在手机音乐 App 里直接收听</li>
+          <li>支持设置 0 到 12 秒交叉淡入淡出过渡</li>
+        </ul>
+        <a class="quiet" href={to('guide/music-listen/')}>播放音乐</a>
+      </div>
+
+      <div class="fwin mrule-win" data-mrule-demo>
+        <div class="mrule-head">
+          <strong>智能歌单规则</strong>
+          <span class="fbadge" data-mrule-count>已匹配 5 首</span>
+        </div>
+        <div class="mrule-pills" role="group" aria-label="切换音乐筛选条件">
+          <button type="button" class="mrule-pill is-active" data-mrule="all" aria-pressed="true">全部曲目</button>
+          <button type="button" class="mrule-pill" data-mrule="hires" aria-pressed="false">24bit 无损</button>
+          <button type="button" class="mrule-pill" data-mrule="recent" aria-pressed="false">2025 年后</button>
+          <button type="button" class="mrule-pill" data-mrule="cue" aria-pressed="false">CUE 分轨</button>
+        </div>
+        <div class="mrule-list" data-mrule-list>
+          <div class="mrule-row" data-tags="hires,recent"><strong>汽水等夜车</strong><span>晚班站台 · FLAC 24/96</span><em>03:38</em></div>
+          <div class="mrule-row" data-tags="hires,cue"><strong>麦坡上的回邮</strong><span>北岭民谣 · APE + CUE</span><em>04:12</em></div>
+          <div class="mrule-row" data-tags="recent"><strong>铜管慢半拍</strong><span>旧港三重奏 · FLAC 16/44</span><em>03:54</em></div>
+          <div class="mrule-row" data-tags="hires,recent"><strong>蓝脉冲海沟</strong><span>深海合成器 · DSD64</span><em>04:26</em></div>
+          <div class="mrule-row" data-tags="cue"><strong>风过弦杉</strong><span>弦杉四重奏 · WAV + CUE</span><em>05:18</em></div>
+        </div>
+      </div>
+    </section>
+
+    {/* 演示 3：网络电台与外部来源 */}
+    <section class="wrap fdemo-block">
+      <div class="fdemo-head">
+        <div>
+          <h2>网络电台与在线音乐</h2>
+          <p>填入音频流地址就能添加常听的网络电台，也可以在后台接入兼容 Subsonic 的其他音乐服务并统一控制可见权限。</p>
+        </div>
+        <a class="quiet" href={to('guide/music-online/')}>在线音乐</a>
+      </div>
+
+      <div class="fwin radio-win" data-radio-demo>
+        <div class="radio-cards" role="tablist" aria-label="切换网络电台">
+          <button type="button" role="tab" class="radio-card is-active" data-radio-pick="0" aria-selected="true">
+            <span class="radio-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+            <strong>深夜爵士电台</strong>
+            <span>AAC 192 kbps · 持续直播</span>
+          </button>
+          <button type="button" role="tab" class="radio-card" data-radio-pick="1" aria-selected="false">
+            <span class="radio-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+            <strong>古典室内乐频道</strong>
+            <span>FLAC 无损流 · 24 小时</span>
+          </button>
+          <button type="button" role="tab" class="radio-card" data-radio-pick="2" aria-selected="false">
+            <span class="radio-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+            <strong>合成器与环境音</strong>
+            <span>Opus 160 kbps · 低延迟</span>
+          </button>
+        </div>
+        <div class="radio-bar">
+          <span class="radio-live-dot" aria-hidden="true"></span>
+          <strong data-radio-now>正在收听：深夜爵士电台</strong>
+          <code data-radio-url>https://radio.example.com/jazz-night.m3u8</code>
+        </div>
+      </div>
+    </section>
+  </div>
+)}
+
+{/* =========================================================
+    插件页专属演示：1. 安装前权限确认  2. JavaScript 代码与试运行结果
+    ========================================================= */}
+{slug === 'plugins' && (
+  <div class="fdemo-stack">
+    {/* 演示 1：安装前权限确认窗口 */}
+    <section class="wrap fdemo-block fdemo-split">
+      <div class="fdemo-copy">
+        <h2>安装前逐项确认网络权限</h2>
+        <p>每个插件在清单文件中明确声明需要访问的外部域名，安装前集中展示给管理员确认。运行时如果插件尝试请求未声明的地址，主服务会直接拦截。</p>
+        <ul class="fdemo-bullets">
+          <li>插件不能访问本地媒体目录，也无法直接读写数据库</li>
+          <li>各插件配置相互隔离，无法读取其他插件的密钥或设置</li>
+          <li>运行在独立进程中，出现异常会自动停止，不影响观影</li>
+        </ul>
+        <a class="quiet" href={to('plugins/permissions/')}>权限说明</a>
+      </div>
+
+      <div class="fwin perm-win" data-perm-demo>
+        <div class="perm-tabs" role="tablist" aria-label="选择插件查看权限清单">
+          <button type="button" role="tab" class="perm-tab is-active" data-perm-pick="0" aria-selected="true">弹幕源插件</button>
+          <button type="button" role="tab" class="perm-tab" data-perm-pick="1" aria-selected="false">WebDAV 备份</button>
+          <button type="button" role="tab" class="perm-tab" data-perm-pick="2" aria-selected="false">AI 模型接口</button>
+        </div>
+
+        <div class="perm-modal">
+          <div class="perm-modal-head">
+            <div>
+              <strong data-perm-name>弹幕源（兼容弹弹play）</strong>
+              <span data-perm-meta>v1.0.4 · 扩展点：danmaku</span>
+            </div>
+            <span class="fbadge fbadge-blue">独立进程隔离</span>
+          </div>
+
+          <div class="perm-sec">
+            <small>声明访问的外部域名</small>
+            <ul class="perm-domains" data-perm-domains>
+              <li><code>api.dandanplay.example.com</code><span>匹配分集与拉取弹幕</span></li>
+              <li><code>cdn.danmaku.example.com</code><span>缓存静态剧集索引</span></li>
+            </ul>
+          </div>
+
+          <div class="perm-sec">
+            <small>默认禁止的敏感能力</small>
+            <div class="perm-denied">
+              <span>禁止读取媒体文件</span>
+              <span>禁止访问数据库</span>
+              <span>禁止读取其他插件配置</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 演示 2：纯 JS 编写到试运行结果 */}
+    <section class="wrap fdemo-block">
+      <div class="fdemo-head">
+        <div>
+          <h2>用普通 JavaScript 编写插件</h2>
+          <p>一个文件夹加清单和入口脚本就能运行，不需要打包构建工具。开发时可以直接运行测试接口，确认返回结果后再打包发布到自己的插件仓库。</p>
+        </div>
+        <a class="quiet" href={to('plugins/quickstart/')}>编写第一个插件</a>
+      </div>
+
+      <div class="fwin code-demo-win" data-plugincode-demo>
+        <div class="code-demo-bar">
+          <div class="code-tabs" role="tablist" aria-label="切换插件示例">
+            <button type="button" role="tab" class="code-tab is-active" data-code-pick="0" aria-selected="true">弹幕插件</button>
+            <button type="button" role="tab" class="code-tab" data-code-pick="1" aria-selected="false">元数据刮削</button>
+            <button type="button" role="tab" class="code-tab" data-code-pick="2" aria-selected="false">备份目标</button>
+          </div>
+          <button type="button" class="fbtn-run" data-code-run>执行 test() 试运行</button>
+        </div>
+
+        <div class="code-split">
+          <pre class="code-pane" tabindex="0"><code data-code-body>{`definePlugin({
+  danmaku: {
+    match(q) {
+      return { ok: true, data: { items: findEpisode(q) } }
+    },
+    fetch(q) {
+      const res = http.fetch(url.resolve(config.baseUrl, q.episodeId))
+      return {
+        ok: true,
+        data: { comments: parseXml(res.body) },
+        cache: { store: 'disk', maxAgeSec: 86400 },
+      }
+    },
+  },
+  test() {
+    return { ok: true, data: { message: '弹幕源连接正常，耗时 42 ms' } }
+  },
+})`}</code></pre>
+
+          <div class="code-result" data-code-out>
+            <div class="code-out-head">
+              <span class="out-dot" aria-hidden="true"></span>
+              <strong data-out-status>等待试运行</strong>
+            </div>
+            <pre class="code-out-json" data-out-json>{`{
+  "ok": true,
+  "extension": "danmaku",
+  "matched": "盐湖校音日 (2025)",
+  "comments": 318,
+  "cache": "disk · 24h"
+}`}</pre>
+            <p class="code-out-note" data-out-note>点击右上角「执行 test() 试运行」模拟插件在隔离进程中的返回。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+)}
+
+{/* =========================================================
+    客户端页专属演示：1. 选 App 查看连接参数/专用密码/二维码  2. 外部播放器直链
+    ========================================================= */}
+{slug === 'clients' && (
+  <div class="fdemo-stack">
+    {/* 演示 1：交互式客户端配置向导 */}
+    <section class="wrap fdemo-block">
+      <div class="fdemo-head">
+        <div>
+          <h2>选择常用播放器直接对照填写</h2>
+          <p>影视播放器通过 Emby 协议接入，音乐 App 通过 Subsonic 协议接入。为每台音乐设备单独生成专用密码，设备遗失时只需吊销对应密码。</p>
+        </div>
+        <a class="quiet" href={to('guide/clients/')}>第三方播放器</a>
+      </div>
+
+      <div class="fwin client-wizard" data-client-wizard>
+        <div class="cw-apps" role="tablist" aria-label="选择客户端查看填写项">
+          <button type="button" role="tab" class="cw-app is-active" data-cw-pick="infuse" aria-selected="true">
+            <strong>Infuse</strong><span>Emby · Apple 设备</span>
+          </button>
+          <button type="button" role="tab" class="cw-app" data-cw-pick="yamby" aria-selected="false">
+            <strong>Yamby</strong><span>Emby · 影视与歌词</span>
+          </button>
+          <button type="button" role="tab" class="cw-app" data-cw-pick="feishin" aria-selected="false">
+            <strong>Feishin</strong><span>Subsonic · 桌面听歌</span>
+          </button>
+          <button type="button" role="tab" class="cw-app" data-cw-pick="yinliu" aria-selected="false">
+            <strong>音流</strong><span>Subsonic · 移动端</span>
+          </button>
+          <button type="button" role="tab" class="cw-app" data-cw-pick="symfonium" aria-selected="false">
+            <strong>Symfonium</strong><span>Subsonic · Android</span>
+          </button>
+        </div>
+
+        <div class="cw-panel">
+          <div class="cw-panel-main">
+            <div class="cw-panel-head">
+              <div>
+                <h3 data-cw-name>Infuse</h3>
+                <p data-cw-desc>在新增媒体服务器中选择「Emby」，填入下方地址与账号，即可同步观看进度与收藏。</p>
+              </div>
+              <span class="fbadge fbadge-green" data-cw-proto>Emby 协议</span>
+            </div>
+
+            <dl class="cw-fields">
+              <div><dt>服务器类型</dt><dd><code data-cw-type>Emby</code></dd></div>
+              <div>
+                <dt>服务器地址</dt>
+                <dd class="cw-copy-row">
+                  <code data-cw-url>https://media.example.com</code>
+                  <button type="button" class="cw-copy" data-cw-copy="url">复制</button>
+                </dd>
+              </div>
+              <div><dt>用户名</dt><dd><code data-cw-user>linzhou</code></dd></div>
+              <div>
+                <dt data-cw-pass-label>账号密码</dt>
+                <dd class="cw-copy-row">
+                  <code data-cw-pass>使用当前 FYMS 登录密码</code>
+                  <button type="button" class="cw-copy" data-cw-gen hidden>生成新密码</button>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* 扫码配置区（纯 SVG 矢量图案） */}
+          <div class="cw-qr-box">
+            <svg viewBox="0 0 84 84" width="112" height="112" class="cw-qr" aria-label="客户端配置二维码">
+              <rect width="84" height="84" rx="8" fill="#eef0f4" />
+              <rect x="8" y="8" width="22" height="22" rx="2" fill="#0b0d11" />
+              <rect x="12" y="12" width="14" height="14" fill="#eef0f4" />
+              <rect x="15" y="15" width="8" height="8" fill="#0b0d11" />
+              <rect x="54" y="8" width="22" height="22" rx="2" fill="#0b0d11" />
+              <rect x="58" y="12" width="14" height="14" fill="#eef0f4" />
+              <rect x="61" y="15" width="8" height="8" fill="#0b0d11" />
+              <rect x="8" y="54" width="22" height="22" rx="2" fill="#0b0d11" />
+              <rect x="12" y="58" width="14" height="14" fill="#eef0f4" />
+              <rect x="15" y="61" width="8" height="8" fill="#0b0d11" />
+              <path d="M36 10h6v6h-6zm10 4h4v10h-4zm-10 10h8v4h-8zm2 10h12v6H38zm16 2h8v8h-8zm12-2h10v6H66zM36 46h8v8h-8zm14 4h10v6H50zm16-4h10v10H66zM36 60h6v14h-6zm10 4h12v10H46zm18 0h12v6H64zm6 8h6v4h-6z" fill="#0b0d11" />
+            </svg>
+            <span data-cw-qr-note>手机打开网页或扫码直达</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 演示 2：浏览器直接调外部播放器 */}
+    <section class="wrap fdemo-block fdemo-split">
+      <div class="fdemo-copy">
+        <h2>网页一键调用本地播放器</h2>
+        <p>在桌面浏览器查看影片详情时，可以将原画播放地址直接交给本机已安装的外部播放器打开，省去浏览器编解码限制，同时保留直出画质。</p>
+        <a class="quiet" href={to('guide/music-apps/')}>连接音乐 App</a>
+      </div>
+
+      <div class="fwin ext-win" data-ext-demo>
+        <div class="ext-head">
+          <strong>外部播放器直连</strong>
+          <span class="fbadge">原画流 URL</span>
+        </div>
+        <div class="ext-grid">
+          <button type="button" class="ext-btn is-active" data-ext-pick="potplayer">PotPlayer<span>Windows</span></button>
+          <button type="button" class="ext-btn" data-ext-pick="iina">IINA<span>macOS</span></button>
+          <button type="button" class="ext-btn" data-ext-pick="vlc">VLC<span>跨平台</span></button>
+          <button type="button" class="ext-btn" data-ext-pick="nplayer">nPlayer<span>iOS / Android</span></button>
+        </div>
+        <div class="ext-uri">
+          <code data-ext-scheme>potplayer://https://media.example.com/Videos/sundial/stream.mkv?Static=true</code>
+        </div>
+      </div>
+    </section>
+  </div>
+)}
+
+{/* =========================================================
+    管理页专属演示：1. 实时播放会话  2. 用户与媒体库权限  3. age 加密备份与防误删
+    ========================================================= */}
+{slug === 'admin' && (
+  <div class="fdemo-stack">
+    {/* 演示 1：实时播放会话监控 */}
+    <section class="wrap fdemo-block">
+      <div class="fdemo-head">
+        <div>
+          <h2>实时查看播放会话与网络吞吐</h2>
+          <p>在后台「观测 → 实时」查看当前在线用户、客户端类型、播放方式与当前进度。网页端播放的会话支持在开启远程控制后暂停或恢复。</p>
+        </div>
+        <a class="quiet" href={to('guide/activity/')}>监控与日志</a>
+      </div>
+
+      <div class="fwin live-win" data-live-demo>
+        <div class="live-kpis">
+          <div><small>活跃会话</small><strong data-live-active>3 路</strong></div>
+          <div><small>当前出站带宽</small><strong data-live-bw>46.8 Mbps</strong></div>
+          <div><small>默认并行上限</small><strong>8 路 / 账号</strong></div>
+        </div>
+        <div class="live-sessions">
+          <div class="live-row">
+            <span class="live-thumb">
+              {sundial.backdrop && <img src={sundial.backdrop} alt="" loading="lazy" />}
+            </span>
+            <div class="live-info">
+              <strong>林舟 · 盐湖校音日</strong>
+              <span>Infuse（Emby 协议）· 4K 原画直出 · 32.1 Mbps</span>
+              <span class="live-prog"><i style="width:42%"></i></span>
+            </div>
+            <span class="fbadge">未连远控</span>
+          </div>
+
+          <div class="live-row" data-remote-row>
+            <span class="live-thumb">
+              {seriesEpisodeThumb && <img src={seriesEpisodeThumb} alt="" loading="lazy" />}
+            </span>
+            <div class="live-info">
+              <strong>陈远 · 潮灯值夜簿 第 2 集</strong>
+              <span>FYMS Web · 1080p 原画直出 · 12.4 Mbps</span>
+              <span class="live-prog"><i style="width:65%"></i></span>
+            </div>
+            <button type="button" class="fbtn-remote" data-remote-toggle>远程暂停</button>
+          </div>
+
+          <div class="live-row">
+            <span class="live-thumb">
+              {albums[0].cover && <img src={albums[0].cover} alt="" loading="lazy" />}
+            </span>
+            <div class="live-info">
+              <strong>苏禾 · 汽水等夜车</strong>
+              <span>Feishin（Subsonic）· FLAC 无损 · 2.3 Mbps</span>
+              <span class="live-prog"><i style="width:54%"></i></span>
+            </div>
+            <span class="fbadge fbadge-green">播放中</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 演示 2：用户权限编辑 */}
+    <section class="wrap fdemo-block fdemo-split">
+      <div class="fdemo-copy">
+        <h2>按账号分配媒体库与限流规则</h2>
+        <p>每个用户拥有独立的观看进度、收藏与歌单。管理员可以分别勾选可访问的媒体库、并发播放路数和每分钟访问限额，也支持直接从 Emby 导入现有用户和密码。</p>
+        <a class="quiet" href={to('guide/users/')}>用户与权限</a>
+      </div>
+
+      <div class="fwin perm-user-win" data-userperm-demo>
+        <div class="up-tabs" role="tablist" aria-label="选择用户查看权限">
+          <button type="button" role="tab" class="up-tab is-active" data-up-pick="0" aria-selected="true">林舟（管理员）</button>
+          <button type="button" role="tab" class="up-tab" data-up-pick="1" aria-selected="false">陈远（普通用户）</button>
+          <button type="button" role="tab" class="up-tab" data-up-pick="2" aria-selected="false">客厅电视（只看影视）</button>
+        </div>
+
+        <div class="up-body">
+          <div class="up-libs">
+            <small>可访问的媒体库</small>
+            <div class="up-checks">
+              <button type="button" class="up-check is-on" data-up-lib="movies" aria-pressed="true">电影</button>
+              <button type="button" class="up-check is-on" data-up-lib="tv" aria-pressed="true">剧集</button>
+              <button type="button" class="up-check is-on" data-up-lib="music" aria-pressed="true">音乐</button>
+            </div>
+          </div>
+          <div class="up-limits">
+            <div><small>同时播放上限</small><strong data-up-streams>不限</strong></div>
+            <div><small>请求频率限额</small><strong data-up-rate>120 次 / 分钟</strong></div>
+            <div><small>远程控制权限</small><strong data-up-ctrl>允许</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 演示 3：age 加密备份 + 网盘掉线防误删 */}
+    <section class="wrap fdemo-block">
+      <div class="fdemo-head">
+        <div>
+          <h2>加密网盘备份与扫库防误删</h2>
+          <p>备份文件在本地按标准 age 格式加密后再上传到 WebDAV 或 NAS，只有恢复密钥能解开。当网盘或共享目录突然掉线为空时，FYMS 会暂停清理记录并等待管理员确认。</p>
+        </div>
+        <a class="quiet" href={to('guide/backup/')}>备份与恢复</a>
+      </div>
+
+      <div class="admin-duo">
+        <div class="fwin backup-win" data-backup-demo>
+          <div class="backup-head">
+            <strong>age 加密备份流程</strong>
+            <button type="button" class="fbtn-run" data-backup-run>模拟执行备份</button>
+          </div>
+          <ol class="backup-steps">
+            <li class="is-done" data-bk-step="0"><strong>1. 打包数据</strong><span>导出数据库、用户进度与配置</span></li>
+            <li class="is-done" data-bk-step="1"><strong>2. 本地 age 加密</strong><span>使用恢复公钥加密，服务端不留明文</span></li>
+            <li class="is-done" data-bk-step="2"><strong>3. 上传并校验</strong><span>写入 WebDAV 并确认完整后再清理旧备份</span></li>
+          </ol>
+          <p class="backup-note" data-backup-status>最近一次备份：今日 03:00 · 42.6 MB · 校验通过</p>
+        </div>
+
+        <div class="fwin scan-win" data-scan-demo>
+          <div class="scan-head">
+            <strong>等你确认的删除</strong>
+            <span class="fbadge fbadge-warn" data-scan-badge>挂载异常保护</span>
+          </div>
+          <p class="scan-desc" data-scan-desc>目录 <code>/mnt/movies</code> 内 16 部影片暂时不可访问，多半是网盘或硬盘没挂上，收藏和观看进度已保留。挂好后再扫一次即可恢复；确实删了再点确认。</p>
+          <div class="scan-actions">
+            <button type="button" class="fbtn-step" data-scan-keep>等待挂载恢复（保留记录）</button>
+            <button type="button" class="fbtn-danger" data-scan-confirm>是我删的</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+)}
