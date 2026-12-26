@@ -32,7 +32,7 @@ To change the order, select **Reorder** on the **Music sources** page.
 
 If a source provides recommendations, playlists or charts, they appear on the **Music** home page. Under **Recommendations**, choose which sources to use for each section and how many items to show.
 
-**For you** suggests songs based on what each user plays and likes. It’s off by default, and you turn it on on the same page. Users who have played fewer than 5 songs don’t see it.
+**Made for you** suggests songs based on what each user plays and likes. It’s off by default, and you turn it on on the same page. Users who have played fewer than 5 songs don’t see it.
 
 ## Cache online songs
 

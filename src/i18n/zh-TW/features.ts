@@ -8,7 +8,7 @@ export const features: Copy['features'] = {
     lead: 'FYMS（FeiYue Media Server）是自建的媒體伺服器。電影、影集和音樂在同一個網頁中瀏覽和播放，使用同一個帳號。彈幕、抓取來源和備份儲存等功能透過外掛新增。',
     install: '開始安裝',
     docs: '媒體庫與目錄結構',
-    enter: '查看詳細資訊',
+    enter: '查看詳細資料',
     versions: '{n} 個版本',
     lossless: '逐字歌詞',
     sessions: '播放工作階段',
@@ -141,7 +141,7 @@ export const features: Copy['features'] = {
         ['Infuse', '支援影片，不支援音樂'],
         ['Yamby', '支援影片、音樂和歌詞'],
         ['音樂 App', '預設不允許連線，由管理員在「App 與用戶端」中開啟'],
-        ['音樂 App 的密碼', '在網頁中產生，不使用登入密碼。可以為每台裝置單獨產生和作廢'],
+        ['音樂 App 的密碼', '在網頁中產生，不使用登入密碼。可以為每台裝置單獨產生和撤銷'],
         ['外部播放器', '支援 PotPlayer、VLC、Infuse、IINA、nPlayer 和 MX Player'],
         ['不支援的功能', '影片轉碼、電視直播和 Emby 的外掛'],
       ],
@@ -186,7 +186,7 @@ export const features: Copy['features'] = {
   video: {
     versions: {
       title: '一部影片的多個版本',
-      text: '同一個資料夾中的 4K 和 1080p 檔案合併為一部影片，共用海報、簡介和播放進度。播放前在詳細資訊頁選擇版本，播放中在「播放設定」裡切換。',
+      text: '同一個資料夾中的 4K 和 1080p 檔案合併為一部影片，共用海報、簡介和播放進度。播放前在詳細資料頁選擇版本，播放中在「播放設定」裡切換。',
       link: ['多個版本的命名規則', 'guide/libraries/#多個版本'],
       movie: '電影',
       info: '媒體資訊',
@@ -225,7 +225,7 @@ export const features: Copy['features'] = {
     },
     chapters: {
       title: '章節清單和縮圖',
-      text: '讀取片源中的章節，在播放器側邊欄列出名稱、縮圖和開始時間，點選即可跳轉。章節中標記了片頭片尾的影片，支援手動或自動跳過。',
+      text: '讀取片源中的章節，在播放器側邊欄列出名稱、縮圖和開始時間，點選即可跳轉。章節中標記了片頭片尾的影片，支援手動或自動略過。',
       link: ['網頁播放器', 'guide/playback/#網頁播放器'],
       list: '章節 · {n}',
       pick: '選擇章節',
@@ -248,7 +248,7 @@ export const features: Copy['features'] = {
       title: '依條件選歌的智慧播放清單',
       text: '設定條件、排序和歌曲數量，播放清單內容隨曲庫自動更新。',
       points: [
-        '條件包括風格、歌手、年份、語言、音質、加入時間、評分和播放次數等',
+        '條件包括曲風、歌手、年份、語言、音質、加入時間、評分和播放次數等',
         '條件可以分組，選擇「全部符合」或「符合任一」',
         '內建「最近新增」「很久沒聽」「常聽卻沒收藏」等範本',
       ],
@@ -260,7 +260,7 @@ export const features: Copy['features'] = {
     },
     radio: {
       title: '網路電台',
-      text: '在「探索」中依名稱、國家、語言和風格尋找電台，也可以填寫音訊串流的網址新增。管理員新增的電台可以提供給所有使用者。',
+      text: '在「探索」中依名稱、國家、語言和曲風尋找電台，也可以填寫音訊串流的網址新增。管理員新增的電台可以提供給所有使用者。',
       link: ['網路電台', 'guide/music-listen/#網路電台'],
       pick: '選擇電台',
       now: '正在播放：{name}',
@@ -408,7 +408,7 @@ export const features: Copy['features'] = {
   clients: {
     connect: {
       title: '連線參數',
-      text: '影視播放器使用 FYMS 的使用者名稱和密碼登入。音樂 App 使用單獨產生的密碼，裝置遺失時作廢對應的密碼，不影響其他裝置。',
+      text: '影視播放器使用 FYMS 的使用者名稱和密碼登入。音樂 App 使用單獨產生的密碼，裝置遺失時撤銷對應的密碼，不影響其他裝置。',
       link: ['第三方播放器', 'guide/clients/'],
       pick: '選擇用戶端',
       type: '伺服器類型',
@@ -419,7 +419,7 @@ export const features: Copy['features'] = {
       copy: '複製',
       copied: '已複製',
       generate: '產生密碼',
-      once: '只顯示這一次。',
+      once: '只會顯示這一次。',
       emby: 'Emby API',
       subsonic: 'Subsonic API',
       apps: [
@@ -432,7 +432,7 @@ export const features: Copy['features'] = {
     },
     external: {
       title: '用外部播放器開啟影片',
-      text: '在詳細資訊頁點選「外部播放」，用本機安裝的播放器開啟影片，從上次的位置繼續播放需要播放器支援。連結包含登入資訊，不要分享給他人。',
+      text: '在詳細資料頁點選「外部播放」，用本機安裝的播放器開啟影片，從上次的位置繼續播放需要播放器支援。連結包含登入資訊，不要分享給他人。',
       link: ['使用外部播放器', 'guide/playback/#使用外部播放器'],
       menu: '外部播放',
       note: '用外部播放器開啟目前版本',
@@ -479,7 +479,7 @@ export const features: Copy['features'] = {
       title: '加密備份和誤刪保護',
       text: '備份在上傳前用 age 格式加密，雲端硬碟和外掛都無法讀取內容。媒體目錄斷線時，FYMS 保留影片的紀錄，等待管理員確認。',
       link: ['備份與還原', 'guide/backup/'],
-      heading: '雲端硬碟備份',
+      heading: '雲端備份',
       run: '立即備份',
       plan: '每天 04:30 · WebDAV · 保留最近 7 份',
       last: '上次成功 今天 04:30，4.2 MB',
@@ -493,11 +493,11 @@ export const features: Copy['features'] = {
     },
     holds: {
       title: '等你確認的刪除',
-      text: '這些目錄裡的內容突然不見了，多半是雲端硬碟或硬碟沒掛上，所以沒有刪，收藏和觀看進度都還在。掛好以後再掃一次就會還原；確實是你刪的，再點確認。',
+      text: '這些目錄裡的內容突然不見了，多半是雲端硬碟或硬碟沒有掛載好，所以沒有刪除，收藏和觀看進度都還在。掛載好以後再掃描一次就會恢復。如果真的是你刪的，再按確認。',
       library: '電影',
       detail: '16 個裡有 16 個找不到',
       confirm: '是我刪的',
-      warning: '會重新掃一遍，仍然找不到的 16 個從庫裡刪掉，收藏和觀看進度一起刪，不能復原。',
+      warning: '會重新掃描一次，仍然找不到的 16 個會從媒體庫刪除，收藏和觀看進度也會一起刪除，無法復原。',
       cancel: '取消',
       remove: '確認刪除',
       removed: '正在掃描',

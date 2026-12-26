@@ -16,7 +16,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 | --- | --- |
 | `plugin.json` | 必需。外掛資訊清單 |
 | `main.js` | 必需。外掛程式碼，UTF-8 編碼的一般指令碼，不能使用 `import` 和 `export` |
-| `README.md` | 使用說明，顯示在外掛詳細資訊頁的「使用說明」中。支援 Markdown 的標題、清單、表格、連結、程式碼和粗體。HTML 標籤依文字顯示，圖片不顯示，連結需要使用完整的 `http` 或 `https` 網址 |
+| `README.md` | 使用說明，顯示在外掛詳細資料頁的「使用說明」中。支援 Markdown 的標題、清單、表格、連結、程式碼和粗體。HTML 標籤依文字顯示，圖片不顯示，連結需要使用完整的 `http` 或 `https` 網址 |
 | `CHANGELOG.md` | 更新紀錄。每個版本一節，標題為版本號，新版本在前 |
 | `icon.png` | 外掛圖示，參見「圖示」一節 |
 
@@ -24,7 +24,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 
 ## 圖示
 
-`icon.png` 是可選的，沒有時顯示預設圖示。圖示顯示在外掛清單、詳細資訊頁和「探索」中，最小尺寸為 24 像素。
+`icon.png` 是可選的，沒有時顯示預設圖示。圖示顯示在外掛清單、詳細資料頁和「探索」中，最小尺寸為 24 像素。
 
 - 使用正方形 PNG，建議尺寸為 192×192，檔案大小幾 KB。上限為 256 KB，邊長不超過 1024。
 - 圖示內建圓角底色，四角透明，圓角半徑約為邊長的 22%。底色鋪滿畫面，圖形約佔六成。
@@ -94,7 +94,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 | `text` | 文字 |
 | `secret` | 文字。加密儲存，頁面上不顯示原文 |
 | `url` | `http` 或 `https` 網址，自動允許存取該網址 |
-| `lines` | 文字陣列，每行一項 |
+| `lines` | 文字陣列，每行一個 |
 | `select` | 選取項的 `value` |
 | `bool` | 布林值，沒有填寫時為假 |
 | `number` | 數字 |
@@ -290,8 +290,8 @@ throw Object.assign(new Error('存取權杖不對'), { code: 'auth_required' })
 | `live_resolve` | 播放時呼叫 `resolve` 取得網址，結果只快取很短的時間。沒有宣告時，`ref` 就是播放網址，不會呼叫 `resolve` |
 | `category_search` | 支援在分類中搜尋。沒有宣告時，不會同時傳入 `keyword` 和 `category` |
 | `time_filter` | `list` 支援 `updatedWithinHours`，只回傳最近更新的影片 |
-| `list_lacks_detail` | 清單中沒有簡介，需要在背景逐部讀取詳細資訊 |
-| `detail_decides_kind` | 清單無法區分電影和影集，以詳細資訊為準 |
+| `list_lacks_detail` | 清單中沒有簡介，需要在背景逐部讀取詳細資料 |
+| `detail_decides_kind` | 清單無法區分電影和影集，以詳細資料為準 |
 | `stable_line_keys` | 線路的 `key` 固定不變，可以用它統計各條線路的可用性 |
 | `client_direct` | 播放網址不需要特殊的請求標頭，播放器可以直接存取 |
 | `publish_pages` | 支援填寫發布頁，自動發現新網址。網址是否可用由 `check` 判斷 |
@@ -321,7 +321,7 @@ throw Object.assign(new Error('存取權杖不對'), { code: 'auth_required' })
 | 情況 | 回傳 | FYMS 的處理 |
 | --- | --- | --- |
 | 網站明確表示影片不存在 | `state: 'missing'` | 間隔一天以上、累計至少 3 次後標記為已下架 |
-| 頁面回傳 404 或 410 | 錯誤 `not_found` | 詳細資訊的處理同上；清單從第 2 頁開始視為沒有更多內容 |
+| 頁面回傳 404 或 410 | 錯誤 `not_found` | 詳細資料的處理同上；清單從第 2 頁開始視為沒有更多內容 |
 | 網站沒有回傳內容，或有中繼資料但沒有分集 | `state: 'empty'`，有中繼資料時一併回傳 `item` | 保留已有的中繼資料 |
 | 無法連線、回傳 5xx、內容無法解析、要求驗證 | 錯誤 `unavailable` | 切換到下一個鏡像站，不暫停網站 |
 
@@ -399,7 +399,7 @@ FYMS 依需求請求曲庫的內容，不會取得整個曲庫，也不會自動
 
 參數和回傳值的全部欄位見型別檔中以 `Music` 開頭的部分。實作時的要求：
 
-- **`ref.id` 只能使用上游固定不變的編號**，最長 128 個位元組。間隔很長時間後，僅憑這個編號也必須能夠查詢詳細資訊、歌詞和播放網址。用於減少請求的其他編號放在 `hint` 中，FYMS 會儲存並在以後原樣傳回，但它可能不存在，也可能已經過期。
+- **`ref.id` 只能使用上游固定不變的編號**，最長 128 個位元組。間隔很長時間後，僅憑這個編號也必須能夠查詢詳細資料、歌詞和播放網址。用於減少請求的其他編號放在 `hint` 中，FYMS 會儲存並在以後原樣傳回，但它可能不存在，也可能已經過期。
 - **沒有搜尋結果或歌詞時回傳空清單**，不要拋出 `not_found`。`not_found` 只表示上游明確說明該內容已不存在，歌曲會被標記為已下架。
 - **歌手有譯名或別名時填寫 `aliases`**，例如歌手為「範例歌手」，別名為 `["Example Artist"]`。FYMS 判斷是否為同一首歌時不區分簡體和繁體，但不會推測譯名。提供別名後，才能與其他來源中使用譯名的歌曲比對。歌曲和專輯的 `artists` 中，每位歌手分別填寫；`parseLink` 回傳的 `list` 在每首歌曲上填寫。需要 API 1.3，舊版會忽略。
 - **沒有播放權限不屬於錯誤。** 回傳能夠取得的音質，全部無法取得時回傳空的 `variants` 和 `denied`，`reason` 為 `vip`、`purchase`、`account`、`region`、`removed` 或 `other`。`message` 顯示給管理員（管理後台的「試聽」和「最近的問題」），請說明處理方法。一般使用者只會看到「這首歌暫時無法播放」。

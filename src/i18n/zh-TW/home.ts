@@ -79,11 +79,11 @@ export const home: HomeCopy = {
   },
   player: {
     title: '在瀏覽器中播放',
-    lead: '影片以原始格式傳送，伺服器不轉碼影片。支援章節、跳過片頭、內嵌和外掛字幕，安裝彈幕外掛後可以顯示彈幕。',
+    lead: '影片以原始格式傳送，伺服器不轉碼影片。支援章節、略過片頭、內嵌和外掛字幕，安裝彈幕外掛後可以顯示彈幕。',
     directBadge: '4K 原始畫質',
     introLabel: '鹽線',
-    skipIntro: '跳過片頭',
-    introSkipped: '已跳過片頭',
+    skipIntro: '略過片頭',
+    introSkipped: '已略過片頭',
     danmakuLabel: '彈幕',
     subtitleModes: ['中英雙語', '繁體中文', '關閉字幕'],
     subtitles: [
