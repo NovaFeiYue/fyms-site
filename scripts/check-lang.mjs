@@ -46,9 +46,11 @@ class Browser {
     return this.load('navigate', referrer)
   }
   open(path, referrer) { this.hops = 0; this.history = [...this.history.slice(0, ++this.at), new URL(path, config.origin).href]; return this.load('navigate', referrer) }
+  /** 点站内的链接，或者从别的网站点进来 */
+  follow(path) { return this.open(path, this.url) }
   back() { this.at--; return this.load('back_forward') }
   /** 点切换器。noted 为 false 是用右键打开，没记下来 */
-  pick(lang, noted = true) { if (noted && !this.blocked) this.saved[this.key ?? 'fyms-site-lang'] = lang; return this.open({ 'zh-CN': ROOT, 'zh-TW': TW, en: EN }[lang], this.url) }
+  pick(lang, noted = true) { if (noted && !this.blocked) this.saved[this.key ?? 'fyms-site-lang'] = lang; return this.follow({ 'zh-CN': ROOT, 'zh-TW': TW, en: EN }[lang]) }
   get path() { return this.url.replace(config.origin, '') }
 }
 const start = (languages, options) => new Browser(languages, options).open(ROOT)
@@ -74,6 +76,22 @@ for (const lang of ['zh-CN', 'zh-TW', 'en']) for (const own of ['zh-CN', 'zh-TW'
 same('没记下来，从英文页打开简中', start(['en']).pick('zh-CN', false).path, ROOT)
 same('不能用本地存储，选了简中', start(['en'], { blocked: true }).pick('zh-CN').path, ROOT)
 same('不能用本地存储，没选过', start(['en'], { blocked: true }).path, EN)
+
+// 站内回首页，去本语言的首页。浏览器语言、以前选过的语言都不管
+for (const [dir, want] of [['', ROOT], ['zh-hant/', TW], ['en/', EN]]) for (const page of ['start/install/', 'features/']) {
+  const links = [...read(ROOT + dir + page).matchAll(/<a\s[^>]*?href="([^"#?]*)/g)].map(match => match[1])
+  if (!links.includes(want)) bad.push(`${ROOT + dir + page} 没有回 ${want} 的链接`)
+  for (const own of ['zh-CN', 'zh-TW', 'en-US']) for (const saved of [null, 'closed', 'zh-CN', 'zh-TW', 'en']) {
+    const one = new Browser([own]); if (saved) one.saved['fyms-site-lang'] = saved
+    same(`浏览器是 ${own}，选过 ${saved}，在 ${dir + page} 点标志`, one.open(ROOT + dir + page).follow(want).path, want)
+  }
+}
+{
+  const one = new Browser(['en']).open(ROOT + 'start/install/').follow(ROOT)
+  same('点标志后刷新', one.load('reload', config.origin + ROOT + 'start/install/').path, ROOT)
+  same('点标志后重新打开根网址，还是按浏览器', one.open(ROOT).path, EN)
+}
+for (const from of ['https://www.google.com/', config.origin + '/', config.origin + '/other/']) same(`从 ${from} 点进来`, new Browser(['en']).open(from).follow(ROOT).path, EN)
 
 // 直接打开某种语言
 for (const path of [TW, EN]) for (const lang of ['zh-CN', 'zh-TW', 'en']) same(`浏览器是 ${lang}，直接打开 ${path}`, new Browser([lang]).open(path).path, path)

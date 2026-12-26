@@ -24,9 +24,9 @@ const { site, home } = getCopy(locale)
 const to = linkTo(locale)
 const full = (path: string) => new URL(path, config.origin).href
 const page = full(here)
-// 只有根网址按浏览器语言换，直接打开 /en/ 和 /zh-hant/ 的不动
+// 只有从外面打开根网址时按浏览器语言换，直接打开 /en/ 和 /zh-hant/ 的不动
 const homes = Object.fromEntries(alternates(here).filter(({ id }) => id !== 'zh-CN').map(({ id, href }) => [id, href]))
-const openScript = locale === 'zh-CN' && `(${openHome})(${siteLang},${JSON.stringify(KEY)},${JSON.stringify(homes)})`
+const openScript = locale === 'zh-CN' && `(${openHome})(${siteLang},${JSON.stringify(KEY)},${JSON.stringify(to())},${JSON.stringify(homes)})`
 const shareImage = `${config.origin}${file(LOCALES[locale].share)}`
 
 const films = getHomeFilms(locale)
