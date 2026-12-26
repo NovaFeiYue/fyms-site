@@ -1,0 +1,138 @@
+services:
+  # ============================================
+  # FYMS 媒体服务器
+  # ============================================
+  fyms:
+    image: novafeiyue/fyms:latest
+    container_name: fyms
+    restart: unless-stopped
+    stop_grace_period: 20s              # 停止时先保存播放进度和时长，程序最多用 8 秒
+    ports:
+      - "127.0.0.1:8961:8961"           # 服务端口，左边可改（如 "9000:8961"）
+    environment:
+      # ---------- 数据库配置 ----------
+      - DB_HOST=db            # 用下面的 db 容器就填 db；用外部数据库就填 IP
+      - DB_PORT=5432          # 数据库端口
+      - DB_NAME=media_server  # 数据库名
+      - DB_USER=fyms          # 独立非超级用户
+      - DB_PASSWORD=${FYMS_DB_PASSWORD:?Set FYMS_DB_PASSWORD}
+      # ---------- Redis 配置 ----------
+      - REDIS_HOST=redis      # 用下面的 redis 容器就填 redis；用外部 Redis 就填 IP
+      - REDIS_PORT=6379       # Redis 端口
+      - REDIS_PASSWORD=${FYMS_REDIS_PASSWORD:?Set FYMS_REDIS_PASSWORD}
+      # ---------- 其他配置 ----------
+      - PORT=8961             # 服务监听端口
+      - SERVER_NAME=FYMS      # 显示在播放器中的服务器名称
+      - FYMS_UPDATE_IMAGE_REPO=${FYMS_UPDATE_IMAGE_REPO:-novafeiyue/fyms}  # 只用于检查更新
+      # ---------- 日志配置 ----------
+      - FYMS_CONSOLE_LOG_LEVEL=warn  # 控制台输出业务 warn/error 和 HTTP 5xx；访问日志单独落盘
+      - FYMS_FILE_LOG_LEVEL=info     # 分类文件日志级别；宿主机目录 ./data/logs
+      - FYMS_MEDIA_ROOTS=/mnt
+      - FYMS_SETUP_TOKEN=${FYMS_SETUP_TOKEN:-}  # 首次创建管理员必填，至少 32 位随机字符，写在 .env 里
+      # ---------- 双活节点（单机部署保持注释） ----------
+      # - FYMS_NODE_ROLE=primary
+      # - FYMS_NODE_ID=fyms-a
+      # - FYMS_PLUGIN_SECRET_KEY=请替换为至少32字符随机串  # 装了插件时，各节点要设成一样的
+      # - FYMS_CLUSTER_SECRET=请替换为至少32字节随机密钥
+      # - FYMS_ASSET_SYNC_ENABLED=true
+      # - DB_POOL_MAX=40      # 数据库连接池上限；多实例时总和需小于 PostgreSQL max_connections
+      # - DB_POOL_MIN=2       # 数据库连接池保温连接数
+      # - DB_POOL_MAX_IDLE_SECONDS=300      # 跨机房避免突发流量后频繁重建连接
+      # - DB_POOL_MAX_LIFETIME_SECONDS=1800 # 单连接最长生命周期
+    volumes:
+      - ./data:/app/data      # 应用数据（缓存、日志、备份）
+      - /mnt:/mnt:ro          # 媒体文件目录（只读），根据实际路径修改
+      # 如有多个媒体目录，按需添加：
+      # - /path/to/movies:/path/to/movies:ro
+      # - /path/to/tvshows:/path/to/tvshows:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    cap_drop:
+      - ALL
+    user: "1000:1000"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    pids_limit: 256
+    # 健康检查写在镜像里，这里不用配；`docker compose up -d --wait` 会等到服务可用再返回。
+    # Updates run on the host. Never mount the Docker socket here.
+
+  # ============================================
+  # PostgreSQL 数据库
+  # 如果已有外部 PostgreSQL，可删除此服务，
+  # 并修改上方 DB_HOST/DB_PORT/DB_PASSWORD 指向外部数据库
+  # ============================================
+  db:
+    image: postgres:16-alpine
+    container_name: fyms-postgres
+    restart: unless-stopped
+    # ---------- 性能调优（按数据量和服务器内存调整） ----------
+    # shared_buffers:      PG 数据页缓存，建议为服务器内存的 25%，最大 8GB
+    #                      1万电影+3万集 → 512MB | 10万+50万 → 2GB | 更大 → 4-8GB
+    # effective_cache_size: 预估操作系统文件缓存大小，通常为内存的 50-75%
+    # work_mem:            每个排序/哈希操作的内存，复杂查询多时适当增大
+    command: postgres -c shared_buffers=512MB -c effective_cache_size=2GB -c work_mem=16MB
+    environment:
+      - POSTGRES_USER=postgres       # 仅用于数据库初始化，不提供给应用
+      - POSTGRES_PASSWORD=${FYMS_POSTGRES_PASSWORD:?Set FYMS_POSTGRES_PASSWORD}
+      - FYMS_DB_PASSWORD=${FYMS_DB_PASSWORD:?Set FYMS_DB_PASSWORD}
+      - POSTGRES_DB=media_server     # 需与上方 DB_NAME 一致
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-fyms.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      start_period: 60s
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # Redis 缓存
+  # 如果已有外部 Redis，可删除此服务，
+  # 并修改上方 REDIS_HOST/REDIS_PORT 指向外部 Redis
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: fyms-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${FYMS_REDIS_PASSWORD:?Set FYMS_REDIS_PASSWORD}"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${FYMS_REDIS_PASSWORD:?Set FYMS_REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# 持久化卷
+volumes:
+  pgdata:
+  redisdata:
+
+# ============================================
+# 使用外部数据库的配置示例：
+# 假设你的 PostgreSQL 在 192.168.100.50:5301
+#
+#   fyms:
+#     environment:
+#       - DB_HOST=192.168.100.50
+#       - DB_PORT=5301
+#       - DB_NAME=media_server
+#       - DB_USER=postgres
+#       - DB_PASSWORD=你的密码
+#       - REDIS_HOST=redis
+#       - REDIS_PORT=6379
+#       - REDIS_PASSWORD=fyms_redis_secret
+#     depends_on:
+#       redis:
+#         condition: service_healthy
+#     # 删掉 db 的 depends_on
+#
+# 然后删除上面的 db 服务和 pgdata 卷即可
+# ============================================

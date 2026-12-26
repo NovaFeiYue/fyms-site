@@ -1,9 +1,0 @@
----
-import { Image } from 'astro:assets'
-import { localeOf } from '../lib'
-import { pair, look } from '../shots'
-interface Props { name: string; alt: string; device?: 'desk' | 'phone'; sizes: string; class?: string; eager?: boolean }
-const { name, alt, device = 'desk', sizes, class: extra = '', eager = false } = Astro.props
-const { widths, quality } = look[device]
----
-{pair(name, device, localeOf(Astro.url.pathname)).map(({ image, only }) => <Image src={image} alt={alt} format="webp" widths={[...widths.filter(w => w < image.width), Math.min(image.width, widths.at(-1)!)]} sizes={sizes} quality={quality} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding={eager ? 'sync' : 'async'} class={`${only} ${extra}`.trim()} />)}

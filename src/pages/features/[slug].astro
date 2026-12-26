@@ -1,6 +1,0 @@
----
-import Feature from '../../components/pages/Feature.astro'
-import { featureSlugs } from '../../i18n'
-export const getStaticPaths = () => featureSlugs.map(slug => ({ params: { slug } }))
----
-<Feature slug={Astro.params.slug} />

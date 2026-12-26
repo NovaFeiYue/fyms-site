@@ -14,7 +14,7 @@ permissions: {}
 
 jobs:
   build:
-    name: 构建和检查
+    name: 生成旧网址跳转页
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -23,14 +23,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-          fetch-depth: 0 # 站点地图按各页源文件的提交时间标注更新日期
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm run check
+      - run: node build.mjs
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: dist
