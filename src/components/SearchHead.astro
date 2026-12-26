@@ -1,0 +1,10 @@
+---
+import { metadata } from '../search'
+interface Props { title: string; description: string }
+const { title, description } = Astro.props
+const { links, properties, names } = metadata(Astro.url.pathname, title, description)
+---
+<title>{title}</title>
+{links.map(attrs => <link {...attrs} />)}
+{Object.entries(names).map(([name, content]) => <meta name={name} content={content} />)}
+{Object.entries(properties).map(([property, content]) => <meta property={property} content={content} />)}

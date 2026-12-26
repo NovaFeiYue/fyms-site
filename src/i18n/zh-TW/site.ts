@@ -33,7 +33,7 @@ export const site: Copy['site'] = {
   shareAlt: 'FYMS：自建影視與音樂媒體伺服器',
   notFound: {
     title: '頁面不存在 | FYMS',
-    description: '存取的網址下沒有內容。',
+    description: '這個網址沒有對應的頁面。回到 FYMS 首頁，或從安裝指南和常見問題繼續查找。',
     h1: ['頁面不存在'],
     text: '連結可能有誤，或者頁面已經移動。可以回到首頁，或在文件中搜尋。',
     home: '回到首頁',

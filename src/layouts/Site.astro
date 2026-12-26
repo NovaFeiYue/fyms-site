@@ -1,11 +1,13 @@
 ---
+import NoticeLinks from '../components/NoticeLinks.astro'
 import '../styles/tokens.css'
 import '../styles/site.css'
 import Logo from '../components/Logo.astro'
 import LangHint from '../components/LangHint.astro'
 import LangSwitch from '../components/LangSwitch.astro'
-import { getCopy, LOCALES } from '../i18n'
-import { alternates, config, linkTo, localeOf, to as file } from '../lib'
+import SearchHead from '../components/SearchHead.astro'
+import { getCopy } from '../i18n'
+import { config, linkTo, localeOf, to as file } from '../lib'
 
 interface Props {
   title: string
@@ -18,10 +20,6 @@ const here = Astro.url.pathname
 const locale = localeOf(here)
 const { site } = getCopy(locale)
 const to = linkTo(locale)
-const missing = /\/404(\.html|\/)?$/.test(here)
-const full = (path: string) => new URL(path, config.origin).href
-const page = full(missing ? to() : here)
-const image = `${config.origin}${file(LOCALES[locale].share)}`
 const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 ---
 <!doctype html>
@@ -29,22 +27,8 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<meta name="description" content={description}>
-{!config.released && <meta name="robots" content="noindex, nofollow">}
-<link rel="canonical" href={page}>
-{!missing && alternates(here).map(({ id, href }) => <link rel="alternate" hreflang={id} href={full(href)}>)}
-{!missing && <link rel="alternate" hreflang="x-default" href={full(alternates(here)[0].href)}>}
+<SearchHead title={title} description={description} />
 <link rel="icon" href={file('favicon.svg')} type="image/svg+xml">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="FYMS">
-<meta property="og:locale" content={LOCALES[locale].og}>
-<meta property="og:title" content={title}>
-<meta property="og:description" content={description}>
-<meta property="og:url" content={page}>
-<meta property="og:image" content={image}>
-<meta property="og:image:alt" content={site.shareAlt}>
-<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#090b10">
 <script is:inline>document.documentElement.classList.add('js')</script>
 {preload.map(one => <link rel="preload" as="image" imagesrcset={one.srcset} imagesizes={one.sizes} media={one.media} type={one.type} fetchpriority="high">)}
@@ -82,6 +66,7 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
     <a class="mark" href={to()}><Logo /><span>FYMS</span></a>
     <nav class="foot-links" aria-label={site.footNav}>
       {site.foot.map(([name, path]) => <a href={to(path)}>{name}</a>)}
+      <NoticeLinks />
       <a href={config.issues}>{site.feedback}</a>
     </nav>
     <p class="foot-note">{site.about} · {site.free} · {site.notEmby}</p>

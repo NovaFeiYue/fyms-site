@@ -627,6 +627,12 @@ html:not(.js) .v3-scene-dots {
   display: none;
 }
 
+/* 这些幕叠在同一视口里，等导演切到相邻场景再让浏览器加载原图。 */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-scene-idx]:not([data-ready]) img[loading="lazy"],
+  .js .wall-stage:not([data-ready]) ~ .hero-screen .hero-poster-morph img { display: none; }
+}
+
 /* 暗室放映墙基底纹理（wall.webp + 柔和片色漫射，绝不是死黑底） */
 .cinema-wall-backdrop {
   position: absolute;
@@ -1437,6 +1443,7 @@ html:not(.js) .v3-scene-dots {
   height: 24px;
 }
 
+.brand-heading { line-height: 1; }
 .brand-wordmark {
   position: relative;
   display: inline-flex;

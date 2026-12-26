@@ -1,0 +1,8 @@
+---
+import { notices } from '../i18n/notices'
+import { linkTo, localeOf } from '../lib'
+const locale = localeOf(Astro.url.pathname)
+const to = linkTo(locale)
+---
+<a href={to('terms/')}>{notices[locale].terms.title}</a>
+<a href={to('privacy/')}>{notices[locale].privacy.title}</a>

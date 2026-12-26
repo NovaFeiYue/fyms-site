@@ -1,5 +1,5 @@
 ---
-title: 第三方播放器
+title: 连接第三方播放器
 description: 用 Infuse、Yamby 等支持 Emby 的播放器连接 FYMS，连接参数、测试情况和连接问题排查。
 ---
 

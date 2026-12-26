@@ -6,6 +6,8 @@
  * - 支持滚动条拖拽回正、锚点、浏览器后退/刷新恢复、右侧液态玻璃圆点、Ctrl+F/读屏可达、不阻拦 Ctrl+滚轮缩放
  */
 
+export {}
+
 interface WallFilmData {
   id: string
   title: string
@@ -296,12 +298,6 @@ function initBrandBeam() {
   requestAnimationFrame(() => playSequence())
 
   wordmark.addEventListener('click', () => playSequence())
-  wordmark.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      playSequence()
-    }
-  })
 }
 
 /**
@@ -373,23 +369,18 @@ function initHeroStage(payload: HomeV3Payload) {
     slot.dataset.hydrated = '1'
     slot.querySelectorAll<HTMLImageElement>('img[data-src]').forEach(img => {
       if (img.dataset.src) {
+        img.loading = 'eager'
         img.src = img.dataset.src
         img.removeAttribute('data-src')
       }
     })
   }
 
-  // 首屏稳定后静默预热其余影片与所有专辑封面/剧照，避免快切或直跳空白
-  window.setTimeout(() => {
-    hydrateSlot(0)
-    document.querySelectorAll<HTMLImageElement>('.music-cover-img, .music-bg-cover, .album-dot img, .player-still, .theater-layer img').forEach(img => {
-      if (img.complete) return
-      img.decode?.().catch(() => {})
-    })
-    window.setTimeout(() => {
-      for (let i = 1; i < slots.length; i++) hydrateSlot(i)
-    }, 800)
-  }, 420)
+  // 轮播只预取下一部。指针提前移入或键盘聚焦时，优先加载选中的影片。
+  picks.forEach((button, idx) => {
+    button.addEventListener('pointerenter', () => hydrateSlot(idx))
+    button.addEventListener('focus', () => hydrateSlot(idx))
+  })
 
   const syncWallCenterWithFilm = (newFilmId: string) => {
     const centerTile = document.querySelector<HTMLElement>('[data-wall-center-tile]')
@@ -428,10 +419,17 @@ function initHeroStage(payload: HomeV3Payload) {
     }
   }
 
-  const applyFilm = (idx: number, animateLens = true) => {
+  let pending = 0
+  const applyFilm = async (idx: number, animateLens = true) => {
     const film = payload.heroFilms[idx]
     if (!film) return
+    const request = ++pending
+    lastSwitchAt = performance.now()
     hydrateSlot(idx)
+    // 弱网下先保留当前画面。连续点选时只响应最后一次。
+    const layers = Array.from(slots[idx].querySelectorAll('img'))
+    await Promise.allSettled(layers.map(img => img.decode()))
+    if (request !== pending || !heroActive) return
     activeIdx = idx
     lastSwitchAt = performance.now()
 
@@ -527,6 +525,7 @@ function initHeroStage(payload: HomeV3Payload) {
       if (!paused && document.visibilityState === 'visible') {
         const elapsed = now - lastSwitchAt
         if (lens) lens.style.setProperty('--hero-timer', clamp(elapsed / DURATION).toFixed(3))
+        if (elapsed >= DURATION / 2) hydrateSlot((activeIdx + 1) % picks.length)
         if (elapsed >= DURATION) {
           applyFilm((activeIdx + 1) % picks.length, true)
         }
@@ -1037,6 +1036,11 @@ function initSceneDirector(payload: HomeV3Payload) {
 
   const transitionTo = (dest: number, duration = 880, isReverse = false) => {
     const clamped = clamp(Math.round(dest), 0, SCENE_COUNT - 1)
+    // 各幕在同一个固定视口里，原生懒加载无法区分。按场景提前一幕加载，跳转时也适用。
+    // 海报墙先展示文件名，开始转场再取海报，避免首次打开就下载整面墙。
+    for (const scene of clamped === 0 ? [0] : [clamped, clamped - 1, clamped + 1]) {
+      document.querySelectorAll<HTMLElement>(`[data-scene-idx="${scene}"]`).forEach(el => { el.dataset.ready = '' })
+    }
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0 }
 
     const prevScene = currentScene
@@ -1336,6 +1340,7 @@ function initSceneDirector(payload: HomeV3Payload) {
         touchActive = false
         return
       }
+      if (touchOrigin === 0) wallStage.dataset.ready = ''
       touchEngaged = true
       if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; animActive = false }
     }

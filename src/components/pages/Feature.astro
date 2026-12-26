@@ -33,7 +33,7 @@ const nextBackdrop = backdropOf(next.slug)
 const isMusicHero = one.slug === 'music'
 const isNextMusic = next.slug === 'music'
 ---
-<Site title={`${one.title} | FYMS`} description={one.lead}>
+<Site title={`${one.title} | FYMS`} description={one.description}>
 <div class="feat-room feat-detail-room" style={`--film-accent:${accent};--film-deep:${deep}`}>
   {/* 每页由一部影片或一张专辑全宽铺满，演示与标题直接浮在画面上，无边框无横线 */}
   <div class:list={['feat-cinema-canvas', isMusicHero && 'is-album-canvas']} aria-hidden="true">
@@ -91,7 +91,7 @@ const isNextMusic = next.slug === 'music'
 
   <section class="closing-band" style={`--next-accent:${nextAccent};--next-deep:${nextDeep}`}>
     <div class:list={['closing-bg', isNextMusic && 'is-album-flow']} aria-hidden="true">
-      {nextBackdrop && <img src={nextBackdrop} alt="" loading="eager" fetchpriority="low" decoding="async" />}
+      {nextBackdrop && <img src={nextBackdrop} alt="" loading="lazy" fetchpriority="low" decoding="async" />}
       <div class="closing-scrim"></div>
     </div>
     <div class="wrap closing-grid">

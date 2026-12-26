@@ -14,6 +14,8 @@ const plain = text => text.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;/g, "'")
 
 for (const path of walk('dist')) {
   const html = readFileSync(path, 'utf8')
+  // 条款和隐私说明整篇使用系统字体
+  if (html.includes('<article class="notice"')) continue
   const cjk = used[/<html[^>]*lang="zh-TW"/.test(html) ? 'display-tc-700' : 'display-700']
   const docs = html.includes('starlight__sidebar') || html.includes('id="_top"')
   const found = docs

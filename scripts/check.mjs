@@ -33,7 +33,7 @@ const exists = path => { const file = join(root, decodeURIComponent(path.slice(c
 for (const [url, { html, ids }] of pages) {
   const say = text => bad.push(`${url} ${text}`)
   const body = html.replace(/<script[\s\S]*?<\/script>/g, '')
-  const links = [...body.matchAll(/\s(?:href|src)="([^"]*)"/g)].map(match => decode(match[1])).concat([...body.matchAll(/\s(?:srcset|imagesrcset)="([^"]*)"/g)].flatMap(match => match[1].split(/,\s+/).map(one => one.trim().split(' ')[0])))
+  const links = [...body.matchAll(/\s(?:href|src|data-src)="([^"]*)"/g)].map(match => decode(match[1])).concat([...body.matchAll(/\s(?:srcset|imagesrcset)="([^"]*)"/g)].flatMap(match => match[1].split(/,\s+/).map(one => one.trim().split(' ')[0])))
   for (const link of links) {
     if (/^(data|mailto):/.test(link)) continue
     if (link === '' || link === '#') { say('有空链接'); continue }
@@ -43,18 +43,18 @@ for (const [url, { html, ids }] of pages) {
     if (to.hash) { const target = to.pathname === url ? { ids } : pages.get(to.pathname); if (target && !target.ids.has(decodeURIComponent(to.hash.slice(1)))) say(`没有这个锚点 ${link}`) }
     if (!to.pathname.endsWith('/') && !/\.[a-z0-9]+$/.test(to.pathname)) say(`少了末尾的斜杠 ${link}`)
   }
-  if (/name="robots" content="noindex/.test(html) === config.released) say(config.released ? '已发布，却还有 noindex' : '没有 noindex')
+  const [dir, path] = split(url), missing = /^404(\.html|\/)$/.test(path)
+  const shouldIndex = config.released && !missing
+  if (/name="robots" content="noindex/.test(html) === shouldIndex) say(shouldIndex ? '已发布，却还有 noindex' : '没有 noindex')
   if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) say('一页要有一个 h1')
   if (/<img(?![^>]*\salt)/.test(body)) say('图片没有 alt')
-  for (const need of ['<title>', 'name="description"', 'property="og:image"', 'rel="canonical"']) if (!html.includes(need)) say(`缺 ${need}`)
+  for (const need of ['<title>', 'name="description"', 'property="og:image"']) if (!html.includes(need)) say(`缺 ${need}`)
   const text = body.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ')
   if (words && words.test(text)) say(`出现了「${text.match(words)[0]}」`)
 
   // ---- 语言 ----
-  const [dir, path] = split(url), missing = /^404(\.html|\/)$/.test(path)
   if (!html.includes(`<html lang="${LANGS[dir]}"`)) say(`lang 应该是 ${LANGS[dir]}`)
   if (!missing) {
-    for (const lang of [...Object.values(LANGS), 'x-default']) if ((html.match(new RegExp(`hreflang="${lang}" href="https:`, 'g')) ?? []).length !== 1) say(`hreflang ${lang} 要有一个`)
     if (!dir) {
       const shape = page => [...page.html.matchAll(/<h([1-4])[\s>]/g)].map(match => match[1]).join('')
       for (const other of Object.keys(LANGS).filter(Boolean)) {

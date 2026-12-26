@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "check": "node scripts/check.mjs && node scripts/check-lang.mjs && node scripts/title-chars.mjs"
+    "check": "node scripts/check.mjs && node scripts/check-search.mjs && node scripts/check-lang.mjs && node scripts/title-chars.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
     "@astrojs/starlight": "0.43.4",
     "astro": "7.5.3",
+    "parse5": "8.1.1",
     "sharp": "0.35.6"
   }
 }

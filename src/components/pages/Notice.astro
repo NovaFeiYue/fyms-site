@@ -1,0 +1,34 @@
+---
+import Site from '../../layouts/Site.astro'
+import { noticeDates, notices } from '../../i18n/notices'
+import { config, localeOf } from '../../lib'
+
+interface Props { page: 'terms' | 'privacy' }
+const locale = localeOf(Astro.url.pathname)
+const copy = notices[locale]
+const date = noticeDates[Astro.props.page]
+const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date))
+const { title, description, sections } = copy[Astro.props.page]
+---
+<Site title={`${title} | FYMS`} description={description}>
+  <article class="notice">
+    <h1>{title}</h1>
+    <p class="updated">{copy.updated} <time datetime={date}>{updated}</time></p>
+    {sections.map(([heading, paragraphs]) => (
+      <section>
+        <h2>{heading}</h2>
+        {paragraphs.map(text => <p>{text}</p>)}
+      </section>
+    ))}
+    <a href={config.issues}>{copy.feedback} ↗</a>
+  </article>
+</Site>
+<style>
+  .notice { margin: auto; max-width: 46rem; padding: clamp(110px, 15vh, 180px) var(--pad) 84px; }
+  .notice h1, .notice h2 { font-family: var(--sans); line-height: 1.25; text-wrap: balance; }
+  .notice h1 { font-size: var(--text-display); }
+  .notice h2 { margin: 2em 0 .7em; font-size: var(--text-h3); }
+  .notice p { color: #c7cdd7; margin-bottom: 1em; line-height: 1.85; }
+  .notice .updated { margin-top: .7em; color: #a4adbb; font-size: var(--text-sm); }
+  .notice a { display: inline-block; margin-top: 1em; text-decoration: underline; text-underline-offset: .3em; }
+</style>

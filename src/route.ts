@@ -1,16 +1,15 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data'
-import config from '../site.config.mjs'
-import { getCopy, LOCALES } from './i18n'
-import { localeOf, to } from './lib'
+import { metadata } from './search'
 
 export const onRequest = defineRouteMiddleware(context => {
   const route = context.locals.starlightRoute
-  const locale = localeOf(context.url.pathname)
-  const meta = (property: string, content: string) => ({ tag: 'meta' as const, attrs: { property, content }, content: '' })
-  route.head.push(
-    meta('og:image', config.origin + to(LOCALES[locale].share)),
-    meta('og:image:alt', getCopy(locale).site.shareAlt),
-  )
-  // 还不能收录时没有站点地图，把 Starlight 自动加的那个标签也去掉
-  if (!config.released) route.head = route.head.filter(one => one.attrs?.rel !== 'sitemap')
+  const { title, description } = route.entry.data
+  const { links, properties, names } = metadata(context.url.pathname, `${title} | FYMS`, description ?? '', true)
+  // 保留 Starlight 的标题、图标、样式和其他扩展，只替换本站统一管理的标签。
+  route.head = route.head.filter(({ attrs }) =>
+    !['canonical', 'alternate', 'sitemap'].includes(String(attrs?.rel)) &&
+    !Object.hasOwn(properties, String(attrs?.property)) && !Object.hasOwn(names, String(attrs?.name)))
+  for (const attrs of links) route.head.push({ tag: 'link', attrs, content: '' })
+  for (const [property, content] of Object.entries(properties)) route.head.push({ tag: 'meta', attrs: { property, content }, content: '' })
+  for (const [name, content] of Object.entries(names)) route.head.push({ tag: 'meta', attrs: { name, content }, content: '' })
 })

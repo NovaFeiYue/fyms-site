@@ -3,7 +3,7 @@ import type { Copy } from '../zh-CN'
 export const features: Copy['features'] = {
   index: {
     title: '功能總覽 | FYMS',
-    description: 'FYMS 的五類功能：影視、音樂、外掛、用戶端和管理。',
+    description: '用同一個帳號看電影、聽音樂，在手機和電視上接著播放。瞭解如何整理媒體庫、管理存取權限和備份資料。',
     h1: ['用一個伺服器', '管理影視和音樂'],
     lead: 'FYMS（FeiYue Media Server）是自建的媒體伺服器。電影、影集和音樂在同一個網頁中瀏覽和播放，使用同一個帳號。彈幕、抓取來源和備份儲存等功能透過外掛新增。',
     install: '開始安裝',
@@ -35,6 +35,7 @@ export const features: Copy['features'] = {
       name: '影視',
       title: '影視管理與播放',
       h1: ['管理和播放', '電影與影集'],
+      description: '同一部電影的不同版本會合併顯示，也能沿用本機海報與 NFO 檔案。播放原始影片時可切換字幕、校正時間或跳到指定章節。',
       lead: '掛載媒體目錄，優先使用目錄中的 NFO 和圖片。同一部影片的多個版本合併顯示，播放時傳送原始檔案，不轉碼影片。',
       tags: ['原始畫質', '多個版本', '字幕偏移', '章節'],
       highlights: [
@@ -66,6 +67,7 @@ export const features: Copy['features'] = {
       name: '音樂',
       title: '本機音樂庫與無損播放',
       h1: ['本機音樂庫', '和無損播放'],
+      description: '依歌手和專輯瀏覽本機音樂，使用 CUE 分軌、逐字歌詞和智慧播放清單，查看自己的聆聽紀錄。',
       lead: '掃描本機的 FLAC、APE、DSD 等音樂檔案，依歌手和專輯瀏覽。支援 CUE 分軌、逐字歌詞、智慧播放清單、網路電台和收聽統計。',
       tags: ['無損和 CUE', '智慧播放清單', '網路電台', '收聽統計'],
       highlights: [
@@ -96,6 +98,7 @@ export const features: Copy['features'] = {
       name: '外掛',
       title: '外掛和權限',
       h1: ['透過外掛新增', '彈幕和抓取來源'],
+      description: '安裝前查看外掛能存取哪些網站。瞭解如何為彈幕、影片資料和備份設定權限，以及升級時如何確認權限變更。',
       lead: '彈幕、抓取來源、備份儲存、AI 模型和音樂來源由外掛提供。安裝前列出外掛要存取的網站，存取其他網站的請求會被攔截。',
       tags: ['七類擴充點', '網站權限', '外掛存放庫', 'JavaScript'],
       highlights: [
@@ -130,6 +133,7 @@ export const features: Copy['features'] = {
       name: '用戶端',
       title: '第三方播放器和音樂 App',
       h1: ['用第三方播放器', '連接 FYMS'],
+      description: '用支援 Emby 的播放器看電影，用支援 Subsonic 的 App 聽歌。收藏與播放進度會和網頁同步。',
       lead: '支援 Emby 的影視播放器和支援 Subsonic 的音樂 App 可以直接連線，不需要安裝外掛。收藏和播放進度與網頁保持一致。',
       tags: ['Emby', 'Subsonic', '瀏覽器', '外部播放器'],
       highlights: [
@@ -156,6 +160,7 @@ export const features: Copy['features'] = {
       name: '管理',
       title: '使用者管理和資料備份',
       h1: ['使用者管理', '和資料備份'],
+      description: '依帳號限制可見的媒體庫和同時播放數，查看播放工作階段，定時將加密備份儲存到雲端硬碟或 NAS。',
       lead: '在管理後台設定使用者權限和存取限額，查看正在播放的工作階段，定時把加密備份上傳到雲端硬碟或 NAS。',
       tags: ['播放工作階段', '使用者權限', '加密備份', '誤刪保護'],
       highlights: [

@@ -1,0 +1,8 @@
+---
+import { Code } from '@astrojs/starlight/components'
+import { config, to } from '../../lib'
+const commands = `mkdir -p fyms/deploy && cd fyms
+curl -fsSLO ${config.origin}${to('docker-compose.yml')}
+curl -fsSL -o deploy/init-db.sh ${config.origin}${to('init-db.sh')}`
+---
+<Code code={commands} lang="bash" locale={Astro.locals.starlightRoute.lang} />
