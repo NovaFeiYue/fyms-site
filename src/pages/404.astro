@@ -1,0 +1,8 @@
+---
+import Site from '../layouts/Site.astro'
+import { to } from '../lib'
+import '../styles/feature.css'
+---
+<Site title="没有这一页 | FYMS" description="这个地址下没有内容。">
+<section class="intro"><h1><span>这一页，</span><span>没有这部片</span></h1><p>地址可能写错了，或者内容换了地方。<br /><a href={to()}>回首页</a>，或者去<a href={to('guide/libraries/')}>文档</a>里搜一下。</p></section>
+</Site>

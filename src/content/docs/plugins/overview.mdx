@@ -1,0 +1,36 @@
+---
+title: 插件开发
+description: 插件能做什么，从哪里开始写，写好以后怎么给别人用。
+---
+import { CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+插件是一个文件夹，里面有清单 `plugin.json` 和代码 `main.js`，写普通的 JavaScript。没有构建步骤，也不用安装依赖。检查、试跑和打包都用 FYMS 的镜像，不用启动 FYMS。
+
+## 能接在哪里
+
+| 扩展点 | 用来做什么 |
+| --- | --- |
+| `danmaku` | 找弹幕 |
+| `metadata` | 找影片的资料和海报 |
+| `backup.target` | 存放加密备份 |
+| `ai` | 接大模型 |
+| `source` | 在线影视内容 |
+| `music` | 音乐来源 |
+| `account` | 让管理员登录一个账号，配合上面几种用 |
+
+接口还在试验阶段，字段可能会改。改了会在清单的 `engines.host` 要求的版本上体现，已经装好的插件不受影响。
+
+## 从这里开始
+
+<CardGrid>
+  <LinkCard title="十分钟写一个插件" href="../quickstart/" description="从模板开始，写好、试跑、打包。" />
+  <LinkCard title="接口参考" href="../api/" description="每个扩展点的参数、返回和能用的函数。" />
+  <LinkCard title="权限说明" href="../permissions/" description="能访问什么，密钥怎么存。" />
+  <LinkCard title="建自己的插件仓库" href="../repository/" description="让别人在插件页里直接安装。" />
+</CardGrid>
+
+## 现成的例子
+
+官方插件的源码、模板和类型文件都在 [fyms-plugins](https://github.com/NovaFeiYue/fyms-plugins)，MIT 许可证，可以照着改。想把插件放进官方仓库，提一个 PR 就行。
+
+只想安装插件的，看[使用插件](../../guide/plugins/)。

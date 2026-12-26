@@ -1,0 +1,9 @@
+---
+import { nav, to } from '../../lib'
+---
+<div class="links">{nav.map(([name, path]) => <a href={to(path)}>{name}</a>)}</div>
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  a { color: var(--sl-color-gray-3); text-decoration: none; font-size: 15px; white-space: nowrap; line-height: 2; }
+  a:hover { color: var(--sl-color-white); }
+</style>

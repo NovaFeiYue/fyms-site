@@ -1,0 +1,11 @@
+---
+import Site from '../../layouts/Site.astro'
+import Shot from '../../components/Shot.astro'
+import { features } from '../../data/features'
+import { to } from '../../lib'
+import '../../styles/feature.css'
+---
+<Site title="功能：影视、音乐、插件、客户端和后台 | FYMS" description="FYMS 能做什么：看片、听歌、装插件、连接兼容 Emby 的播放器，和管理账号、备份、统计。">
+<section class="intro"><h1><span>看、听、管，</span><span>都在一处</span></h1></section>
+<div class="wrap index">{features.map(one => <a href={to(`features/${one.slug}/`)}><div class="text"><h2>{one.name}</h2><p>{one.lead}</p></div><Shot name={one.blocks[0].shots[0].name} alt="" sizes="(max-width: 900px) 92vw, 760px" class="shot" /></a>)}</div>
+</Site>

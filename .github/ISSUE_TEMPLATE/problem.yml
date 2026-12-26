@@ -1,0 +1,29 @@
+name: 使用中遇到问题
+description: 装不上、扫不到、放不了，或者哪里和文档写的不一样
+body:
+  - type: markdown
+    attributes:
+      value: 先看一眼[常见问题](https://novafeiyue.github.io/fyms-site/faq/)，也许已经有答案。
+  - type: input
+    id: version
+    attributes:
+      label: 装的是哪个版本
+      description: 后台「系统 → 维护 → 检查更新」里的「当前版本」
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: 做了什么，看到什么
+      description: 按先后写。有报错的把原文贴上来，有截图更好
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: "`docker compose logs fyms` 的最后几十行。**先遮掉密码、令牌、你的域名和 IP**"
+      render: text
+  - type: input
+    id: device
+    attributes:
+      label: 用什么看的
+      description: 浏览器或播放器的名字和版本

@@ -1,0 +1,8 @@
+---
+import Logo from '../Logo.astro'
+import { to } from '../../lib'
+---
+<a href={to()} class="site" aria-label="FYMS 首页"><Logo /><span>FYMS</span></a>
+<style>
+  .site { display: flex; align-items: center; gap: 10px; color: var(--sl-color-white); text-decoration: none; font: 800 20px/1 'FYMS Word', var(--sans); letter-spacing: .02em; }
+</style>

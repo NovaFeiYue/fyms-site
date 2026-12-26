@@ -1,0 +1,23 @@
+/* 全站共用的颜色和字体。首页、功能页和文档都从这里取。 */
+@font-face { font-family: 'FYMS Song'; font-weight: 700; font-display: swap; src: url('../assets/fonts/song-700.woff2') format('woff2'); }
+@font-face { font-family: 'FYMS Word'; font-weight: 800; font-display: swap; src: url('../assets/fonts/word-800.woff2') format('woff2'); }
+/* 自带字体没到时先用系统宋体，把它调到差不多高，换上去时不跳 */
+@font-face { font-family: 'Song Fallback'; src: local('Songti SC'), local('STSong'), local('SimSun'), local('Noto Serif CJK SC'); ascent-override: 115%; descent-override: 29%; line-gap-override: 0%; }
+:root {
+  --song: 'FYMS Song', 'Song Fallback', 'Noto Serif SC', 'Source Han Serif SC', serif;
+  --sans: -apple-system, 'Segoe UI', Inter, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
+  --pad: clamp(20px, 4.4vw, 64px);
+  --ease: cubic-bezier(.3, .7, .2, 1);
+  --dot: #e2492f;
+}
+:root, [data-theme='dark'] {
+  color-scheme: dark;
+  --wall: #111417; --wall2: #0b0d0f; --ink: #eceae6; --soft: #a3a8ab; --line: #2a3034; --panel: #191d20;
+  --key: #eceae6; --keyink: #111417; --link: #ff917a; --spill: .85; --shadow: 0 40px 90px -30px #000c;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --wall: #dfe5e8; --wall2: #d2dade; --ink: #14191c; --soft: #4b565c; --line: #bfcacf; --panel: #eef2f4;
+  --key: #14191c; --keyink: #f3f6f7; --link: #a52c16; --spill: .5; --shadow: 0 40px 80px -34px #2a3a4480;
+}

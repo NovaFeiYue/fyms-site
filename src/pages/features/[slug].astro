@@ -1,0 +1,25 @@
+---
+import Site from '../../layouts/Site.astro'
+import Shot from '../../components/Shot.astro'
+import { features, type Feature } from '../../data/features'
+import { glows } from '../../shots'
+import { phrases, to } from '../../lib'
+import '../../styles/feature.css'
+
+export const getStaticPaths = () => features.map((one, i) => ({ params: { slug: one.slug }, props: { one, next: features[(i + 1) % features.length] } }))
+const { one, next } = Astro.props as { one: Feature; next: Feature }
+const light = await Promise.all(one.blocks.map(block => block.kind === 'wide' ? glows(block.shots[0].name) : []))
+---
+<Site title={`${one.title} | FYMS`} description={one.lead}>
+<nav class="tabs" aria-label="功能">{features.map(tab => <a href={to(`features/${tab.slug}/`)} aria-current={tab === one ? 'page' : undefined}>{tab.name}</a>)}</nav>
+<section class="intro"><h1>{one.h1.map(line => <span>{line}</span>)}</h1><p>{one.lead}</p></section>
+{one.blocks.map((block, i) => <section class:list={['wrap', 'block', block.kind]}>
+  <div class="text"><h2>{phrases(block.h).map(part => <span class="w">{part}</span>)}</h2><p>{block.p}</p>{block.points && <ul>{block.points.map(point => <li>{point}</li>)}</ul>}{block.link && <a class="quiet" href={to(block.link[1])}>{block.link[0]}</a>}</div>
+  {block.kind === 'phones'
+    ? <div class="row">{block.shots.map(shot => <Shot name={shot.name} alt={shot.alt} device="phone" sizes="(max-width: 640px) 60vw, 290px" class="shot phone" />)}</div>
+    : <div class="pic">{light[i].length > 0 && <div class="spill" aria-hidden="true">{light[i].map(tone => <i class={tone.only} style={`background-image:url(${tone.url})`} />)}</div>}<Shot name={block.shots[0].name} alt={block.shots[0].alt} sizes={block.kind === 'wide' ? 'min(1180px, 92vw)' : '(max-width: 640px) 150vw, (max-width: 900px) 92vw, 760px'} class={`shot ${block.shots[0].middle ? 'middle' : ''}`} /></div>}
+</section>)}
+<section class="wrap facts"><h2>还有这些</h2><dl>{one.facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+<p class="see">怎么用，看文档：{one.more.map(([name, path], i) => <>{i > 0 && '、'}<a href={to(path)}>{name}</a></>)}。</p></section>
+<a class="next" href={to(`features/${next.slug}/`)}><span>接着看</span><b>{next.h1.map(part => <span class="w">{part}</span>)}</b></a>
+</Site>

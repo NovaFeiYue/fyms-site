@@ -1,0 +1,42 @@
+/* 文档页：把 Starlight 的变量换成首页那一套 */
+:root, :root[data-theme='dark'] {
+  --sl-font: var(--sans); --sl-font-mono: var(--mono);
+  --sl-color-white: #f4f2ee; --sl-color-gray-1: #eceae6; --sl-color-gray-2: #c9cbca; --sl-color-gray-3: #a3a8ab; --sl-color-gray-4: #5b6266; --sl-color-gray-5: #2a3034; --sl-color-gray-6: #191d20; --sl-color-black: #111417;
+  --sl-color-accent-low: #3a1710; --sl-color-accent: #c23a21; --sl-color-accent-high: #ffb3a2; --sl-color-text-accent: var(--link);
+  --sl-color-bg: var(--wall); --sl-color-bg-nav: #111417f2; --sl-color-bg-sidebar: var(--wall); --sl-color-hairline: var(--line); --sl-color-hairline-light: var(--line); --sl-color-hairline-shade: var(--line);
+  --sl-color-text: #d6d7d4; --sl-content-width: 46rem; --sl-text-body: 1.0625rem; --sl-line-height: 1.85; --sl-nav-height: 4rem;
+}
+:root[data-theme='light'] {
+  --sl-color-white: #14191c; --sl-color-gray-1: #20282c; --sl-color-gray-2: #333d42; --sl-color-gray-3: #4b565c; --sl-color-gray-4: #7c8a91; --sl-color-gray-5: #bfcacf; --sl-color-gray-6: #e6ebed; --sl-color-gray-7: #eef2f4; --sl-color-black: #f3f6f7;
+  --sl-color-accent-low: #f6d8d1; --sl-color-accent: #b0321a; --sl-color-accent-high: #6d1b0c; --sl-color-text-accent: var(--link);
+  --sl-color-bg: #f3f6f7; --sl-color-bg-nav: #f3f6f7f2; --sl-color-bg-sidebar: #f3f6f7; --sl-color-text: #2a3338;
+}
+body { text-autospace: normal; line-break: strict; }
+h1#_top, .content-panel h1 { font-family: var(--song); font-weight: 700; line-height: 1.25; letter-spacing: 0; text-wrap: balance; }
+.sl-markdown-content :is(h2, h3, h4) { line-height: 1.45; text-wrap: balance; }
+.sl-markdown-content h2 { margin-top: 2.6em; font-size: 1.6rem; }
+.sl-markdown-content h3 { margin-top: 2em; font-size: 1.2rem; }
+.sl-markdown-content :is(li + li, dd + dt) { margin-top: .4em; }
+.sl-markdown-content table { display: table; width: 100%; font-size: .97em; line-height: 1.7; }
+.sl-markdown-content :is(th, td) { padding: .65em .9em; vertical-align: top; }
+.sl-markdown-content :is(th, td):first-child { padding-inline-start: 0; }
+.sl-markdown-content th { color: var(--sl-color-gray-3); font-weight: 600; border-bottom-color: var(--sl-color-gray-4); }
+.sl-markdown-content :is(th, td):first-child { min-width: 7em; }
+.sl-markdown-content :not(pre) > code { font-size: .88em; }
+.sl-markdown-content img { border-radius: 10px; border: 1px solid var(--line); }
+.sl-markdown-content a:not(:where(.not-content *)) { text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.sidebar-content a, nav.sidebar summary { line-height: 1.6; }
+:root[data-theme='light'] .d, :root:not([data-theme='light']) .l { display: none !important; }
+.sl-markdown-content .figure { width: 100%; margin-block: 1.6rem; }
+@media (max-width: 40rem) { .sl-markdown-content table { display: block; overflow-x: auto; } .sl-markdown-content :is(th, td) { min-width: 8em; } }
+
+/* 侧栏当前页：和首页进度条上的红点呼应，不整块上色 */
+.sidebar-content a[aria-current='page'], .sidebar-content a[aria-current='page']:hover { background: var(--sl-color-gray-6); color: var(--sl-color-white); box-shadow: inset 3px 0 var(--dot); border-radius: 0 6px 6px 0; }
+/* 提示框 */
+.starlight-aside { border: 0; border-inline-start: 3px solid var(--sl-color-gray-4); border-radius: 0 8px 8px 0; background: var(--sl-color-gray-6); padding: 1.1rem 1.3rem; }
+.starlight-aside__title { color: var(--sl-color-white); font-size: 1.06rem; }
+.starlight-aside__content { color: var(--sl-color-text); }
+.starlight-aside__content a { color: var(--link) !important; }
+.starlight-aside--caution { border-color: #d99a1f; } .starlight-aside--caution .starlight-aside__icon { color: #d99a1f; }
+.starlight-aside--danger { border-color: var(--dot); } .starlight-aside--danger .starlight-aside__icon { color: var(--dot); }
+.starlight-aside code { background: var(--sl-color-gray-5); }

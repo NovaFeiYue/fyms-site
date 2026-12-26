@@ -1,0 +1,99 @@
+---
+title: 安装
+description: 用 Docker Compose 装好 FYMS，从下载文件到创建管理员。
+---
+import { Steps, Aside } from '@astrojs/starlight/components'
+import VersionNote from '../../../components/docs/VersionNote.astro'
+import { config } from '../../../lib'
+
+要一台能跑 Docker 的 Linux 机器，x86 和 ARM 都有镜像。FYMS 用到的 PostgreSQL 和 Redis 会一起装好。
+
+<VersionNote />
+
+## 要先有的东西
+
+- Docker 和 Compose v2。运行 `docker compose version`，能看到版本号就行。
+- `curl` 和 `openssl`，多数系统自带。
+- 一个放影片和音乐的文件夹。下面用 `/srv/media` 举例，换成你自己的。
+
+## 开始装
+
+<Steps>
+
+1. **下载两个文件**
+
+   ```bash
+   mkdir -p fyms/deploy && cd fyms
+   curl -fsSLO https://novafeiyue.github.io/fyms-site/docker-compose.yml
+   curl -fsSL -o deploy/init-db.sh https://novafeiyue.github.io/fyms-site/init-db.sh
+   ```
+
+   后面的命令都在 `fyms` 这个目录里运行。
+
+2. **写上影片放在哪**
+
+   ```bash
+   sed -i 's#- /mnt:/mnt:ro#- /srv/media:/mnt:ro#' docker-compose.yml
+   ```
+
+   这一行把你的 `/srv/media` 放进容器，在 FYMS 里看到的是 `/mnt`。最后的 `ro` 表示只读，FYMS 改不了、也删不掉里面的文件。
+
+3. **生成密码**
+
+   ```bash
+   (
+     set -euC
+     umask 077
+     for name in FYMS_POSTGRES_PASSWORD FYMS_DB_PASSWORD FYMS_REDIS_PASSWORD FYMS_SETUP_TOKEN
+     do
+       printf '%s=%s\n' "$name" "$(openssl rand -hex 32)"
+     done > .env
+   )
+   ```
+
+   四个随机密码写进 `.env`，只有你自己能读。已经有 `.env` 时会报错停下，不会盖掉原来的。
+
+4. **启动**
+
+   ```bash
+   sudo install -d -o 1000 -g 1000 -m 750 data
+   docker compose up -d --wait
+   ```
+
+   第一行建好数据目录，并交给容器里的用户。第二行第一次要下载镜像，等它自己返回，看到三个容器都是 `Healthy` 就好了。
+
+5. **创建管理员**
+
+   取出安装令牌：
+
+   ```bash
+   grep FYMS_SETUP_TOKEN .env
+   ```
+
+   在这台机器的浏览器里打开 `http://localhost:8961`，填上等号后面的那一串，再起一个用户名和密码。密码至少 12 位。
+
+</Steps>
+
+<Aside type="tip" title="FYMS 装在另一台机器上">
+默认只有本机能打开，免得还没建管理员就被别人抢先。在自己的电脑上运行下面这行，保持窗口开着，就能在自己的浏览器里打开 `http://localhost:8961`：
+
+```bash
+ssh -L 8961:127.0.0.1:8961 用户名@服务器地址
+```
+
+想长期从别的设备访问，看[从别的设备访问](../remote/)。
+</Aside>
+
+接下来[添加媒体库](../first-run/)，放第一部片。
+
+## 装不上时
+
+| 看到什么 | 怎么办 |
+| --- | --- |
+| `Set FYMS_DB_PASSWORD` | 没有 `.env`，或不在 `fyms` 目录里。回到第 3 步 |
+| `container fyms-postgres is unhealthy` | 机器慢，数据库第一次准备超过了等待时间。过半分钟再运行一次 `docker compose up -d --wait` |
+| `port is already allocated` | 8961 被占了。把 `docker-compose.yml` 里 `127.0.0.1:8961:8961` 左边的 `8961` 改成别的端口 |
+| `fyms` 一直不是 `Healthy` | 运行 `docker compose logs fyms`。常见的是 `data` 目录写不进去，重做第 4 步的第一行 |
+| 创建管理员时说没有配置令牌 | `.env` 里没有 `FYMS_SETUP_TOKEN`，补上以后运行 `docker compose up -d` |
+
+还不行的话，带上 `docker compose logs fyms` 的内容[提一个问题](https://github.com/NovaFeiYue/fyms-site/issues)。发之前看一眼，别把密码贴上去。

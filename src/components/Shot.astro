@@ -1,0 +1,8 @@
+---
+import { Image } from 'astro:assets'
+import { pair, look } from '../shots'
+interface Props { name: string; alt: string; device?: 'desk' | 'phone'; sizes: string; class?: string }
+const { name, alt, device = 'desk', sizes, class: extra = '' } = Astro.props
+const { widths, quality } = look[device]
+---
+{pair(name, device).map(({ image, only }) => <Image src={image} alt={alt} format="webp" widths={widths.filter(w => w <= image.width)} sizes={sizes} quality={quality} loading="lazy" decoding="async" class={`${only} ${extra}`.trim()} />)}

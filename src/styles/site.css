@@ -1,0 +1,54 @@
+/* 首页和功能页共用 */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+main { overflow-x: clip; }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 400 17px/1.8 var(--sans); text-autospace: normal; line-break: strict; transition: background .5s var(--ease), color .5s var(--ease); }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+h1, h2 { font-family: var(--song); font-weight: 700; text-wrap: balance; line-height: 1.24; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+img { display: block; max-width: 100%; height: auto; }
+.w { display: inline-block; }
+[data-theme='dark'] .l, [data-theme='light'] .d { display: none !important; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 30; padding: 8px 16px; background: var(--key); color: var(--keyink); }
+.skip:focus { left: 8px; }
+
+.bar { position: fixed; z-index: 20; inset: 0 0 auto; height: 64px; padding: 0 var(--pad); display: flex; align-items: center; gap: 32px; }
+.bar::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -28px; background: linear-gradient(var(--wall) 45%, transparent); pointer-events: none; }
+.mark { display: flex; align-items: center; gap: 10px; font: 800 20px/1 'FYMS Word', var(--sans); letter-spacing: .02em; text-decoration: none; min-height: 44px; }
+.bar nav { display: flex; gap: 28px; font-size: 15px; margin-left: 12px; }
+.bar nav a { text-decoration: none; color: var(--soft); padding: 8px 0; }
+.bar nav a:hover, .bar nav a[aria-current] { color: var(--ink); }
+.bar .end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.tog { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+html:not(.js) .tog { display: none; }
+.key { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 6px; background: var(--key); color: var(--keyink); font-weight: 600; font-size: 16px; text-decoration: none; white-space: nowrap; }
+.bar .key { min-height: 38px; padding: 0 16px; font-size: 14px; }
+.key:hover { opacity: .88; }
+.quiet { display: inline-flex; align-items: center; min-height: 46px; padding: 0 6px; font-weight: 500; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.menu { display: none; }
+
+.wrap { max-width: 1312px; margin: auto; padding: 0 var(--pad); }
+.wrap h2 { font-size: clamp(32px, 4.2vw, 60px); }
+.shot { width: 100%; border-radius: 10px; box-shadow: var(--shadow); background: #000; }
+.shot.phone { border-radius: 26px; }
+/* 屏幕后面的光：取自画面本身，缩到极小再放大 */
+.spill { position: absolute; z-index: -1; inset: -26% -24%; filter: blur(40px) saturate(1.6); opacity: var(--spill); -webkit-mask: radial-gradient(closest-side, #000 60%, #0000); mask: radial-gradient(closest-side, #000 60%, #0000); pointer-events: none; }
+.spill i { position: absolute; inset: 0; background-size: 100% 100%; }
+
+footer { border-top: 1px solid var(--line); padding: 34px var(--pad) 44px; display: flex; flex-wrap: wrap; gap: 6px 30px; font-size: 14px; color: var(--soft); align-items: center; }
+footer a { text-decoration: none; padding: 6px 0; }
+footer a:hover { color: var(--ink); }
+footer p { margin-left: auto; }
+
+@media (max-width: 900px) {
+  .bar nav { display: none; }
+  .menu { display: block; position: relative; }
+  .menu summary { list-style: none; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu div { position: absolute; right: 0; top: 50px; min-width: 190px; padding: 10px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+  .menu div a { display: block; padding: 10px 22px; text-decoration: none; }
+}
+@media (max-width: 640px) { body { font-size: 16px; } footer p { margin-left: 0; width: 100%; } .bar { gap: 12px; } .bar .end { gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation: none !important; } html { scroll-behavior: auto; } }

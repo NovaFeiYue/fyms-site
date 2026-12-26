@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 插件的问题
+    url: https://github.com/NovaFeiYue/fyms-plugins/issues
+    about: 官方插件和写插件的问题
