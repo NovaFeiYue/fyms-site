@@ -58,6 +58,16 @@ html.v3-html {
   -webkit-text-size-adjust: 100%;
 }
 
+html.js.v3-html {
+  scroll-behavior: auto;
+}
+
+/* 非活动屏整棵子树彻底让出指针事件，防止 .hero-dock / .library-mini-pill 等子元素拦截下层点击 */
+.is-scene-inert,
+.is-scene-inert * {
+  pointer-events: none !important;
+}
+
 body.v3-body {
   margin: 0;
   min-height: 100svh;
@@ -341,8 +351,29 @@ html.lg-svg-refract .lg-refract {
   padding: 5px 2px;
 }
 
+:root:lang(en) .dock-item {
+  width: 92px;
+  height: 118px;
+}
+
 :root:lang(en) .dock-item span {
-  font-size: 10.5px;
+  font-size: 9.8px;
+  line-height: 1.15;
+}
+
+:root:lang(en) .wall-tile-meta strong {
+  font-size: clamp(11.5px, 0.92vw, 14px);
+  line-height: 1.18;
+}
+
+:root:lang(en) .smart-poster-info strong {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+:root:lang(en) .p-chap-pills .p-pill {
+  font-size: 11.5px;
+  padding: 0 10px;
 }
 
 .v3-nav.is-deep {
@@ -511,20 +542,96 @@ html.lg-svg-refract .lg-refract {
    开场 2560 分层放映 -> 拉远落入弧形 2:3 竖版海报墙（文件名逐张亮起）
    -> 原墙无缝衔接智能片单（条件浮在墙前，少片居中放大）-> 迎面推近入满屏播放器
    ========================================================================== */
+/* 七幕一屏一屏轨道：每屏 100svh，共 700svh（滚动条位置、锚点与后退恢复天然对齐） */
 .act-cinema {
   position: relative;
-  height: 430svh;
-  min-height: 3200px;
+  height: 700svh;
+  min-height: 700svh;
 }
 
 .cinema-sticky {
   position: sticky;
   top: 0;
+  height: 100dvh;
   height: 100svh;
   width: 100%;
   overflow: hidden;
   perspective: 1400px;
   background-color: #0b0e15;
+}
+
+/* 右侧液态玻璃场景圆点导航 */
+.v3-scene-dots {
+  position: fixed;
+  right: clamp(10px, 1.5vw, 22px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 82;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 6px;
+  border-radius: var(--v3-r-pill);
+  --lg-tint: rgba(11, 15, 24, 0.42);
+}
+
+.scene-dot-btn {
+  position: relative;
+  width: 24px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--v3-r-pill);
+}
+
+.scene-dot-btn i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--v3-r-pill);
+  background: rgba(255, 255, 255, 0.42);
+  transition:
+    height 280ms var(--v3-spring),
+    background 220ms var(--v3-ease-out),
+    box-shadow 220ms var(--v3-ease-out);
+}
+
+.scene-dot-btn.is-active i {
+  height: 20px;
+  background: #ffffff;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--v3-accent) 70%, rgba(255, 255, 255, 0.6));
+}
+
+.scene-dot-tip {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translate(6px, -50%);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(10, 14, 22, 0.86);
+  color: #f4f6fa;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--v3-ease-out), transform 180ms var(--v3-ease-out);
+}
+
+@media (hover: hover) {
+  .scene-dot-btn:hover i {
+    background: rgba(255, 255, 255, 0.85);
+  }
+  .scene-dot-btn:hover .scene-dot-tip,
+  .scene-dot-btn:focus-visible .scene-dot-tip {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+html:not(.js) .v3-scene-dots {
+  display: none;
 }
 
 /* 暗室放映墙基底纹理（wall.webp + 柔和片色漫射，绝不是死黑底） */
@@ -632,6 +739,12 @@ html.lg-svg-refract .lg-refract {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  transition: opacity 280ms var(--v3-ease-out);
+}
+
+.wall-stage.is-smart-receded .wall-tile-meta,
+.wall-stage.is-smart-receded .wall-tile-badges {
+  opacity: 0 !important;
 }
 
 .wall-tile-meta strong {
@@ -747,6 +860,18 @@ html.lg-svg-refract .lg-refract {
 
 .library-text {
   max-width: 520px;
+  transition: opacity 320ms var(--v3-ease-out), transform 360ms var(--v3-ease-out);
+}
+
+/* 文件名飘浮与识别阶段：左下文字平滑退让，不压住任何文件名条 */
+.library-overlay.is-filename-phase {
+  background: linear-gradient(0deg, rgba(8, 10, 16, 0.52) 0%, rgba(8, 10, 16, 0) 28%);
+}
+
+.library-overlay.is-filename-phase .library-text {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  pointer-events: none;
 }
 
 .library-text h2 {
@@ -814,15 +939,28 @@ html.lg-svg-refract .lg-refract {
 /* ==========================================================================
    第三幕（同墙无缝延续）：智能片单悬浮在海报墙前，少片居中放大饱满排布
    ========================================================================== */
-.smart-wall-layer {
+/* 智能片单启用时覆于海报墙之上的柔和虚化遮罩（隐藏墙面文字、避免叠字） */
+.smart-wall-scrim {
   position: absolute;
   inset: 0;
   z-index: 11;
+  background: radial-gradient(76% 74% at 50% 48%, rgba(8, 11, 18, 0.56) 0%, rgba(8, 11, 18, 0.78) 100%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.smart-wall-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: clamp(72px, 7.6vh, 92px) var(--v3-pad) clamp(18px, 2.6vh, 30px);
-  background: radial-gradient(76% 74% at 50% 48%, rgba(8, 11, 18, 0.52) 0%, rgba(8, 11, 18, 0.76) 100%);
+  padding: clamp(74px, 7.8vh, 94px) var(--v3-pad) clamp(18px, 2.6vh, 30px);
+  background: transparent;
   opacity: 0;
   pointer-events: none;
   will-change: opacity, transform;
@@ -841,6 +979,8 @@ html.lg-svg-refract .lg-refract {
 }
 
 .smart-top-row {
+  position: relative;
+  z-index: 4;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -859,7 +999,7 @@ html.lg-svg-refract .lg-refract {
 }
 
 .smart-lead {
-  margin-top: 6px;
+  margin-top: 16px;
   max-width: 38em;
   font-size: 14.5px;
   color: rgba(232, 238, 248, 0.88);
@@ -868,7 +1008,7 @@ html.lg-svg-refract .lg-refract {
 .smart-counter {
   display: inline-flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 5px;
 }
 
 .counter-window {
@@ -895,8 +1035,9 @@ html.lg-svg-refract .lg-refract {
 
 .counter-reel span {
   height: 1.15em;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .counter-unit {
@@ -906,6 +1047,8 @@ html.lg-svg-refract .lg-refract {
 
 /* 3 颗浮在海报墙前的液态玻璃胶囊（+ 导航共 4 块） */
 .smart-capsules {
+  position: relative;
+  z-index: 4;
   margin-top: 18px;
   display: flex;
   flex-wrap: wrap;
@@ -977,6 +1120,7 @@ html.lg-svg-refract .lg-refract {
 /* 空间海报排布：默认 6 列紧凑满铺（在 900/960px 视口内双行完整可见不裁顶），筛选 <= 4 部居中放大饱满 */
 .smart-field {
   position: relative;
+  z-index: 1;
   margin-top: clamp(16px, 2.2vh, 26px);
   max-width: min(1160px, 100%);
   display: grid;
@@ -1019,7 +1163,8 @@ html.lg-svg-refract .lg-refract {
 .smart-poster-item.is-out {
   position: absolute;
   pointer-events: none;
-  opacity: 0;
+  opacity: 0 !important;
+  visibility: hidden;
   filter: brightness(0.3);
   transform: translate3d(0, 32px, -220px) scale(0.64) rotateY(14deg);
   transition:
@@ -1051,19 +1196,19 @@ html.lg-svg-refract .lg-refract {
 
 .smart-poster-info {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   padding: 0 2px;
 }
 
 .smart-poster-info strong {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.24;
   color: #f4f6fa;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .smart-poster-info span {
@@ -1073,19 +1218,21 @@ html.lg-svg-refract .lg-refract {
   flex-shrink: 0;
 }
 
-/* 第三幕末尾迎面推入第四幕的《盐湖校音日》全屏衔接层 */
-.pushin-bridge {
+/* 首屏 16:9 缩入 2:3 中央海报槽时的平滑海报叠化层 */
+.hero-poster-morph {
   position: absolute;
-  inset: 0;
-  z-index: 14;
-  overflow: hidden;
-  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  left: var(--morph-left, 31.25%);
+  width: var(--morph-w, 37.5%);
+  z-index: 6;
   opacity: 0;
-  transform-origin: 50% 50%;
-  will-change: transform, opacity, border-radius;
+  pointer-events: none;
+  overflow: hidden;
+  will-change: opacity;
 }
 
-.pushin-bridge img {
+.hero-poster-morph img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1430,9 +1577,9 @@ html.lg-svg-refract .lg-refract {
 .dock-lens {
   position: absolute;
   top: 5px;
+  bottom: 5px;
   left: 5px;
-  width: 82px;
-  height: 118px;
+  width: 88px;
   border-radius: 15px;
   pointer-events: none;
   z-index: 3;
@@ -1472,8 +1619,8 @@ html.lg-svg-refract .lg-refract {
 .dock-item {
   position: relative;
   z-index: 1;
-  width: 76px;
-  height: 112px;
+  width: 82px;
+  height: 116px;
   border-radius: 12px;
   overflow: hidden;
   background: var(--item-deep, #101520);
@@ -1494,23 +1641,23 @@ html.lg-svg-refract .lg-refract {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 52%, rgba(7, 9, 14, 0.86) 100%);
+  background: linear-gradient(180deg, transparent 42%, rgba(7, 9, 14, 0.9) 100%);
 }
 
 .dock-item span {
   position: absolute;
   left: 6px;
   right: 6px;
-  bottom: 8px;
+  bottom: 7px;
   z-index: 2;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.18;
   color: #f4f6fa;
   text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
 .dock-item.is-active {
@@ -1539,6 +1686,18 @@ html.lg-svg-refract .lg-refract {
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
+}
+
+.player-ui-wrap {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  will-change: opacity, transform;
 }
 
 .player-stage {
@@ -1876,8 +2035,15 @@ html.lg-svg-refract .lg-refract {
 .p-chap-pills {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 5px;
   margin-left: 6px;
+}
+
+.p-chap-pills .p-pill {
+  min-height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
 }
 
 .p-pill {
@@ -1922,7 +2088,7 @@ html.lg-svg-refract .lg-refract {
 /* 专辑封面本体放大、柔和虚化、缓慢流动作为纯正彩底（彻底告别发浑发绿黑底） */
 .music-bg-wrap {
   position: absolute;
-  inset: -6%;
+  inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
@@ -1948,15 +2114,28 @@ html.lg-svg-refract .lg-refract {
   100% { transform: scale(1.18) translate3d(-1.5%, 2.5%, 0) rotate(-2.5deg); }
 }
 
-/* 顶底柔和压边保证读字对比度，同时保留专辑真彩 */
+/* 顶底及右侧歌词区柔和压暗，既保留专辑真彩又避免某处亮斑让单句未唱译文显得发亮 */
 .music-bg-tint {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(62% 58% at 24% 48%, color-mix(in srgb, var(--m-accent) 20%, transparent) 0%, transparent 72%),
+    radial-gradient(58% 54% at 22% 48%, color-mix(in srgb, var(--m-accent) 22%, transparent) 0%, transparent 70%),
+    linear-gradient(90deg, rgba(12, 10, 20, 0.14) 0%, rgba(12, 10, 20, 0.42) 44%, rgba(10, 10, 18, 0.52) 100%),
     linear-gradient(180deg, rgba(20, 12, 26, 0.34) 0%, rgba(10, 8, 16, 0.24) 48%, rgba(8, 18, 26, 0.56) 100%);
+}
+
+.music-content-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  will-change: opacity, transform;
 }
 
 .music-inner {
@@ -1990,6 +2169,7 @@ html.lg-svg-refract .lg-refract {
 }
 
 .music-left-lead {
+  margin-top: 16px;
   font-size: 15px;
   color: rgba(242, 245, 252, 0.88);
   max-width: 28em;
@@ -2070,33 +2250,30 @@ html.lg-svg-refract .lg-refract {
   padding: 4px 0;
 }
 
+/* 整屏大字逐字歌词：所有未唱行保持完全一致的柔和暗度，换行与逐字节奏干脆跟拍 */
 .lyric-row {
   text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 6px 0;
+  gap: 5px;
+  padding: 5px 0;
   background: transparent;
   opacity: 0.34;
   transform: translate3d(0, 0, 0) scale(0.96);
   transform-origin: left center;
   transition:
-    opacity 320ms var(--v3-ease-out),
-    transform 360ms var(--v3-spring);
-}
-
-.lyric-row.is-near {
-  opacity: 0.56;
+    opacity 200ms var(--v3-ease-out),
+    transform 230ms var(--v3-spring);
 }
 
 .lyric-row.is-active {
   opacity: 1;
-  transform: translate3d(8px, 0, 0) scale(1.05);
+  transform: translate3d(8px, 0, 0) scale(1.045);
 }
 
 @media (hover: hover) {
   .lyric-row:hover {
-    opacity: 0.92;
+    opacity: 0.88;
   }
 }
 
@@ -2112,28 +2289,37 @@ html.lg-svg-refract .lg-refract {
 
 .lyric-w {
   display: inline-block;
-  color: rgba(255, 255, 255, 0.34);
+  color: rgba(255, 255, 255, 0.78);
   transform: translateY(0);
   transition:
-    color 180ms var(--v3-ease-out),
-    transform 240ms var(--v3-spring),
-    text-shadow 220ms var(--v3-ease-out);
+    color 95ms var(--v3-ease-out),
+    transform 140ms var(--v3-spring),
+    text-shadow 120ms var(--v3-ease-out);
 }
 
-.lyric-w.is-lit {
-  color: #ffffff;
-  text-shadow: 0 0 28px color-mix(in srgb, var(--m-accent) 68%, rgba(255, 255, 255, 0.4));
+.lyric-row.is-active .lyric-w {
+  color: rgba(255, 255, 255, 0.4);
 }
 
-.lyric-w.is-now {
+.lyric-row.is-active .lyric-w.is-lit {
   color: #ffffff;
-  transform: translateY(-3px);
-  text-shadow: 0 0 34px color-mix(in srgb, var(--m-accent) 90%, #ffffff);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--m-accent) 68%, rgba(255, 255, 255, 0.4));
+}
+
+.lyric-row.is-active .lyric-w.is-now {
+  color: #ffffff;
+  transform: translateY(-2.5px);
+  text-shadow: 0 0 32px color-mix(in srgb, var(--m-accent) 92%, #ffffff);
 }
 
 .lyric-trans {
   font-size: clamp(14px, 1.1vw, 17px);
-  color: rgba(242, 245, 252, 0.78);
+  color: rgba(232, 238, 250, 0.62);
+  transition: color 200ms var(--v3-ease-out);
+}
+
+.lyric-row.is-active .lyric-trans {
+  color: rgba(245, 248, 255, 0.9);
 }
 
 .act-music.is-trans-off .lyric-trans {
@@ -2625,6 +2811,12 @@ html.lg-svg-refract .lg-refract {
   gap: 5px;
 }
 
+.phone-chapters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
 .phone-ch-head {
   font-size: 10.5px;
   color: rgba(188, 198, 214, 0.68);
@@ -2635,11 +2827,20 @@ html.lg-svg-refract .lg-refract {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  font-size: 11px;
-  color: rgba(226, 234, 246, 0.8);
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 9.8px;
+  line-height: 1.2;
+  color: rgba(226, 234, 246, 0.84);
+}
+
+.phone-ch-row span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .phone-ch-row.is-now {
@@ -2649,8 +2850,9 @@ html.lg-svg-refract .lg-refract {
 }
 
 .phone-ch-row small {
+  flex-shrink: 0;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 9px;
   opacity: 0.72;
 }
 
@@ -2902,8 +3104,41 @@ html.lg-svg-refract .lg-refract {
   color: rgba(206, 214, 228, 0.72);
 }
 
+/* 全部视口（桌面与手机）在 JS 启用且非减少动态时，七幕均钉在同一 100svh 舞台内一屏一屏连贯切换 */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .act-player,
+  html.js .act-music,
+  html.js .act-handoff,
+  html.js .act-ending {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    min-height: 0;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+  html.js .act-player { z-index: 15; }
+  html.js .act-music { z-index: 18; overflow-y: auto; overscroll-behavior-y: contain; }
+  html.js .act-handoff { z-index: 21; overflow-y: auto; overscroll-behavior-y: contain; }
+  html.js .act-ending { z-index: 24; overflow-y: auto; overscroll-behavior-y: contain; padding-top: clamp(78px, 8.5vh, 112px); padding-bottom: clamp(22px, 3vh, 38px); }
+  html.js .smart-wall-layer { overflow-y: auto; overscroll-behavior-y: contain; }
+  html.js .act-ending .ending-foot { margin-top: auto; padding-top: 16px; }
+  html.js .act-handoff .handoff-sticky { position: relative; min-height: 100%; height: auto; width: 100%; }
+  html.js .act-player.is-stage-active,
+  html.js .act-music.is-stage-active,
+  html.js .act-handoff.is-stage-active,
+  html.js .act-ending.is-stage-active {
+    pointer-events: auto;
+  }
+  html.js .phone-video-slot img {
+    filter: brightness(var(--phone-dim, 1));
+    transition: filter 180ms var(--v3-ease-out);
+  }
+}
+
 /* ==========================================================================
-   响应式适配：平板与 390px 手机端精准裁切与镜头重构
+   响应式适配：平板与 390px 手机端精准裁切与一划一屏交互
    ========================================================================== */
 @media (max-width: 1180px) {
   .smart-field {
@@ -2977,9 +3212,25 @@ html.lg-svg-refract .lg-refract {
     transform: translate3d(calc(var(--fg-x, 0px) + var(--mob-fg-dx, 0%) * 177.7778svh / 100), var(--fg-y, 0px), 0);
   }
 
-  .act-cinema {
-    height: 360svh;
-    min-height: 2600px;
+  /* 手机端同样保持七屏一划一屏舞台；每屏顶部留足 92px+ 绝不被导航盖住，超长屏内部可滚 */
+  .v3-scene-dots {
+    right: 6px;
+    padding: 7px 3px;
+    gap: 5px;
+  }
+  .scene-dot-btn {
+    width: 18px;
+    height: 16px;
+  }
+  .scene-dot-btn i {
+    width: 5px;
+    height: 5px;
+  }
+  .scene-dot-btn.is-active i {
+    height: 14px;
+  }
+  .scene-dot-tip {
+    display: none;
   }
 
   .wall-stage {
@@ -2987,20 +3238,35 @@ html.lg-svg-refract .lg-refract {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
   }
-  .wall-col[data-col='3'],
+  .wall-col[data-col='0'],
   .wall-col[data-col='4'] {
     display: none;
   }
-  .wall-col[data-col='0'] { transform: translate3d(0, var(--col-y, 0px), -24px) rotateY(8deg); }
-  .wall-col[data-col='1'] { transform: translate3d(0, var(--col-y, 0px), 24px) scale(1.03); }
-  .wall-col[data-col='2'] { transform: translate3d(0, var(--col-y, 0px), -24px) rotateY(-8deg); }
+  .wall-col[data-col='1'] { transform: translate3d(0, var(--col-y, 0px), -24px) rotateY(8deg); }
+  .wall-col[data-col='2'] { transform: translate3d(0, var(--col-y, 0px), 24px) scale(1.03); }
+  .wall-col[data-col='3'] { transform: translate3d(0, var(--col-y, 0px), -24px) rotateY(-8deg); }
+
+  .hero-ui {
+    padding: 90px 26px 20px 18px;
+  }
+  .library-overlay {
+    padding: 92px 26px 24px 18px;
+    background: linear-gradient(180deg, transparent 22%, rgba(8, 10, 16, 0.74) 64%, rgba(8, 10, 16, 0.94) 100%);
+  }
+  .smart-wall-layer {
+    padding: 94px 28px 36px 16px;
+    justify-content: flex-start;
+  }
+  .act-music {
+    padding: 94px 28px 28px 18px;
+  }
+  .act-ending {
+    padding: 94px 28px 36px 18px;
+  }
 
   .hero-vignette {
     background:
       linear-gradient(180deg, rgba(8, 10, 16, 0.44) 0%, rgba(8, 10, 16, 0.08) 28%, rgba(8, 10, 16, 0.68) 58%, rgba(8, 10, 16, 0.94) 100%);
-  }
-  .hero-ui {
-    padding: 84px 18px 20px;
   }
   .hero-main-grid {
     flex-direction: column;
@@ -3027,42 +3293,48 @@ html.lg-svg-refract .lg-refract {
     width: 100%;
     justify-content: space-between;
     padding: 6px;
-    gap: 6px;
+    gap: 5px;
     border-radius: 16px;
   }
   .dock-item {
     flex: 1;
     width: auto;
-    height: 76px;
+    height: 86px;
     border-radius: 10px;
   }
   .dock-item span {
-    font-size: 10px;
-    bottom: 5px;
-    left: 4px;
-    right: 4px;
+    font-size: 9.5px;
+    line-height: 1.15;
+    bottom: 4px;
+    left: 3px;
+    right: 3px;
+    text-align: center;
+    white-space: normal;
+    word-break: keep-all;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+  :root:lang(en) .dock-item {
+    width: auto;
+    height: 92px;
+  }
+  :root:lang(en) .dock-item span {
+    font-size: 8.2px;
+    line-height: 1.12;
   }
   .dock-lens {
     top: 4px;
+    bottom: 4px;
     left: 4px;
-    height: 80px;
     border-radius: 12px;
   }
 
-  .library-overlay {
-    padding: 84px 18px 24px;
-    background: linear-gradient(180deg, transparent 22%, rgba(8, 10, 16, 0.74) 64%, rgba(8, 10, 16, 0.94) 100%);
-  }
-
-  .smart-wall-layer {
-    padding: 78px 16px 20px;
-    justify-content: flex-start;
-    overflow-y: auto;
-  }
   .smart-title-stack {
-    flex-direction: row;
-    gap: 0.25em;
-    font-size: 26px;
+    flex-direction: column;
+    font-size: 28px;
+  }
+  .smart-lead {
+    margin-top: 14px;
   }
   .smart-field {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3087,7 +3359,8 @@ html.lg-svg-refract .lg-refract {
   }
 
   .player-head {
-    padding-top: 86px;
+    padding-top: 94px;
+    padding-right: 28px;
   }
   .p-chap-pills {
     display: none;
@@ -3107,21 +3380,23 @@ html.lg-svg-refract .lg-refract {
 
   .music-inner {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
   }
   .music-left {
     align-items: center;
     text-align: center;
   }
   .music-title-stack {
-    flex-direction: row;
-    gap: 0.25em;
+    flex-direction: column;
+  }
+  .music-left-lead {
+    margin-top: 14px;
   }
   .music-cover-stage {
-    width: 188px;
+    width: 172px;
   }
   .lyric-words {
-    font-size: clamp(24px, 6.8vw, 34px);
+    font-size: clamp(22px, 6.4vw, 32px);
   }
   .music-glass-bar {
     border-radius: 22px;
@@ -3133,15 +3408,12 @@ html.lg-svg-refract .lg-refract {
     display: none;
   }
 
-  /* 手机端第六幕换设备：满屏影片背景 + 上文下完整实体手机 */
-  .act-handoff {
-    height: auto;
-    min-height: 0;
-  }
+  /* 手机端第六幕换设备：满屏影片背景 + 上文下完整实体手机（可内部上下滚动） */
   .handoff-sticky {
     position: relative;
+    min-height: 100%;
     height: auto;
-    padding: 78px 18px 68px;
+    padding: 94px 28px 48px 18px;
   }
   .handoff-fullscreen-video {
     display: none;
@@ -3264,8 +3536,19 @@ html:not(.js) .smart-wall-layer {
   padding: 48px var(--v3-pad) 72px;
 }
 html:not(.js) .handoff-fullscreen-video,
-html:not(.js) .pushin-bridge {
+html:not(.js) .smart-wall-scrim,
+html:not(.js) .hero-poster-morph {
   display: none;
+}
+html:not(.js) .act-player,
+html:not(.js) .act-music,
+html:not(.js) .act-handoff,
+html:not(.js) .act-ending {
+  position: relative;
+  order: 5;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3326,9 +3609,21 @@ html:not(.js) .pushin-bridge {
     padding: 48px var(--v3-pad) 72px;
   }
   .handoff-fullscreen-video,
-  .pushin-bridge,
+  .smart-wall-scrim,
+  .hero-poster-morph,
   .dm-line {
     display: none !important;
+  }
+  .act-player,
+  .act-music,
+  .act-handoff,
+  .act-ending {
+    position: relative !important;
+    order: 5;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
   }
   .handoff-copy,
   .handoff-phone,

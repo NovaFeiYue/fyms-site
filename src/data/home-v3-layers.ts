@@ -159,7 +159,7 @@ const filmVisualMeta: Record<FilmId, FilmVisualMeta> = {
     rawFile: 'The.Crane.Borrows.a.Song.2023.4K.HDR.mkv',
     multiVersion: true, posterFocus: [0.55, 0.28],
     filterTags: ['animation'],
-    genres: { 'zh-CN': ['动画', '水墨'], 'zh-TW': ['動畫', '水墨'], en: ['Ink Animation'] },
+    genres: { 'zh-CN': ['动画', '水墨'], 'zh-TW': ['動畫', '水墨'], en: ['Animation', 'Ink'] },
   },
   switchback: {
     accent: '#FDC34B', bgDeep: '#0A2C34', toneSecondary: '#076E7B',
@@ -177,7 +177,7 @@ const filmVisualMeta: Record<FilmId, FilmVisualMeta> = {
     accent: '#F97A79', bgDeep: '#15234A', toneSecondary: '#253D80',
     rawFile: 'The.Acorn.Lamplighter.2023.mkv', posterFocus: [0.43, 0.52],
     filterTags: ['animation'],
-    genres: { 'zh-CN': ['动画', '童话'], 'zh-TW': ['動畫', '童話'], en: ['Fairy Tale'] },
+    genres: { 'zh-CN': ['动画', '童话'], 'zh-TW': ['動畫', '童話'], en: ['Animation', 'Fairy Tale'] },
   },
   sprout: {
     accent: '#429F99', bgDeep: '#0D2928', toneSecondary: '#215B58',
@@ -193,9 +193,10 @@ const filmVisualMeta: Record<FilmId, FilmVisualMeta> = {
   },
 }
 
+// 电影智能片单与海报墙严格只包含 11 部电影（不含剧集《潮灯值夜簿》）
 const filmOrder: FilmId[] = [
   'sundial', 'gyre', 'velvet', 'quince', 'bamboo',
-  'aphelion', 'reed', 'switchback', 'steam', 'lamplight', 'sprout', 'tidehouse',
+  'aphelion', 'reed', 'switchback', 'steam', 'lamplight', 'sprout',
 ]
 
 export interface HomeFilm {
@@ -246,12 +247,13 @@ export function getHomeFilms(locale: Locale): HomeFilm[] {
   })
 }
 
+// 对称 5 列（2 + 2 + 3 + 2 + 2 = 11 部），全部严格唯一不重复；第 3 列正中为当前首屏放映影片
 export const wallColumns: FilmId[][] = [
-  ['aphelion', 'quince', 'sprout'],
-  ['gyre', 'steam', 'tidehouse'],
+  ['aphelion', 'quince'],
+  ['gyre', 'steam'],
   ['velvet', 'sundial', 'bamboo'],
-  ['bamboo', 'reed', 'velvet'],
-  ['switchback', 'lamplight', 'aphelion'],
+  ['reed', 'lamplight'],
+  ['switchback', 'sprout'],
 ]
 
 export const playerChapterStills = [
@@ -259,6 +261,8 @@ export const playerChapterStills = [
   artAsset('sundial-ch02') || artAsset('sundial-hero'),
   artAsset('sundial-ch03') || artAsset('sundial-hero'),
   artAsset('sundial-ch04') || artAsset('sundial-hero'),
+  artAsset('sundial-ch05') || artAsset('sundial-hero'),
+  artAsset('sundial-ch06') || artAsset('sundial-hero'),
 ]
 
 export interface HomeLyricWord {
@@ -276,13 +280,13 @@ export interface HomeLyricLine {
 
 export type LyricAlbumId = 'soda' | 'wheat' | 'trench'
 
-export const albumVisualMeta: Record<LyricAlbumId, { accent: string; bgDeep: string; durationLabel: string }> = {
-  soda: { accent: '#FF427C', bgDeep: '#1C1427', durationLabel: '3:38' },
-  wheat: { accent: '#E8AD46', bgDeep: '#241E11', durationLabel: '4:12' },
-  trench: { accent: '#00D5F9', bgDeep: '#040B24', durationLabel: '4:26' },
+export const albumVisualMeta: Record<LyricAlbumId, { accent: string; bgDeep: string; durationLabel: string; totalSeconds: number; clipOffsetSec: number }> = {
+  soda: { accent: '#FF427C', bgDeep: '#1C1427', durationLabel: '3:38', totalSeconds: 218, clipOffsetSec: 54 },
+  wheat: { accent: '#E8AD46', bgDeep: '#241E11', durationLabel: '4:12', totalSeconds: 252, clipOffsetSec: 68 },
+  trench: { accent: '#00D5F9', bgDeep: '#040B24', durationLabel: '4:26', totalSeconds: 266, clipOffsetSec: 76 },
 }
 
-/** 从 catalog.json + lyrics.json 生成《汽水等夜车》前 6 行（0 秒起算），三语严格一致 */
+/** 从 catalog.json + lyrics.json 生成《汽水等夜车》前 6 行（0 秒起算），三语严格一致且保持自然演唱起伏 */
 export function getSodaLyrics(locale: Locale): HomeLyricLine[] {
   const base = lyricsJson.lines[0]?.start ?? 0
   return lyricsJson.lines.slice(0, 6).map(line => ({
@@ -309,9 +313,27 @@ export function getHomeAlbumMeta(id: LyricAlbumId, locale: Locale) {
     bgDeep: vis.bgDeep,
     cover: artAsset(`${id}-cover`),
     durationLabel: vis.durationLabel,
+    totalSeconds: vis.totalSeconds,
+    clipOffsetSec: vis.clipOffsetSec,
   }
 }
 
+function fmtChapterTime(sec: number): string {
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  const s = sec % 60
+  return h > 0
+    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+    : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
 export function getCatalogChapters(locale: Locale) {
-  return catalog.chapters.slice(0, 4).map(c => c.title[locale])
+  const totalSec = catalog.films.sundial.minutes * 60
+  return catalog.chapters.map((c, i) => ({
+    num: String(i + 1).padStart(2, '0'),
+    label: c.title[locale],
+    start: c.start,
+    end: catalog.chapters[i + 1]?.start ?? totalSec,
+    time: fmtChapterTime(c.start),
+  }))
 }
