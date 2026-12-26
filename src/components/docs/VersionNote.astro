@@ -5,4 +5,4 @@ const { released, latest, image } = config
 ---
 {released
   ? <Aside type="note" title="装的是哪一版"><p><code>{image}:latest</code> 是最新的正式版，现在是 {latest.version}（{latest.date}）。</p></Aside>
-  : <Aside type="caution" title="装的是哪一版"><p>这里的文档按 {latest.version} 之后的下一个正式版写。现在 <code>{image}:latest</code> 是 {latest.version}（{latest.date}），安装步骤相同，但还没有音乐、插件、智能片单和网盘备份。</p></Aside>}
+  : <Aside type="caution" title="装的是哪一版"><p>这里的文档按 {latest.version} 之后的下一个正式版写。现在 <code>{image}:latest</code> 是 {latest.version}（{latest.date}），安装步骤相同，但还没有后来加的功能，例如音乐、插件、智能片单、网盘备份、AI 和首页推荐。</p></Aside>}
