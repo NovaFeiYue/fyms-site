@@ -43,7 +43,7 @@ export default defineConfig({
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       expressiveCode: { defaultProps: { frame: 'none' }, themes: ['github-dark-default', 'github-light-default'], styleOverrides: { borderRadius: '8px', codeFontSize: '14px' } },
       sidebar: [
-        group('快速开始', '快速開始', 'Getting started', ['start/install', 'start/first-run', 'start/remote', 'start/upgrade']),
+        group('快速开始', '快速開始', 'Getting started', ['start/install', 'start/nas', 'start/first-run', 'start/remote', 'start/upgrade']),
         group('影视', '影視', 'Movies and TV', ['guide/libraries', 'guide/metadata', 'guide/playback', 'guide/subtitles', 'guide/lists', 'guide/clients']),
         group('音乐', '音樂', 'Music', ['guide/music-library', 'guide/music-listen', 'guide/music-online', 'guide/music-apps']),
         group('管理', '管理', 'Administration', ['guide/users', 'guide/activity', 'guide/backup', 'guide/plugins', 'guide/assistant', 'guide/migrate', 'guide/reference']),
