@@ -271,6 +271,7 @@ export const home: HomeCopy = {
     copyLabel: 'Copy',
     copiedLabel: 'Copied',
     installDoc: 'Installation guide',
+    nas: 'Install on a NAS',
     allFeatures: 'All features',
     footNote: 'FeiYue Media Server · Not affiliated with Emby',
   },

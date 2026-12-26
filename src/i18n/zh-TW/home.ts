@@ -274,6 +274,7 @@ export const home: HomeCopy = {
     copyLabel: '複製指令',
     copiedLabel: '已複製',
     installDoc: '查看安裝文件',
+    nas: '在 NAS 上安裝',
     allFeatures: '查看全部功能',
     footNote: 'FeiYue Media Server · 與 Emby 沒有關聯',
   },
